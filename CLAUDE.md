@@ -180,7 +180,7 @@ When you add, rename, remove, or change the default/behaviour of any environment
 
 1. `apps/api/.env.example` — local development defaults
 2. `.env.production.example` — production template
-3. `../docs/ops/environment-variables.mdx` — internal reference (not published; the public docs have no self-hosting section)
+3. `../platform/docs/ops/environment-variables.mdx` — internal reference (not published; the public docs have no self-hosting section)
 
 Rules:
 
