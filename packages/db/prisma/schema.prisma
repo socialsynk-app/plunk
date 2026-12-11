@@ -806,20 +806,20 @@ model IdempotencyKey {
   @@map("idempotency_keys")
 }
 
-/// One KumoMTA log record we have already applied.
+/// One MTA log record we have already applied.
 ///
-/// The log hook is at-least-once. The primary key is Kumo's record id, so a redelivery
+/// The log hook is at-least-once. The primary key is the MTA's record id, so a redelivery
 /// loses the insert and does not fire workflows a second time. There is no foreign key
 /// to `emails`: deleting an email must not drop the receipt, or the next delivery of the
 /// same record would apply again.
-model KumoLogReceipt {
+model MtaLogReceipt {
   id        String   @id
   emailId   String?
   type      String
   createdAt DateTime @default(now())
 
   @@index([emailId])
-  @@map("kumo_log_receipts")
+  @@map("mta_log_receipts")
 }
 
 /// One transactional notification held for one recipient (or for the whole project) by a
@@ -1073,8 +1073,8 @@ model ApiRequest {
   @@map("api_requests")
 }
 
-/// One KumoMTA log record, kept for the admin deliverability views. The id is Kumo's record id,
-/// written in the same transaction that claims the `KumoLogReceipt`, so a redelivery cannot
+/// One MTA log record, kept for the admin deliverability views. The id is the MTA's record id,
+/// written in the same transaction that claims the `MtaLogReceipt`, so a redelivery cannot
 /// double count. No foreign keys: rows outlive the email and project they describe until the
 /// retention job removes them (MTA_EVENT_RETENTION_DAYS).
 model MtaEvent {
@@ -1087,10 +1087,10 @@ model MtaEvent {
   fromDomain      String? // Sending domain (from the From address)
   recipientDomain String? // Receiving provider's domain, for example gmail.com
 
-  type String // Kumo record type: Delivery, Bounce, TransientFailure, Feedback, OOB
+  type String // MTA record type: Delivery, Bounce, TransientFailure, Feedback, OOB
   kind MtaEventKind
 
-  classification String? // Kumo bounce classification
+  classification String? // MTA bounce classification
   smtpCode       Int?
   enhancedCode   String? // For example 5.1.1
   response       String? // Remote server text, truncated
@@ -1288,7 +1288,7 @@ enum InvoiceStatus {
   VOID
 }
 
-/// What a KumoMTA log record means for deliverability.
+/// What an MTA log record means for deliverability.
 enum MtaEventKind {
   DELIVERED
   HARD // Permanent failure for the recipient address

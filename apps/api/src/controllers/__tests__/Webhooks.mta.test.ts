@@ -5,35 +5,35 @@ import {EmailStatus} from '@plunk/db';
 
 import {NtfyService} from '../../services/NtfyService';
 import {SecurityService} from '../../services/SecurityService';
-import {decideKumoRecord} from '../../services/KumoLogService';
+import {decideMtaRecord} from '../../services/MtaLogService';
 import {trackingToken} from '../../services/TrackingService';
 import {Webhooks} from '../Webhooks';
 import {factories, getPrismaClient} from '../../../../../test/helpers';
 
 vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../app/constants.js')>();
-  return {...actual, KUMO_AUTH_TOKEN: 'test-kumo-token', TRACKING_SECRET: 'test-tracking-secret'};
+  return {...actual, MTA_AUTH_TOKEN: 'test-mta-token', TRACKING_SECRET: 'test-tracking-secret'};
 });
 
-const TOKEN = 'test-kumo-token';
+const TOKEN = 'test-mta-token';
 const TRACKING = 'test-tracking-secret';
 
-describe('decideKumoRecord', () => {
+describe('decideMtaRecord', () => {
   it('acknowledges operational records and retries a type it does not know', () => {
-    expect(decideKumoRecord({type: 'Reception', id: 'r1'})).toEqual({action: 'ack'});
-    expect(decideKumoRecord({type: 'Delayed', id: 'd1'})).toEqual({action: 'ack'});
-    expect(decideKumoRecord({type: 'SomeFutureRecord', id: 'x'})).toEqual({action: 'retry'});
-    expect(decideKumoRecord({type: 'Delivery'})).toEqual({action: 'bad-request'});
-    expect(decideKumoRecord(null)).toEqual({action: 'bad-request'});
+    expect(decideMtaRecord({type: 'Reception', id: 'r1'})).toEqual({action: 'ack'});
+    expect(decideMtaRecord({type: 'Delayed', id: 'd1'})).toEqual({action: 'ack'});
+    expect(decideMtaRecord({type: 'SomeFutureRecord', id: 'x'})).toEqual({action: 'retry'});
+    expect(decideMtaRecord({type: 'Delivery'})).toEqual({action: 'bad-request'});
+    expect(decideMtaRecord(null)).toEqual({action: 'bad-request'});
   });
 
   it('ignores a delivery that has no Plunk email id', () => {
-    expect(decideKumoRecord({type: 'Delivery', id: 'k1', meta: {}})).toEqual({action: 'ignore'});
+    expect(decideMtaRecord({type: 'Delivery', id: 'k1', meta: {}})).toEqual({action: 'ignore'});
   });
 
   it('does not suppress an auto-reply', () => {
     expect(
-      decideKumoRecord({
+      decideMtaRecord({
         type: 'OOB',
         id: 'oob-1',
         bounce_classification: 'AutoReply',
@@ -43,7 +43,7 @@ describe('decideKumoRecord', () => {
   });
 
   it('treats a bounce classified as a transient failure as a terminal failure', () => {
-    const decision = decideKumoRecord({
+    const decision = decideMtaRecord({
       type: 'Bounce',
       id: 'b1',
       bounce_classification: 'NoAnswerFromHost',
@@ -54,7 +54,7 @@ describe('decideKumoRecord', () => {
   });
 
   it('maps an out-of-band record by a signed X-Plunk-Ref and ignores a forged one', () => {
-    const signed = decideKumoRecord({
+    const signed = decideMtaRecord({
       type: 'OOB',
       id: 'oob-2',
       bounce_classification: 'InvalidRecipient',
@@ -62,7 +62,7 @@ describe('decideKumoRecord', () => {
     });
     expect(signed).toMatchObject({action: 'apply', effect: 'recipient-bounce', record: {emailId: 'email-9'}});
 
-    const forged = decideKumoRecord({
+    const forged = decideMtaRecord({
       type: 'Feedback',
       id: 'fb-1',
       meta: {plunk_ref: 'email-9.notasignature'},
@@ -70,12 +70,12 @@ describe('decideKumoRecord', () => {
     expect(forged).toEqual({action: 'ignore'});
   });
 
-  it('keys receipts by type, attempt and time because Kumo reuses one id per message', () => {
+  it('keys receipts by type, attempt and time because the MTA reuses one id per message', () => {
     const base = {id: 'same-id', meta: {plunk_email_id: 'email-1'}};
-    const deferral = decideKumoRecord({...base, type: 'TransientFailure', num_attempts: 1, timestamp: 100});
-    const retry = decideKumoRecord({...base, type: 'TransientFailure', num_attempts: 2, timestamp: 200});
-    const bounce = decideKumoRecord({...base, type: 'AdminBounce', num_attempts: 2, timestamp: 300});
-    const again = decideKumoRecord({...base, type: 'AdminBounce', num_attempts: 2, timestamp: 300});
+    const deferral = decideMtaRecord({...base, type: 'TransientFailure', num_attempts: 1, timestamp: 100});
+    const retry = decideMtaRecord({...base, type: 'TransientFailure', num_attempts: 2, timestamp: 200});
+    const bounce = decideMtaRecord({...base, type: 'AdminBounce', num_attempts: 2, timestamp: 300});
+    const again = decideMtaRecord({...base, type: 'AdminBounce', num_attempts: 2, timestamp: 300});
 
     const ids = [deferral, retry, bounce].map(d => (d as {record: {receiptId: string}}).record.receiptId);
     expect(new Set(ids).size).toBe(3);
@@ -83,7 +83,7 @@ describe('decideKumoRecord', () => {
   });
 
   it('keeps a TransientFailure record as a soft bounce', () => {
-    const decision = decideKumoRecord({
+    const decision = decideMtaRecord({
       type: 'TransientFailure',
       id: 't1',
       bounce_classification: 'QuotaIssues',
@@ -93,7 +93,7 @@ describe('decideKumoRecord', () => {
   });
 });
 
-describe('Webhooks - Kumo log records', () => {
+describe('Webhooks - MTA log records', () => {
   const prisma = getPrismaClient();
   let projectId: string;
   let contactId: string;
@@ -135,7 +135,7 @@ describe('Webhooks - Kumo log records', () => {
       header: (name: string) => (name.toLowerCase() === 'authorization' ? authorization : undefined),
       headers: {},
     } as unknown as Request;
-    await new Webhooks().receiveKumoWebhook(req, res);
+    await new Webhooks().receiveMtaWebhook(req, res);
     await sent;
     return captured;
   }
@@ -165,7 +165,7 @@ describe('Webhooks - Kumo log records', () => {
         sourceType: 'TRANSACTIONAL',
         status,
         sentAt: new Date(),
-        messageId: `kumo:${status}`,
+        messageId: `mta:${status}`,
       },
     });
   }
@@ -277,11 +277,11 @@ describe('Webhooks - Kumo log records', () => {
   it('retries when the email row does not exist yet', async () => {
     const captured = await post(record('Delivery', 'missing-email-id'));
     expect(captured.status).toBe(500);
-    const receipts = await prisma.kumoLogReceipt.count();
+    const receipts = await prisma.mtaLogReceipt.count();
     expect(receipts).toBe(0);
   });
 
-  it('asks Kumo to retry an unhandled type and does not retry a malformed record', async () => {
+  it('asks the MTA to retry an unhandled type and does not retry a malformed record', async () => {
     expect((await post({type: 'NotARealType', id: 'n1'})).status).toBe(500);
     expect((await post({type: 'Delivery'})).status).toBe(400);
     expect((await post({type: 'Reception', id: 'r1'})).status).toBe(200);
@@ -289,9 +289,9 @@ describe('Webhooks - Kumo log records', () => {
 
   it('applies an AdminBounce that follows a deferral of the same message', async () => {
     const email = await sentEmail();
-    const deferral = record('TransientFailure', email.id, {id: 'kumo-1', num_attempts: 1, timestamp: 1000});
+    const deferral = record('TransientFailure', email.id, {id: 'mta-1', num_attempts: 1, timestamp: 1000});
     const purged = record('AdminBounce', email.id, {
-      id: 'kumo-1',
+      id: 'mta-1',
       num_attempts: 1,
       timestamp: 2000,
       bounce_classification: 'Uncategorized',
@@ -331,7 +331,7 @@ describe('Webhooks - Kumo log records', () => {
     await post(
       record('Bounce', email.id, {
         bounce_classification: 'InvalidRecipient',
-        recipient: 'bounce@simulator.kumo.invalid',
+        recipient: 'bounce@simulator.mta.invalid',
       }),
     );
 

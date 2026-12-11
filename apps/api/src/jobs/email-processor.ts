@@ -39,7 +39,7 @@ import {EventService} from '../services/EventService.js';
 import {MeterService} from '../services/MeterService.js';
 import {emailQueue, transactionalEmailQueue} from '../services/QueueService.js';
 import {SecurityService} from '../services/SecurityService.js';
-import {deliverEmail, kumoUnsubscribeMailto, PermanentSendError} from '../services/MailTransport.js';
+import {deliverEmail, mtaUnsubscribeMailto, PermanentSendError} from '../services/MailTransport.js';
 import {getSendingQuota} from '../services/SESService.js';
 import {ThrottleService} from '../services/ThrottleService.js';
 
@@ -58,9 +58,9 @@ async function getEmailRateLimit(): Promise<number> {
     return EMAIL_RATE_LIMIT_PER_SECOND;
   }
 
-  // Kumo's shaping file is the real cap. The worker only needs a local concurrency bound.
-  if (MAIL_TRANSPORT === 'kumo') {
-    signale.info('[EMAIL-PROCESSOR] Kumo shaping is the delivery cap. Using 10 emails/second locally.');
+  // the MTA's shaping file is the real cap. The worker only needs a local concurrency bound.
+  if (MAIL_TRANSPORT === 'mta') {
+    signale.info('[EMAIL-PROCESSOR] MTA shaping is the delivery cap. Using 10 emails/second locally.');
     return 10;
   }
 
@@ -296,7 +296,7 @@ export async function processEmailJob(emailId: string, attempt: EmailJobAttempt 
       senderUnsubscribeUrl: senderOneClickUrl(compiledHtml),
       unsubscribeId: email.contact.id,
       sourceEmailId: emailId,
-      unsubscribeMailto: MAIL_TRANSPORT === 'kumo' ? kumoUnsubscribeMailto(fromEmail, emailId) : undefined,
+      unsubscribeMailto: MAIL_TRANSPORT === 'mta' ? mtaUnsubscribeMailto(fromEmail, emailId) : undefined,
       customHeaders: publicHeaders,
     });
 
@@ -362,7 +362,7 @@ export async function processEmailJob(emailId: string, attempt: EmailJobAttempt 
     // incremented by the run that actually stamped it. A job retried after the MTA
     // accepted the message would otherwise count the same email twice.
     //
-    // A Kumo webhook can land before this write and move the row to DELIVERED (or
+    // An MTA webhook can land before this write and move the row to DELIVERED (or
     // further). The first update claims the send only while the row is still
     // pre-delivery. If the webhook already advanced the status, the second update
     // stamps `sentAt` and the message id without touching status.

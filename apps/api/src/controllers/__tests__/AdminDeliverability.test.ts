@@ -149,7 +149,7 @@ describe('admin MTA proxy', () => {
 
   it('sends the bearer, and a write to an unknown IP is 404 and unaudited', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({desired: {ips: [{name: 'ip-1', pool: 'p1', status: 'active'}]}, kumo: {}}), {status: 200}),
+      new Response(JSON.stringify({desired: {ips: [{name: 'ip-1', pool: 'p1', status: 'active'}]}, mta: {}}), {status: 200}),
     );
     const {cookie} = await admin();
     const res = await request(app).post('/admin/mta/ips/nope/status').set('Cookie', cookie).send({status: 'paused', note: 'test'});
@@ -162,7 +162,7 @@ describe('admin MTA proxy', () => {
   it('normalises the dashboard state', () => {
     const state = normaliseState({
       desired: {ips: [{name: 'ip-1', pool: 'p1', status: 'active', warmup_day: 3, cap: 500, sent: 10}]},
-      kumo: {
+      mta: {
         ready_q_suspensions: {ok: true, data: [{id: 's1', name: 'ip-1->gmail.com@smtp_client', reason: 'x'}]},
         metrics: {queued_count_by_provider_and_pool: [{provider: 'gmail.com', pool: 'p1', '@': 4}]},
       },

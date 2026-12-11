@@ -23,7 +23,7 @@ vi.mock('../../services/MailTransport.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../services/MailTransport.js')>();
   return {
     ...actual,
-    deliverEmail: vi.fn(async () => ({messageId: `kumo:${Math.random()}`})),
+    deliverEmail: vi.fn(async () => ({messageId: `mta:${Math.random()}`})),
     purgeTenantFromMta: vi.fn(async () => undefined),
   };
 });
@@ -51,9 +51,9 @@ async function pendingEmail(sourceType: EmailSourceType, extra: {campaignId?: st
   });
 }
 
-describe('email processor with the Kumo transport', () => {
+describe('email processor with the MTA transport', () => {
   beforeEach(async () => {
-    transport.mode = 'kumo';
+    transport.mode = 'mta';
     deliver.mockClear();
     purge.mockClear();
     const {project} = await factories.createUserWithProject();
@@ -69,7 +69,7 @@ describe('email processor with the Kumo transport', () => {
 
   describe('retry', () => {
     it('puts a failed attempt back to PENDING and rethrows so BullMQ retries', async () => {
-      deliver.mockRejectedValueOnce(new Error('Kumo inject failed (503): busy'));
+      deliver.mockRejectedValueOnce(new Error('MTA inject failed (503): busy'));
       const email = await pendingEmail(EmailSourceType.TRANSACTIONAL);
 
       await expect(processEmailJob(email.id, {attempt: 1, maxAttempts: 8})).rejects.toThrow('503');
@@ -93,7 +93,7 @@ describe('email processor with the Kumo transport', () => {
     });
 
     it('marks the email FAILED on the last attempt', async () => {
-      deliver.mockRejectedValueOnce(new Error('Kumo inject failed (503): busy'));
+      deliver.mockRejectedValueOnce(new Error('MTA inject failed (503): busy'));
       const email = await pendingEmail(EmailSourceType.TRANSACTIONAL);
 
       await expect(processEmailJob(email.id, {attempt: 8, maxAttempts: 8})).rejects.toThrow();
@@ -103,7 +103,7 @@ describe('email processor with the Kumo transport', () => {
     });
 
     it('fails a permanent rejection on the first attempt without rethrowing', async () => {
-      deliver.mockRejectedValueOnce(new PermanentSendError('Kumo inject failed (422): bad message'));
+      deliver.mockRejectedValueOnce(new PermanentSendError('MTA inject failed (422): bad message'));
       const email = await pendingEmail(EmailSourceType.TRANSACTIONAL);
 
       await expect(processEmailJob(email.id, {attempt: 1, maxAttempts: 8})).resolves.toBeUndefined();

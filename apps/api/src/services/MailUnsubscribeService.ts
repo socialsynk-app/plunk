@@ -9,8 +9,8 @@ import {verifyUnsubscribeLocalPart} from './TrackingService.js';
 /**
  * Unsubscribe by email: the `mailto:` entry of List-Unsubscribe (RFC 2369).
  *
- * On the Kumo path the header lists `unsub+<signed email id>@<MAIL FROM host>`. That host's
- * MX is Kumo, which forwards the message to the inbound webhook like any other mail. The
+ * On the MTA path the header lists `unsub+<signed email id>@<MAIL FROM host>`. That host's
+ * MX is the MTA, which forwards the message to the inbound webhook like any other mail. The
  * webhook hands every recipient to {@link MailUnsubscribeService.split} first; addresses
  * that verify unsubscribe the email's contact and are not stored as inbound mail.
  */

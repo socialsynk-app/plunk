@@ -5,7 +5,7 @@ import {EmailStatus, Prisma as PrismaNamespace} from '@plunk/db';
 import {isMailboxSimulatorAddress} from '@plunk/shared';
 import signale from 'signale';
 
-import {KUMO_AUTH_TOKEN, TRACKING_SECRET} from '../app/constants.js';
+import {MTA_AUTH_TOKEN, TRACKING_SECRET} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {CampaignService} from './CampaignService.js';
 import {failedStatus, nextStatus} from './emailStatus.js';
@@ -15,7 +15,7 @@ import {SecurityService} from './SecurityService.js';
 import {verifyTrackingToken} from './TrackingService.js';
 
 /**
- * Kumo classification names that mean the recipient address is the problem.
+ * Classification names that mean the recipient address is the problem.
  * DNSFailure is in this set on purpose: a domain that does not resolve is not a
  * reputation event, and the plan treats it as a bad recipient.
  */
@@ -42,7 +42,7 @@ const POLICY_BOUNCE = new Set([
 const QUOTA_BOUNCE = new Set(['QuotaIssues', 'MessageExpired']);
 
 /**
- * A Bounce record with one of these classes will not be retried by Kumo. Leaving the
+ * A Bounce record with one of these classes will not be retried by the MTA. Leaving the
  * row SENT would hide a message that is already finished, so it becomes FAILED.
  */
 const TRANSIENT_CLASS = new Set([
@@ -78,7 +78,7 @@ const INFORMATIONAL = new Set([
   'Any',
 ]);
 
-export type KumoEffectKind =
+export type MtaEffectKind =
   | 'delivery'
   | 'recipient-bounce'
   | 'unknown-bounce'
@@ -86,8 +86,8 @@ export type KumoEffectKind =
   | 'policy-failure'
   | 'complaint';
 
-export interface ParsedKumoRecord {
-  /** Kumo's message id. Shared by every record logged for one message. */
+export interface ParsedMtaRecord {
+  /** the MTA's message id. Shared by every record logged for one message. */
   id: string;
   /**
    * Receipt key for one record. A message logs Reception, TransientFailure, then
@@ -105,20 +105,20 @@ export interface ParsedKumoRecord {
   egressSource?: string;
   responseCode?: number;
   responseContent?: string;
-  /** Kumo `campaign` meta: marketing or transactional. */
+  /** MTA `campaign` meta: marketing or transactional. */
   stream?: string;
-  /** When Kumo logged the record. Absent or unparsable falls back to receipt time. */
+  /** When the MTA logged the record. Absent or unparsable falls back to receipt time. */
   occurredAt?: Date;
 }
 
-export type KumoDecision =
+export type MtaDecision =
   | {action: 'ack'}
   | {action: 'retry'}
   | {action: 'bad-request'}
   | {action: 'ignore'}
-  | {action: 'apply'; record: ParsedKumoRecord; effect: KumoEffectKind};
+  | {action: 'apply'; record: ParsedMtaRecord; effect: MtaEffectKind};
 
-export interface KumoHandleResult {
+export interface MtaHandleResult {
   status: number;
   body: {success: boolean; error?: string; duplicate?: boolean};
 }
@@ -162,13 +162,13 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 /**
- * Decide what one Kumo log record should do, before any database write.
+ * Decide what one MTA log record should do, before any database write.
  *
  * An unknown type is a retry (HTTP 500). The hook must not treat an unhandled
  * delivery outcome as finished. Reception and the other operational records are
  * acknowledged. A test inject has no `plunk_email_id` and is ignored.
  */
-export function decideKumoRecord(body: unknown): KumoDecision {
+export function decideMtaRecord(body: unknown): MtaDecision {
   const record = asRecord(body);
   if (!record) {
     return {action: 'bad-request'};
@@ -192,7 +192,7 @@ export function decideKumoRecord(body: unknown): KumoDecision {
 
   const meta = asRecord(record.meta);
   // Out-of-band bounces and complaints arrive as new messages, so they carry no
-  // plunk_email_id. Kumo copies the signed X-Plunk-Ref header from the quoted original.
+  // plunk_email_id. The MTA copies the signed X-Plunk-Ref header from the quoted original.
   const ref = text(meta?.plunk_ref);
   const emailId = text(meta?.plunk_email_id) ?? (ref && TRACKING_SECRET ? verifyTrackingToken(TRACKING_SECRET, ref) : null) ?? undefined;
   if (!emailId) {
@@ -203,7 +203,7 @@ export function decideKumoRecord(body: unknown): KumoDecision {
   const classification = text(record.bounce_classification) ?? 'Uncategorized';
   const attempts = typeof record.num_attempts === 'number' ? record.num_attempts : 0;
   const eventTime = text(record.event_time) ?? String(record.timestamp ?? '');
-  const parsed: ParsedKumoRecord = {
+  const parsed: ParsedMtaRecord = {
     id,
     receiptId: `${id}:${type}:${attempts}:${eventTime}`.slice(0, 191),
     type,
@@ -216,7 +216,7 @@ export function decideKumoRecord(body: unknown): KumoDecision {
     responseCode: typeof response?.code === 'number' ? response.code : undefined,
     responseContent: text(response?.content),
     stream: text(meta?.campaign),
-    occurredAt: parseKumoTime(record.event_time, record.timestamp),
+    occurredAt: parseMtaTime(record.event_time, record.timestamp),
   };
 
   if ((type === 'Bounce' || type === 'OOB') && NON_FAILURE.has(classification)) {
@@ -226,7 +226,7 @@ export function decideKumoRecord(body: unknown): KumoDecision {
   return {action: 'apply', record: parsed, effect: effectFor(type, classification)};
 }
 
-function parseKumoTime(eventTime: unknown, timestamp: unknown): Date | undefined {
+function parseMtaTime(eventTime: unknown, timestamp: unknown): Date | undefined {
   if (typeof eventTime === 'string') {
     const d = new Date(eventTime);
     if (!Number.isNaN(d.getTime())) {
@@ -234,7 +234,7 @@ function parseKumoTime(eventTime: unknown, timestamp: unknown): Date | undefined
     }
   }
   if (typeof timestamp === 'number' && Number.isFinite(timestamp)) {
-    // Kumo logs unix seconds.
+    // The MTA logs unix seconds.
     const d = new Date(timestamp > 1e11 ? timestamp : timestamp * 1000);
     if (!Number.isNaN(d.getTime())) {
       return d;
@@ -248,7 +248,7 @@ function parseKumoTime(eventTime: unknown, timestamp: unknown): Date | undefined
  * expiry are QUOTA, refusals about us are POLICY, an address problem is HARD, a deferral
  * is SOFT. AdminBounce is an operator purge and tells nothing about the recipient: OTHER.
  */
-export function mtaEventKind(type: string, classification: string, effect: KumoEffectKind): MtaEventKind {
+export function mtaEventKind(type: string, classification: string, effect: MtaEffectKind): MtaEventKind {
   switch (effect) {
     case 'delivery':
       return 'DELIVERED';
@@ -294,7 +294,7 @@ function domainOf(address: string | undefined | null): string | null {
 /** Record types that carry the egress the message actually left through. OOB and Feedback arrive as new inbound mail. */
 const EGRESS_TYPES = new Set(['Delivery', 'Bounce', 'TransientFailure', 'Expiration', 'AdminBounce']);
 
-function effectFor(type: string, classification: string): KumoEffectKind {
+function effectFor(type: string, classification: string): MtaEffectKind {
   if (type === 'Delivery') {
     return 'delivery';
   }
@@ -323,14 +323,14 @@ function enhancedCodeOf(content: string | undefined): string | null {
   return match ? match[0] : null;
 }
 
-function outcomeError(record: ParsedKumoRecord): string {
+function outcomeError(record: ParsedMtaRecord): string {
   const content = (record.responseContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const code = record.responseCode ? `${record.responseCode} ` : '';
   return `${record.classification}: ${code}${content}`.trim().slice(0, 500);
 }
 
 /**
- * Apply one authenticated Kumo log record.
+ * Apply one authenticated MTA log record.
  *
  * The receipt row is inserted before the side effects. A unique violation means this
  * record id was already applied, and the handler returns 200 without tracking the
@@ -339,17 +339,17 @@ function outcomeError(record: ParsedKumoRecord): string {
  * reason: the hook retries until the token is configured. A wrong bearer is 401,
  * which the hook does not retry.
  */
-export class KumoLogService {
-  public static async handle(body: unknown, authorization: string | undefined): Promise<KumoHandleResult> {
-    if (!KUMO_AUTH_TOKEN) {
-      signale.error('[KUMO] Webhook refused: KUMO_AUTH_TOKEN is not set');
+export class MtaLogService {
+  public static async handle(body: unknown, authorization: string | undefined): Promise<MtaHandleResult> {
+    if (!MTA_AUTH_TOKEN) {
+      signale.error('[MTA] Webhook refused: MTA_AUTH_TOKEN is not set');
       return {status: 503, body: {success: false, error: 'Webhook token is not configured'}};
     }
-    if (!bearerMatches(authorization, KUMO_AUTH_TOKEN)) {
+    if (!bearerMatches(authorization, MTA_AUTH_TOKEN)) {
       return {status: 401, body: {success: false, error: 'Invalid bearer token'}};
     }
 
-    const decision = decideKumoRecord(body);
+    const decision = decideMtaRecord(body);
     if (decision.action === 'ack' || decision.action === 'ignore') {
       return {status: 200, body: {success: true}};
     }
@@ -358,26 +358,26 @@ export class KumoLogService {
     }
     if (decision.action === 'retry') {
       const type = asRecord(body)?.type;
-      signale.error(`[KUMO] Unhandled log record type: ${String(type)}`);
+      signale.error(`[MTA] Unhandled log record type: ${String(type)}`);
       return {status: 500, body: {success: false, error: 'Unhandled log record type'}};
     }
 
     return this.apply(decision.record, decision.effect);
   }
 
-  private static async apply(record: ParsedKumoRecord, effect: KumoEffectKind): Promise<KumoHandleResult> {
+  private static async apply(record: ParsedMtaRecord, effect: MtaEffectKind): Promise<MtaHandleResult> {
     const email = await prisma.email.findUnique({
       where: {id: record.emailId},
       include: {contact: true, project: true},
     });
     if (!email) {
-      signale.error(`[KUMO] ${record.type} dropped — no email for plunk_email_id ${record.emailId}`);
+      signale.error(`[MTA] ${record.type} dropped — no email for plunk_email_id ${record.emailId}`);
       return {status: 500, body: {success: false, error: 'Email not found'}};
     }
 
     if (record.tenant && record.tenant !== email.projectId) {
       signale.error(
-        `[KUMO] ${record.type} ${record.id} tenant ${record.tenant} does not match project ${email.projectId}`,
+        `[MTA] ${record.type} ${record.id} tenant ${record.tenant} does not match project ${email.projectId}`,
       );
       const claimed = await this.claim(record.receiptId, email.id, record.type);
       if (claimed === 'duplicate') {
@@ -433,7 +433,7 @@ export class KumoLogService {
         templateId: email.templateId,
         campaignId: email.campaignId,
         sourceType: email.sourceType,
-        kumoId: record.id,
+        mtaId: record.id,
         egressPool: record.egressPool,
         egressSource: record.egressSource,
         bounceClassification: record.classification,
@@ -543,16 +543,16 @@ export class KumoLogService {
             );
           }
         } catch (error) {
-          signale.error('[KUMO] Bounce notification failed:', error);
+          signale.error('[MTA] Bounce notification failed:', error);
         }
       }
 
       return {status: 200, body: {success: true}};
     } catch (error) {
-      signale.error(`[KUMO] Failed to apply ${record.type} ${record.id}:`, error);
+      signale.error(`[MTA] Failed to apply ${record.type} ${record.id}:`, error);
       await prisma.$transaction([
         prisma.mtaEvent.deleteMany({where: {id: record.receiptId}}),
-        prisma.kumoLogReceipt.deleteMany({where: {id: record.receiptId}}),
+        prisma.mtaLogReceipt.deleteMany({where: {id: record.receiptId}}),
       ]).catch(() => undefined);
       return {status: 500, body: {success: false, error: 'Failed to apply log record'}};
     }
@@ -566,9 +566,9 @@ export class KumoLogService {
   ): Promise<'new' | 'duplicate'> {
     try {
       if (event) {
-        await prisma.$transaction([prisma.kumoLogReceipt.create({data: {id, emailId, type}}), prisma.mtaEvent.create({data: event})]);
+        await prisma.$transaction([prisma.mtaLogReceipt.create({data: {id, emailId, type}}), prisma.mtaEvent.create({data: event})]);
       } else {
-        await prisma.kumoLogReceipt.create({data: {id, emailId, type}});
+        await prisma.mtaLogReceipt.create({data: {id, emailId, type}});
       }
       return 'new';
     } catch (error) {

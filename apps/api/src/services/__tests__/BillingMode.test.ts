@@ -28,7 +28,7 @@ describe('isFreeTier / billingPlan by billing mode', () => {
     expect(isFreeTier({subscription: null}, 'manual')).toBe(true);
   });
 
-  it('off: nothing is limited and Kumo gets no plan', () => {
+  it('off: nothing is limited and the MTA gets no plan', () => {
     expect(isFreeTier(bare, 'off')).toBe(false);
     expect(isFreeTier(barePaid, 'off')).toBe(false);
     expect(billingPlan(bare, 'off')).toBeUndefined();

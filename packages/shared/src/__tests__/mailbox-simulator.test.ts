@@ -16,11 +16,11 @@ describe('isMailboxSimulatorAddress', () => {
     }
   });
 
-  it('recognises the Kumo simulator domain', () => {
-    expect(isMailboxSimulatorAddress('success@simulator.kumo.invalid')).toBe(true);
-    expect(isMailboxSimulatorAddress('bounce@simulator.kumo.invalid')).toBe(true);
-    expect(isMailboxSimulatorAddress('complaint@Simulator.Kumo.Invalid')).toBe(true);
-    expect(isMailboxSimulatorAddress('bounce@simulator.kumo.invalid.example.org')).toBe(false);
+  it('recognises the MTA simulator domain', () => {
+    expect(isMailboxSimulatorAddress('success@simulator.mta.invalid')).toBe(true);
+    expect(isMailboxSimulatorAddress('bounce@simulator.mta.invalid')).toBe(true);
+    expect(isMailboxSimulatorAddress('complaint@Simulator.MTA.Invalid')).toBe(true);
+    expect(isMailboxSimulatorAddress('bounce@simulator.mta.invalid.example.org')).toBe(false);
   });
 
   it('recognises labelled addresses', () => {

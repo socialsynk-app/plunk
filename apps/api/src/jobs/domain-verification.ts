@@ -1,6 +1,6 @@
 /**
  * Background Job: Domain Verification Checker
- * Checks domain verification. Kumo uses DNS. SES keeps the AWS identity poll.
+ * Checks domain verification. MTA uses DNS. SES keeps the AWS identity poll.
  *
  * This is processed by BullMQ workers (see domain-verification-processor.ts)
  * Scheduled to run every 5 minutes via repeatable jobs
@@ -21,7 +21,7 @@ import {Keys} from '../services/keys.js';
 /**
  * DNS check for every domain. Does not call SES.
  */
-async function checkKumoDomainVerifications() {
+async function checkMtaDomainVerifications() {
   try {
     const domains = await prisma.domain.findMany({
       select: {id: true, domain: true},
@@ -49,8 +49,8 @@ async function checkKumoDomainVerifications() {
 export async function checkDomainVerifications() {
   signale.info('[DOMAIN-VERIFICATION] Starting domain verification check...');
 
-  if (MAIL_TRANSPORT === 'kumo') {
-    await checkKumoDomainVerifications();
+  if (MAIL_TRANSPORT === 'mta') {
+    await checkMtaDomainVerifications();
     return;
   }
 

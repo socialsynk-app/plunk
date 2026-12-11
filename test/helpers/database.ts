@@ -4,7 +4,7 @@ import {execSync} from 'child_process';
 // Snake-cased table names from prisma schema (see @@map directives).
 // Order doesn't matter — TRUNCATE with CASCADE handles FK dependencies in one statement.
 const TRUNCATE_TABLES = [
-  'kumo_log_receipts',
+  'mta_log_receipts',
   'api_key_domains',
   'api_keys',
   'idempotency_keys',

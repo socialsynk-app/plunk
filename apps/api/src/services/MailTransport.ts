@@ -7,11 +7,11 @@ import signale from 'signale';
 
 import {
   API_URI,
-  KUMO_ADMIN_URL,
-  KUMO_INJECT_CA_FILE,
-  KUMO_INJECT_INSECURE_TLS,
-  KUMO_INJECT_TOKEN,
-  KUMO_INJECT_URL,
+  MTA_ADMIN_URL,
+  MTA_INJECT_CA_FILE,
+  MTA_INJECT_INSECURE_TLS,
+  MTA_INJECT_TOKEN,
+  MTA_INJECT_URL,
   MAIL_FROM_SUBDOMAIN,
   MAIL_TRANSPORT,
   TRACKING_SECRET,
@@ -23,29 +23,29 @@ import {senderOneClickUrl} from './EmailHeaderService.js';
 import {assembleRawMessage, sendRawEmail, type SendRawEmailParams} from './SESService.js';
 import {applyTracking, trackingToken, unsubscribeLocalPart} from './TrackingService.js';
 
-export type KumoCampaign = 'marketing' | 'transactional';
+export type MtaCampaign = 'marketing' | 'transactional';
 
 export interface DeliverEmailParams extends SendRawEmailParams {
-  /** Project id. Kumo reads this as the tenant and never sees a pool name. */
+  /** Project id. MTA reads this as the tenant and never sees a pool name. */
   tenant: string;
   /** Headless mail uses the marketing pool. Callers map that before this is called. */
-  campaign: KumoCampaign;
+  campaign: MtaCampaign;
   /** Set for a real Email row. Absent for a test send, which has no row to update. */
   plunkEmailId?: string;
-  /** Billing plan, when billing is on. Kumo picks the plan's pool. Absent uses Kumo's defaults. */
+  /** Billing plan, when billing is on. MTA picks the plan's pool. Absent uses the MTA's defaults. */
   plan?: BillingPlan;
 }
 
 /**
- * SES MIME is bare LF. Kumo's HTTP inject does not run the line-ending fix, so the
- * Kumo path converts here and the SES bytes stay as the MIME tests assert them.
+ * SES MIME is bare LF. The MTA's HTTP inject does not run the line-ending fix, so the
+ * MTA path converts here and the SES bytes stay as the MIME tests assert them.
  */
 export function toCrlf(raw: string): string {
   return raw.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
 }
 
-export function kumoMessageId(plunkEmailId?: string): string {
-  return plunkEmailId ? `kumo:${plunkEmailId}` : `kumo:test-${randomUUID()}`;
+export function mtaMessageId(plunkEmailId?: string): string {
+  return plunkEmailId ? `mta:${plunkEmailId}` : `mta:test-${randomUUID()}`;
 }
 
 /** `<id@sender domain>`. The email id keeps it unique and lets a reply be matched to its email. */
@@ -55,27 +55,27 @@ export function rfcMessageId(fromEmail: string, plunkEmailId?: string): string {
   return `<${plunkEmailId ?? randomUUID()}@${domain}>`;
 }
 
-/** Envelope sender for the Kumo path. SES keeps using the From address as Source. */
-export function kumoEnvelopeSender(fromEmail: string): string {
+/** Envelope sender for the MTA path. SES keeps using the From address as Source. */
+export function mtaEnvelopeSender(fromEmail: string): string {
   const at = fromEmail.lastIndexOf('@');
   const domain = at === -1 ? '' : fromEmail.slice(at + 1).trim();
   if (!domain) {
-    throw new Error('Kumo inject requires a From address with a domain');
+    throw new Error('MTA inject requires a From address with a domain');
   }
   return `bounces@${MAIL_FROM_SUBDOMAIN}.${domain}`;
 }
 
 /**
- * `mailto:` for List-Unsubscribe on the Kumo path: `unsub+<signed email id>@` the MAIL FROM
- * host. That host's MX is Kumo, which hands the message to `/webhooks/kumo/unsubscribe`.
+ * `mailto:` for List-Unsubscribe on the MTA path: `unsub+<signed email id>@` the MAIL FROM
+ * host. That host's MX is the MTA, which hands the message to `/webhooks/mta/unsubscribe`.
  * Undefined when there is no secret to sign with or the id is not a UUID.
  */
-export function kumoUnsubscribeMailto(fromEmail: string, plunkEmailId: string): string | undefined {
+export function mtaUnsubscribeMailto(fromEmail: string, plunkEmailId: string): string | undefined {
   const local = TRACKING_SECRET ? unsubscribeLocalPart(TRACKING_SECRET, plunkEmailId) : null;
   if (!local) {
     return undefined;
   }
-  const envelope = kumoEnvelopeSender(fromEmail);
+  const envelope = mtaEnvelopeSender(fromEmail);
   return `mailto:${local}${envelope.slice(envelope.indexOf('@'))}`;
 }
 
@@ -84,18 +84,18 @@ let cachedCa: Buffer | undefined;
 /**
  * TLS options for inject. A configured CA file pins trust to that CA. Without one the
  * system store is used, so a self-signed listener fails closed unless
- * KUMO_INJECT_INSECURE_TLS is set for local development.
+ * MTA_INJECT_INSECURE_TLS is set for local development.
  */
 function tlsOptions(): {ca?: Buffer; rejectUnauthorized: boolean} {
-  if (KUMO_INJECT_CA_FILE) {
-    cachedCa ??= readFileSync(KUMO_INJECT_CA_FILE);
+  if (MTA_INJECT_CA_FILE) {
+    cachedCa ??= readFileSync(MTA_INJECT_CA_FILE);
     return {ca: cachedCa, rejectUnauthorized: true};
   }
-  return {rejectUnauthorized: !KUMO_INJECT_INSECURE_TLS};
+  return {rejectUnauthorized: !MTA_INJECT_INSECURE_TLS};
 }
 
 function authHeaders(): Record<string, string> {
-  return KUMO_INJECT_TOKEN ? {Authorization: `Bearer ${KUMO_INJECT_TOKEN}`} : {};
+  return MTA_INJECT_TOKEN ? {Authorization: `Bearer ${MTA_INJECT_TOKEN}`} : {};
 }
 
 /** HTTP errors that mean the request can never succeed as sent. Everything else is retried. */
@@ -132,7 +132,7 @@ function postJson(url: string, body: string, timeoutMs: number): Promise<{status
       },
     );
     req.on('error', reject);
-    req.on('timeout', () => req.destroy(new Error('Kumo inject timed out')));
+    req.on('timeout', () => req.destroy(new Error('MTA inject timed out')));
     req.end(body);
   });
 }
@@ -140,17 +140,17 @@ function postJson(url: string, body: string, timeoutMs: number): Promise<{status
 /**
  * Hand one message to the configured transport.
  *
- * `messageId` for Kumo is `kumo:<email id>`. Inject returns success and failure counts
+ * `messageId` for MTA is `mta:<email id>`. Inject returns success and failure counts
  * and no message id. The webhook finds the row by `plunk_email_id`, which is the row
  * that already exists before inject.
  */
 export async function deliverEmail(params: DeliverEmailParams): Promise<{messageId: string}> {
-  if (MAIL_TRANSPORT !== 'kumo') {
+  if (MAIL_TRANSPORT !== 'mta') {
     return sendRawEmail(params);
   }
 
-  if (!KUMO_INJECT_URL) {
-    throw new Error('KUMO_INJECT_URL is not set');
+  if (!MTA_INJECT_URL) {
+    throw new Error('MTA_INJECT_URL is not set');
   }
 
   // SES tracks through its configuration set. Here Plunk does it, before the MIME is
@@ -174,15 +174,15 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
         }
       : params;
 
-  // A DSN or ARF report quotes the original headers but not Kumo's metadata. This
+  // A DSN or ARF report quotes the original headers but not the MTA's metadata. This
   // signed reference lets the log hook map an out-of-band bounce or a complaint back
   // to its email. It is the same token as the tracking routes, so it cannot be forged.
   const extra: Record<string, string> = {...(tracked.headers ?? {})};
   if (params.plunkEmailId && TRACKING_SECRET) {
     extra['X-Plunk-Ref'] = trackingToken(TRACKING_SECRET, params.plunkEmailId);
   }
-  // SES adds Date and Message-ID itself. Kumo sends the bytes as given, and mail
-  // without either header scores as spam, so the Kumo path adds both.
+  // SES adds Date and Message-ID itself. MTA sends the bytes as given, and mail
+  // without either header scores as spam, so the MTA path adds both.
   const present = new Set(Object.keys(extra).map(key => key.toLowerCase()));
   if (!present.has('date')) {
     extra.Date = new Date().toUTCString().replace(/GMT$/, '+0000');
@@ -194,7 +194,7 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
 
   const {rawMessage, destinations} = assembleRawMessage(referenced);
   if (destinations.length === 0) {
-    throw new Error('Kumo inject requires a recipient');
+    throw new Error('MTA inject requires a recipient');
   }
 
   const metadata: Record<string, string> = {
@@ -209,21 +209,21 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
   }
 
   const payload = JSON.stringify({
-    envelope_sender: kumoEnvelopeSender(params.from.email),
+    envelope_sender: mtaEnvelopeSender(params.from.email),
     content: toCrlf(rawMessage),
     recipients: destinations.map(email => ({email, metadata})),
     trace_headers: {
       received_header: false,
       supplemental_header: false,
     },
-    // Customer copy can contain `{{`. Static keeps Kumo from treating it as a template.
+    // Customer copy can contain `{{`. Static keeps the MTA from treating it as a template.
     template_dialect: 'Static',
   });
 
-  const response = await postJson(KUMO_INJECT_URL, payload, 30_000);
+  const response = await postJson(MTA_INJECT_URL, payload, 30_000);
   if (response.status < 200 || response.status >= 300) {
-    const message = `Kumo inject failed (${response.status}): ${response.text.slice(0, 500)}`;
-    // 400 and 422 are a message Kumo will never take. 401/403, 408, 429 and 5xx can clear
+    const message = `MTA inject failed (${response.status}): ${response.text.slice(0, 500)}`;
+    // 400 and 422 are a message the MTA will never take. 401/403, 408, 429 and 5xx can clear
     // (a token rotation, a restart, back-pressure), so they are retried.
     if (response.status === 400 || response.status === 413 || response.status === 422) {
       throw new PermanentSendError(message);
@@ -235,28 +235,28 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
   try {
     parsed = JSON.parse(response.text) as {success_count?: number; fail_count?: number; errors?: string[]};
   } catch {
-    throw new Error('Kumo inject returned a non-JSON body');
+    throw new Error('MTA inject returned a non-JSON body');
   }
 
   if ((parsed.success_count ?? 0) < 1 || (parsed.fail_count ?? 0) > 0) {
     const detail = parsed.errors?.join('; ') || response.text.slice(0, 500);
-    throw new Error(`Kumo inject accepted no recipients: ${detail}`);
+    throw new Error(`MTA inject accepted no recipients: ${detail}`);
   }
 
-  return {messageId: kumoMessageId(params.plunkEmailId)};
+  return {messageId: mtaMessageId(params.plunkEmailId)};
 }
 
 /**
  * Any HTTP response means the inject listener is up. A connection error is logged
  * and the process keeps starting: mail fails at send time until the MTA is reachable.
  */
-export async function probeKumoInject(): Promise<void> {
-  if (!KUMO_INJECT_URL) {
-    signale.error('[KUMO] KUMO_INJECT_URL is not set. Mail will fail until it is.');
+export async function probeMtaInject(): Promise<void> {
+  if (!MTA_INJECT_URL) {
+    signale.error('[MTA] MTA_INJECT_URL is not set. Mail will fail until it is.');
     return;
   }
 
-  const parsed = new URL(KUMO_INJECT_URL);
+  const parsed = new URL(MTA_INJECT_URL);
   const lib = parsed.protocol === 'https:' ? https : http;
 
   await new Promise<void>(resolve => {
@@ -273,17 +273,17 @@ export async function probeKumoInject(): Promise<void> {
       },
       res => {
         res.resume();
-        signale.success(`[KUMO] Inject listener answered ${res.statusCode ?? 0} at ${parsed.host}`);
+        signale.success(`[MTA] Inject listener answered ${res.statusCode ?? 0} at ${parsed.host}`);
         resolve();
       },
     );
     req.on('error', error => {
-      signale.error(`[KUMO] Inject listener at ${parsed.host} is not reachable:`, error);
+      signale.error(`[MTA] Inject listener at ${parsed.host} is not reachable:`, error);
       resolve();
     });
     req.on('timeout', () => {
       req.destroy();
-      signale.error(`[KUMO] Inject listener at ${parsed.host} did not answer within 5s`);
+      signale.error(`[MTA] Inject listener at ${parsed.host} did not answer within 5s`);
       resolve();
     });
     req.end();
@@ -291,25 +291,25 @@ export async function probeKumoInject(): Promise<void> {
 }
 
 export interface MtaPurgeOptions {
-  /** Kumo campaign meta to match. Omitted matches both streams. */
-  campaign?: KumoCampaign;
+  /** MTA campaign meta to match. Omitted matches both streams. */
+  campaign?: MtaCampaign;
   /**
    * How long the directive keeps bouncing new injects that match. A disabled project
-   * gets the Kumo default of five minutes. A cancelled campaign gets one second so the
+   * gets the MTA default of five minutes. A cancelled campaign gets one second so the
    * project's next send is not caught by it.
    */
   duration?: string;
 }
 
 /**
- * Bounce messages Kumo still holds for one tenant (project), through the admin API.
+ * Bounce messages the MTA still holds for one tenant (project), through the admin API.
  * Used when a project is disabled or a campaign is cancelled: mail already handed to
- * Kumo would otherwise keep going out and keep hurting the IPs. Kumo logs each one as
+ * The MTA would otherwise keep going out and keep hurting the IPs. The MTA logs each one as
  * AdminBounce, which the log hook turns into FAILED. Best effort: a failure is logged
  * and the disable or cancel still stands.
  */
 export async function purgeTenantFromMta(tenant: string, reason: string, options: MtaPurgeOptions = {}): Promise<void> {
-  if (MAIL_TRANSPORT !== 'kumo' || !KUMO_ADMIN_URL) {
+  if (MAIL_TRANSPORT !== 'mta' || !MTA_ADMIN_URL) {
     return;
   }
   const scope = options.campaign ? `${tenant}/${options.campaign}` : tenant;
@@ -320,13 +320,13 @@ export async function purgeTenantFromMta(tenant: string, reason: string, options
       ...(options.duration ? {duration: options.duration} : {}),
       reason: `Plunk: ${reason}`,
     });
-    const response = await postJson(`${KUMO_ADMIN_URL.replace(/\/$/, '')}/api/admin/bounce/v1`, body, 10_000);
+    const response = await postJson(`${MTA_ADMIN_URL.replace(/\/$/, '')}/api/admin/bounce/v1`, body, 10_000);
     if (response.status < 200 || response.status >= 300) {
-      signale.error(`[KUMO] Admin bounce for ${scope} failed (${response.status}): ${response.text.slice(0, 300)}`);
+      signale.error(`[MTA] Admin bounce for ${scope} failed (${response.status}): ${response.text.slice(0, 300)}`);
       return;
     }
-    signale.info(`[KUMO] Admin bounce issued for ${scope}: ${response.text.slice(0, 300)}`);
+    signale.info(`[MTA] Admin bounce issued for ${scope}: ${response.text.slice(0, 300)}`);
   } catch (error) {
-    signale.error(`[KUMO] Admin bounce for ${scope} failed:`, error);
+    signale.error(`[MTA] Admin bounce for ${scope} failed:`, error);
   }
 }

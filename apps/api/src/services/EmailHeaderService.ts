@@ -143,8 +143,8 @@ export interface BuildEmailHeadersParams {
   sourceEmailId?: string;
   /**
    * A signed `mailto:` address that unsubscribes the contact when mailed (see
-   * {@link kumoUnsubscribeMailto}). Listed after the HTTPS URL in List-Unsubscribe,
-   * for clients that only offer unsubscribe by email. Only the Kumo transport sets
+   * {@link mtaUnsubscribeMailto}). Listed after the HTTPS URL in List-Unsubscribe,
+   * for clients that only offer unsubscribe by email. Only the MTA transport sets
    * it: the address lives on the MAIL FROM subdomain, whose MX is our mail server.
    */
   unsubscribeMailto?: string;

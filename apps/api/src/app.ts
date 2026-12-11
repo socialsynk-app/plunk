@@ -82,7 +82,7 @@ import {
   snoozeSweepQueue,
 } from './services/QueueService.js';
 import * as S3Service from './services/S3Service.js';
-import {probeKumoInject} from './services/MailTransport.js';
+import {probeMtaInject} from './services/MailTransport.js';
 import {verifyConfigurationSets} from './services/SESService.js';
 import {requestIdMiddleware} from './middleware/requestId.js';
 import {databaseRequestLogger} from './middleware/requestLogger.js';
@@ -95,7 +95,7 @@ const server = new (class extends Server {
     // Specify that we need raw json for the webhook
     this.app.use('/webhooks/incoming/stripe', raw({type: 'application/json'}));
     // The mail server posts inbound mail as raw RFC 822 bytes.
-    this.app.use('/webhooks/kumo/inbound', raw({type: () => true, limit: '40mb'}));
+    this.app.use('/webhooks/mta/inbound', raw({type: () => true, limit: '40mb'}));
 
     // Set the content-type to JSON for any request coming from AWS SNS
     this.app.use(function (req, res, next) {
@@ -525,8 +525,8 @@ void prisma.$connect().then(async () => {
   }
 
   // Not awaited: a slow probe must not hold up scheduling the background jobs below.
-  if (MAIL_TRANSPORT === 'kumo') {
-    void probeKumoInject();
+  if (MAIL_TRANSPORT === 'mta') {
+    void probeMtaInject();
   } else {
     void verifyConfigurationSets();
   }

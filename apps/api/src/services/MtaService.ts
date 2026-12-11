@@ -5,7 +5,7 @@ import {ErrorCode, HttpException} from '../exceptions/index.js';
 
 /**
  * The admin portal's window onto the MTA host. The browser never talks to the MTA: the API calls the
- * control dashboard (deploy/kumo/control/dashboard.py) over the private network with a bearer token,
+ * control dashboard (deploy/mta/control/dashboard.py) over the private network with a bearer token,
  * and normalises its state. The token is never returned or logged.
  */
 
@@ -21,7 +21,7 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 const numOrNull = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-/** A `{ok, data}` wrapper from the dashboard's `kumo_or_error`. */
+/** A `{ok, data}` wrapper from the dashboard's `mta_or_error`. */
 const dataOf = (wrapped: unknown): unknown => {
   const w = obj(wrapped);
   return w.ok === true ? w.data : undefined;
@@ -53,9 +53,9 @@ function scopeOf(e: Json): string {
 export function normaliseState(raw: unknown): AdminMtaState {
   const root = obj(raw);
   const desired = obj(root.desired);
-  const kumo = obj(root.kumo);
+  const mta = obj(root.mta);
 
-  const readyQSuspensions = arr(dataOf(kumo.ready_q_suspensions)).map(obj);
+  const readyQSuspensions = arr(dataOf(mta.ready_q_suspensions)).map(obj);
   const suspendedQueues = readyQSuspensions.map(s => str(s.name) ?? '');
 
   const ips: AdminMtaIp[] = arr(desired.ips).map(item => {
@@ -76,7 +76,7 @@ export function normaliseState(raw: unknown): AdminMtaState {
   });
 
   const suspensions: AdminMtaSuspension[] = [
-    ...arr(dataOf(kumo.suspensions)).map(obj),
+    ...arr(dataOf(mta.suspensions)).map(obj),
     ...readyQSuspensions,
   ].map(s => ({
     id: String(s.id ?? ''),
@@ -85,9 +85,9 @@ export function normaliseState(raw: unknown): AdminMtaState {
     expires: str(s.expires) ?? null,
   }));
 
-  const metrics = obj(kumo.metrics);
+  const metrics = obj(mta.metrics);
   const queued = sumBy(metrics.queued_count_by_provider_and_pool, 'provider');
-  // Cumulative since the MTA started: Kumo exposes no per-provider count of messages currently deferred.
+  // Cumulative since the MTA started: MTA exposes no per-provider count of messages currently deferred.
   const deferred = sumBy(metrics.total_messages_transfail_by_provider_and_source, 'provider');
   const queues: AdminMtaQueue[] = [...new Set([...queued.keys(), ...deferred.keys()])]
     .map(provider => ({provider, queued: queued.get(provider) ?? 0, deferred: deferred.get(provider) ?? 0}))
@@ -180,10 +180,10 @@ export class MtaService {
   /** Raw ready-queue names and suspension ids for an IP, read from the MTA's own state. */
   private static async queuesOf(ip: string) {
     const raw = obj(await this.call('/api/state'));
-    const kumo = obj(raw.kumo);
-    const states = obj(obj(dataOf(kumo.ready_queues)).states_by_ready_queue);
+    const mta = obj(raw.mta);
+    const states = obj(obj(dataOf(mta.ready_queues)).states_by_ready_queue);
     const queues = Object.keys(states).filter(q => q.startsWith(`${ip}->`));
-    const suspended = arr(dataOf(kumo.ready_q_suspensions))
+    const suspended = arr(dataOf(mta.ready_q_suspensions))
       .map(obj)
       .filter(s => (str(s.name) ?? '').startsWith(`${ip}->`));
     return {queues, suspended};

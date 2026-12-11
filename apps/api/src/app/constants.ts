@@ -45,42 +45,42 @@ export const S3_PREFIX = validateEnv('S3_PREFIX', '')
   .replace(/^\/+|\/+$/g, '');
 export const S3_ENABLED = S3_ACCESS_KEY_ID !== '' && S3_ACCESS_KEY_SECRET !== '';
 
-// Mail transport. `ses` keeps an existing deployment on SES. `kumo` injects into the
-// private KumoMTA listener. The SES client is still constructed either way, so these
-// three stay defined: with the real values for SES, and with placeholders when Kumo
+// Mail transport. `ses` keeps an existing deployment on SES. `mta` injects into the
+// private MTA listener. The SES client is still constructed either way, so these
+// three stay defined: with the real values for SES, and with placeholders when the MTA
 // is selected and the AWS variables were left empty.
-export type MailTransport = 'ses' | 'kumo';
+export type MailTransport = 'ses' | 'mta';
 export const MAIL_TRANSPORT = validateEnv<MailTransport>('MAIL_TRANSPORT', 'ses');
-const usingKumo = MAIL_TRANSPORT === 'kumo';
+const usingMta = MAIL_TRANSPORT === 'mta';
 
-export const AWS_SES_REGION = usingKumo ? validateEnv('AWS_SES_REGION', 'us-east-1') : validateEnv('AWS_SES_REGION');
-export const AWS_SES_ACCESS_KEY_ID = usingKumo
-  ? validateEnv('AWS_SES_ACCESS_KEY_ID', 'kumo-transport')
+export const AWS_SES_REGION = usingMta ? validateEnv('AWS_SES_REGION', 'us-east-1') : validateEnv('AWS_SES_REGION');
+export const AWS_SES_ACCESS_KEY_ID = usingMta
+  ? validateEnv('AWS_SES_ACCESS_KEY_ID', 'mta-transport')
   : validateEnv('AWS_SES_ACCESS_KEY_ID');
-export const AWS_SES_SECRET_ACCESS_KEY = usingKumo
-  ? validateEnv('AWS_SES_SECRET_ACCESS_KEY', 'kumo-transport')
+export const AWS_SES_SECRET_ACCESS_KEY = usingMta
+  ? validateEnv('AWS_SES_SECRET_ACCESS_KEY', 'mta-transport')
   : validateEnv('AWS_SES_SECRET_ACCESS_KEY');
 
-// KumoMTA. The auth token is the bearer Kumo presents to POST /webhooks/kumo and
-// /webhooks/kumo/inbound. Inject sends KUMO_INJECT_TOKEN, or the auth token when that
+// Own mail server. The auth token is the bearer the MTA presents to POST /webhooks/mta and
+// /webhooks/mta/inbound. Inject sends MTA_INJECT_TOKEN, or the auth token when that
 // is unset, so the listener can require a bearer on top of its trusted_hosts list.
-export const KUMO_INJECT_URL = validateEnv('KUMO_INJECT_URL', '');
-export const KUMO_AUTH_TOKEN = validateEnv('KUMO_AUTH_TOKEN', '');
-export const KUMO_INJECT_TOKEN = validateEnv<string>('KUMO_INJECT_TOKEN', '') || KUMO_AUTH_TOKEN;
+export const MTA_INJECT_URL = validateEnv('MTA_INJECT_URL', '');
+export const MTA_AUTH_TOKEN = validateEnv('MTA_AUTH_TOKEN', '');
+export const MTA_INJECT_TOKEN = validateEnv<string>('MTA_INJECT_TOKEN', '') || MTA_AUTH_TOKEN;
 // PEM file of the CA that signed the inject listener's certificate. When set, inject
 // verifies TLS against it. When unset, the certificate is verified against the system
-// store unless KUMO_INJECT_INSECURE_TLS=true, which is for a local self-signed MTA only.
-export const KUMO_INJECT_CA_FILE = validateEnv<string>('KUMO_INJECT_CA_FILE', '');
-export const KUMO_INJECT_INSECURE_TLS = process.env.KUMO_INJECT_INSECURE_TLS === 'true';
-// Kumo admin API base (e.g. http://127.0.0.1:8000). Used to purge a cancelled campaign
-// or a disabled project's mail that Kumo already holds. Empty disables those calls.
-export const KUMO_ADMIN_URL = validateEnv<string>('KUMO_ADMIN_URL', '');
+// store unless MTA_INJECT_INSECURE_TLS=true, which is for a local self-signed MTA only.
+export const MTA_INJECT_CA_FILE = validateEnv<string>('MTA_INJECT_CA_FILE', '');
+export const MTA_INJECT_INSECURE_TLS = process.env.MTA_INJECT_INSECURE_TLS === 'true';
+// MTA admin API base (e.g. http://127.0.0.1:8000). Used to purge a cancelled campaign
+// or a disabled project's mail that the MTA already holds. Empty disables those calls.
+export const MTA_ADMIN_URL = validateEnv<string>('MTA_ADMIN_URL', '');
 export const DKIM_SELECTOR = validateEnv('DKIM_SELECTOR', 'plunk');
 export const DKIM_PUBLIC_KEY = validateEnv('DKIM_PUBLIC_KEY', '');
-export const KUMO_BOUNCE_MX = validateEnv('KUMO_BOUNCE_MX', '');
-export const KUMO_EGRESS_IPS = validateEnv('KUMO_EGRESS_IPS', '');
-export const KUMO_SPF_INCLUDE = validateEnv('KUMO_SPF_INCLUDE', '');
-export const KUMO_INBOUND_MX = validateEnv('KUMO_INBOUND_MX', '');
+export const MTA_BOUNCE_MX = validateEnv('MTA_BOUNCE_MX', '');
+export const MTA_EGRESS_IPS = validateEnv('MTA_EGRESS_IPS', '');
+export const MTA_SPF_INCLUDE = validateEnv('MTA_SPF_INCLUDE', '');
+export const MTA_INBOUND_MX = validateEnv('MTA_INBOUND_MX', '');
 
 // Custom MAIL FROM subdomain used to construct `<subdomain>.<your-domain>`
 // when a domain is added. Defaults to `plunk`. Override when `plunk.<your-domain>`
@@ -282,7 +282,7 @@ export const ADMIN_EMAILS = validateEnv<string>('ADMIN_EMAILS', '')
 /** An admin's session is only honoured for this long after login, however long the cookie lives. */
 export const ADMIN_SESSION_HOURS = Number(validateEnv('ADMIN_SESSION_HOURS', '8'));
 export const ADMIN_REQUIRE_2FA = validateEnv<string>('ADMIN_REQUIRE_2FA', 'true') !== 'false';
-/** Control endpoint of the MTA host (deploy/kumo/control/dashboard.py), reached over the private network. */
+/** Control endpoint of the MTA host (deploy/mta/control/dashboard.py), reached over the private network. */
 export const MTA_CONTROL_URL = validateEnv<string>('MTA_CONTROL_URL', '');
 export const MTA_CONTROL_TOKEN = validateEnv<string>('MTA_CONTROL_TOKEN', '');
 export const MTA_EVENT_RETENTION_DAYS = Number(validateEnv('MTA_EVENT_RETENTION_DAYS', '60'));

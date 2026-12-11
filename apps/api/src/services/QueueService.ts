@@ -963,7 +963,7 @@ export class QueueService {
       }
     }
 
-    // Mail already handed to the MTA would otherwise keep leaving the IPs.
+    // Mail already handed to the The MTA would otherwise keep leaving the IPs.
     const {purgeTenantFromMta} = await import('./MailTransport.js');
     await purgeTenantFromMta(projectId, 'project disabled');
 

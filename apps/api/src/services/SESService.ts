@@ -122,7 +122,7 @@ function breakLongLines(input: string, maxLineLength: number): string {
  * Build the RFC 5322 message both transports send.
  *
  * Line endings stay bare LF. SES accepts that, and the MIME tests assert those bytes.
- * The Kumo transport converts to CRLF after this returns.
+ * The MTA transport converts to CRLF after this returns.
  */
 export function assembleRawMessage({
   from,

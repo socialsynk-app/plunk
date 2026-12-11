@@ -16,7 +16,7 @@ import {addCounts, emptyCounts, toStats} from './admin/rates.js';
 /**
  * Deliverability rollup and reads.
  *
- * `mta_events` has one row per Kumo log record. `mta_daily_stats` folds it into one row per
+ * `mta_events` has one row per MTA log record. `mta_daily_stats` folds it into one row per
  * (day, dimension, key, recipient provider). A day is recomputed from scratch and replaced in
  * one transaction, so a refresh can run any number of times and a backfill is the same call
  * for an older day. Opens, clicks, unsubscribes and injected counts come from `events` and
@@ -171,7 +171,7 @@ export async function fineRows(start: Date, end: Date, filters: Filters = {}): P
       JOIN contacts c ON c.id = m."contactId"
       WHERE m."unsubscribedAt" >= ${start} AND m."unsubscribedAt" < ${end} AND m.simulated = false ${emWhere}
       GROUP BY 1, 2, 3, 4, 5, 6`),
-    // Injected has no IP: the egress is only known once Kumo logs an outcome.
+    // Injected has no IP: the egress is only known once the MTA logs an outcome.
     prisma.$queryRaw<RawRow[]>(Prisma.sql`
       SELECT to_char(m."sentAt", 'YYYY-MM-DD') AS day,
              NULL::text AS ip, NULL::text AS pool, ${MAIL_DOMAIN} AS domain, m."projectId" AS project,

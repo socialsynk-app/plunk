@@ -82,7 +82,7 @@ async function disableProject(
 ) {
   const project = await prisma.project.update({where: {id: projectId}, data: {disabled: true, disabledReason: reason}});
   await invalidateProject(project);
-  // Also purges what Kumo already holds (purgeTenantFromMta).
+  // Also purges what the MTA already holds (purgeTenantFromMta).
   await QueueService.cancelAllProjectJobs(projectId);
   return project;
 }

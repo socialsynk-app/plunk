@@ -3,7 +3,7 @@ import {isIPv4} from 'node:net';
 
 import signale from 'signale';
 
-import {KUMO_EGRESS_IPS} from '../app/constants.js';
+import {MTA_EGRESS_IPS} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {MtaService} from './MtaService.js';
 
@@ -112,10 +112,10 @@ async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>)
 }
 
 export class BlocklistService {
-  /** IPv4 egress addresses in use: KUMO_EGRESS_IPS plus the MTA's configured IPs when reachable. */
+  /** IPv4 egress addresses in use: MTA_EGRESS_IPS plus the MTA's configured IPs when reachable. */
   public static async egressIps(): Promise<string[]> {
     const found = new Set<string>();
-    for (const raw of KUMO_EGRESS_IPS.split(',')) {
+    for (const raw of MTA_EGRESS_IPS.split(',')) {
       const ip = raw.trim();
       if (isIPv4(ip)) found.add(ip);
     }

@@ -3,16 +3,16 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {NtfyService} from '../../services/NtfyService';
 import {SecurityService} from '../../services/SecurityService';
-import {mtaEventKind} from '../../services/KumoLogService';
+import {mtaEventKind} from '../../services/MtaLogService';
 import {Webhooks} from '../Webhooks';
 import {factories, getPrismaClient} from '../../../../../test/helpers';
 
 vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../app/constants.js')>();
-  return {...actual, KUMO_AUTH_TOKEN: 'test-kumo-token', TRACKING_SECRET: 'test-tracking-secret'};
+  return {...actual, MTA_AUTH_TOKEN: 'test-mta-token', TRACKING_SECRET: 'test-tracking-secret'};
 });
 
-const TOKEN = 'test-kumo-token';
+const TOKEN = 'test-mta-token';
 
 describe('mtaEventKind', () => {
   it('maps each effect and classification to one deliverability kind', () => {
@@ -29,7 +29,7 @@ describe('mtaEventKind', () => {
   });
 });
 
-describe('Webhooks - MtaEvent per Kumo record', () => {
+describe('Webhooks - MtaEvent per MTA record', () => {
   const prisma = getPrismaClient();
   let projectId: string;
   let contactId: string;
@@ -63,7 +63,7 @@ describe('Webhooks - MtaEvent per Kumo record', () => {
       header: (n: string) => (n.toLowerCase() === 'authorization' ? `Bearer ${TOKEN}` : undefined),
       headers: {},
     } as unknown as Request;
-    await new Webhooks().receiveKumoWebhook(req, res);
+    await new Webhooks().receiveMtaWebhook(req, res);
     await sent;
     return captured;
   }
@@ -79,7 +79,7 @@ describe('Webhooks - MtaEvent per Kumo record', () => {
         sourceType: 'CAMPAIGN',
         status: 'SENT',
         sentAt: new Date(),
-        messageId: `kumo:${Math.random()}`,
+        messageId: `mta:${Math.random()}`,
       },
     });
 
@@ -152,13 +152,13 @@ describe('Webhooks - MtaEvent per Kumo record', () => {
     const again = await post(body);
     expect((again.body as {duplicate?: boolean}).duplicate).toBe(true);
     await onlyEvent(e.id);
-    expect(await prisma.kumoLogReceipt.count()).toBe(1);
+    expect(await prisma.mtaLogReceipt.count()).toBe(1);
   });
 
   it('writes no event for an unknown email', async () => {
     const captured = await post(rec('Delivery', 'does-not-exist'));
     expect(captured.status).toBe(500);
     expect(await prisma.mtaEvent.count()).toBe(0);
-    expect(await prisma.kumoLogReceipt.count()).toBe(0);
+    expect(await prisma.mtaLogReceipt.count()).toBe(0);
   });
 });

@@ -41,7 +41,7 @@ export function nextStatus(current: EmailStatus, incoming?: EmailStatus): EmailS
  * Write FAILED only while the row has not moved past SENT.
  *
  * FAILED is unranked, so `nextStatus` would refuse to put it over SENT (rank 1 beats rank 0).
- * A Kumo bounce that will not be retried still has to leave that row FAILED. It must not
+ * An MTA bounce that will not be retried still has to leave that row FAILED. It must not
  * walk DELIVERED, OPENED, CLICKED, BOUNCED, or COMPLAINED backwards.
  */
 export function failedStatus(current: EmailStatus): EmailStatus | undefined {

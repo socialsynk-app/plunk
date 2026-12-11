@@ -3,22 +3,22 @@ import type {AddressInfo} from 'node:net';
 
 import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
-const kumo = vi.hoisted(() => ({url: '', status: 200, body: '{"success_count":1,"fail_count":0}'}));
+const mta = vi.hoisted(() => ({url: '', status: 200, body: '{"success_count":1,"fail_count":0}'}));
 
 vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../app/constants.js')>();
   return {
     ...actual,
-    MAIL_TRANSPORT: 'kumo',
-    get KUMO_INJECT_URL() {
-      return `${kumo.url}/api/inject/v1`;
+    MAIL_TRANSPORT: 'mta',
+    get MTA_INJECT_URL() {
+      return `${mta.url}/api/inject/v1`;
     },
-    get KUMO_ADMIN_URL() {
-      return kumo.url;
+    get MTA_ADMIN_URL() {
+      return mta.url;
     },
-    KUMO_INJECT_TOKEN: 'inject-token',
-    KUMO_INJECT_CA_FILE: '',
-    KUMO_INJECT_INSECURE_TLS: false,
+    MTA_INJECT_TOKEN: 'inject-token',
+    MTA_INJECT_CA_FILE: '',
+    MTA_INJECT_INSECURE_TLS: false,
     TRACKING_SECRET: 'tracking-secret',
     API_URI: 'https://api.plunk.test',
   };
@@ -26,7 +26,7 @@ vi.mock('../../app/constants.js', async importOriginal => {
 
 import {
   deliverEmail,
-  kumoUnsubscribeMailto,
+  mtaUnsubscribeMailto,
   PermanentSendError,
   purgeTenantFromMta,
   rfcMessageId,
@@ -52,12 +52,12 @@ beforeAll(async () => {
         authorization: req.headers.authorization,
         body: JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') as Record<string, unknown>,
       });
-      res.writeHead(kumo.status, {'Content-Type': 'application/json'});
-      res.end(kumo.body);
+      res.writeHead(mta.status, {'Content-Type': 'application/json'});
+      res.end(mta.body);
     });
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-  kumo.url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  mta.url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
 afterAll(async () => {
@@ -66,8 +66,8 @@ afterAll(async () => {
 
 beforeEach(() => {
   requests.length = 0;
-  kumo.status = 200;
-  kumo.body = '{"success_count":1,"fail_count":0}';
+  mta.status = 200;
+  mta.body = '{"success_count":1,"fail_count":0}';
 });
 
 function params(overrides: Partial<Parameters<typeof deliverEmail>[0]> = {}) {
@@ -83,11 +83,11 @@ function params(overrides: Partial<Parameters<typeof deliverEmail>[0]> = {}) {
   };
 }
 
-describe('deliverEmail over Kumo inject', () => {
+describe('deliverEmail over MTA inject', () => {
   it('sends the bearer, the tenant metadata, and no pool name', async () => {
     const result = await deliverEmail(params());
 
-    expect(result.messageId).toBe('kumo:email-1');
+    expect(result.messageId).toBe('mta:email-1');
     expect(requests).toHaveLength(1);
     const [request] = requests;
     expect(request!.path).toBe('/api/inject/v1');
@@ -134,26 +134,26 @@ describe('deliverEmail over Kumo inject', () => {
   });
 
   it('treats 400 and 422 as permanent and 5xx and 401 as retryable', async () => {
-    kumo.status = 422;
+    mta.status = 422;
     await expect(deliverEmail(params())).rejects.toBeInstanceOf(PermanentSendError);
 
     for (const status of [401, 503]) {
-      kumo.status = status;
+      mta.status = status;
       const error = await deliverEmail(params()).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(Error);
       expect(error).not.toBeInstanceOf(PermanentSendError);
     }
   });
 
-  it('throws when Kumo accepts no recipient', async () => {
-    kumo.body = '{"success_count":0,"fail_count":1,"errors":["nope"]}';
+  it('throws when MTA accepts no recipient', async () => {
+    mta.body = '{"success_count":0,"fail_count":1,"errors":["nope"]}';
     await expect(deliverEmail(params())).rejects.toThrow(/accepted no recipients: nope/);
   });
 });
 
 describe('purgeTenantFromMta', () => {
   it('posts an admin bounce scoped to the tenant and campaign with the bearer', async () => {
-    kumo.body = '{"id":"x","bounced":{},"total_bounced":0}';
+    mta.body = '{"id":"x","bounced":{},"total_bounced":0}';
     await purgeTenantFromMta('project-1', 'campaign c1 cancelled', {campaign: 'marketing', duration: '1s'});
 
     expect(requests).toHaveLength(1);
@@ -168,7 +168,7 @@ describe('purgeTenantFromMta', () => {
   });
 
   it('omits campaign and duration for a project disable and never throws', async () => {
-    kumo.status = 500;
+    mta.status = 500;
     await expect(purgeTenantFromMta('project-1', 'project disabled')).resolves.toBeUndefined();
     expect(requests[0]!.body).toEqual({tenant: 'project-1', reason: 'Plunk: project disabled'});
   });
@@ -182,11 +182,11 @@ describe('rfcMessageId', () => {
   });
 });
 
-describe('kumoUnsubscribeMailto', () => {
+describe('mtaUnsubscribeMailto', () => {
   const id = '3f2b8c1e-4d5a-4b6c-9e7f-0a1b2c3d4e5f';
 
   it('signs the email id on the MAIL FROM host, within the 64-octet local part limit', () => {
-    const mailto = kumoUnsubscribeMailto('ada@sender.test', id)!;
+    const mailto = mtaUnsubscribeMailto('ada@sender.test', id)!;
     const [local, host] = mailto.slice('mailto:'.length).split('@');
 
     expect(host).toMatch(/^.+\.sender\.test$/);
@@ -197,6 +197,6 @@ describe('kumoUnsubscribeMailto', () => {
   });
 
   it('gives no address for an id that is not a UUID', () => {
-    expect(kumoUnsubscribeMailto('ada@sender.test', 'email-1')).toBeUndefined();
+    expect(mtaUnsubscribeMailto('ada@sender.test', 'email-1')).toBeUndefined();
   });
 });

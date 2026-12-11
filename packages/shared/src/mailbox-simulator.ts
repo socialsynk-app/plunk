@@ -2,15 +2,15 @@
  * Mailbox simulators. Mail addressed here never reaches a real inbox.
  *
  * SES answers `bounce@`, `complaint@`, `success@`, `ooto@`, and `suppressionlist@` on
- * `simulator.amazonses.com`. Kumo answers `success@`, `bounce@`, and `complaint@` on
- * `simulator.kumo.invalid` from the MTA policy. Both stay out of bounce and complaint rates.
+ * `simulator.amazonses.com`. The MTA answers `success@`, `bounce@`, and `complaint@` on
+ * `simulator.mta.invalid` from the MTA policy. Both stay out of bounce and complaint rates.
  *
  * https://docs.aws.amazon.com/ses/latest/dg/send-an-email-from-console.html
  */
 export const MAILBOX_SIMULATOR_DOMAIN = 'simulator.amazonses.com';
-export const KUMO_SIMULATOR_DOMAIN = 'simulator.kumo.invalid';
+export const MTA_SIMULATOR_DOMAIN = 'simulator.mta.invalid';
 
-const SIMULATOR_DOMAINS = new Set([MAILBOX_SIMULATOR_DOMAIN, KUMO_SIMULATOR_DOMAIN]);
+const SIMULATOR_DOMAINS = new Set([MAILBOX_SIMULATOR_DOMAIN, MTA_SIMULATOR_DOMAIN]);
 
 /**
  * Whether an address belongs to a mailbox simulator.

@@ -10,7 +10,7 @@ vi.mock('../../services/MailTransport.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../services/MailTransport.js')>();
   return {
     ...actual,
-    deliverEmail: vi.fn(async () => ({messageId: `kumo:${Math.random()}`})),
+    deliverEmail: vi.fn(async () => ({messageId: `mta:${Math.random()}`})),
     purgeTenantFromMta: vi.fn(async () => undefined),
   };
 });

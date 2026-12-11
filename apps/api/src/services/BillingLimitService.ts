@@ -67,8 +67,8 @@ export function isFreeTier(
 }
 
 /**
- * The plan Kumo routes on. Free is a project the free-tier allowance applies to. With billing off
- * (self-hosted) there is no plan, and Kumo uses its default pools.
+ * The plan the MTA routes on. Free is a project the free-tier allowance applies to. With billing off
+ * (self-hosted) there is no plan, and the MTA uses its default pools.
  */
 export function billingPlan(
   project: {subscription: string | null; plan?: 'FREE' | 'PAID' | null},

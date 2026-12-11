@@ -423,7 +423,7 @@ function VerifiedDetails({
 }
 
 
-function kumoDnsGroups(mail: ConfigResponse['mail']): DnsRecordGroup[] {
+function mtaDnsGroups(mail: ConfigResponse['mail']): DnsRecordGroup[] {
   const selector = mail.dkimSelector || 'plunk';
   const mailFrom = mail.mailFromSubdomain || 'plunk';
   const groups: DnsRecordGroup[] = [];
@@ -468,7 +468,7 @@ function DomainRow({
   auth,
   mailFromSubdomain,
   sesRegion,
-  kumo,
+  mta,
   mail,
   onDelete,
   refresh,
@@ -477,7 +477,7 @@ function DomainRow({
   auth?: DomainAuthentication;
   mailFromSubdomain: string;
   sesRegion?: string;
-  kumo: boolean;
+  mta: boolean;
   mail?: ConfigResponse['mail'];
   onDelete: () => void;
   refresh: () => Promise<unknown>;
@@ -509,7 +509,7 @@ function DomainRow({
 
   const tokens = live?.tokens ?? (Array.isArray(domain.dkimTokens) ? (domain.dkimTokens as string[]) : []);
   const groups =
-    kumo && mail ? kumoDnsGroups(mail) : buildDnsRecordGroups({dkimTokens: tokens, mailFromSubdomain, sesRegion});
+    mta && mail ? mtaDnsGroups(mail) : buildDnsRecordGroups({dkimTokens: tokens, mailFromSubdomain, sesRegion});
   const mailFromHost = `${mailFromSubdomain}.${domain.domain}`;
   const panelId = `domain-panel-${domain.id}`;
 
@@ -592,7 +592,7 @@ function DomainRow({
             ) : (
               <ol>
                 <Step number={1} title="Add these records at your DNS provider">
-                  {kumo ? (
+                  {mta ? (
                     groups.length > 0 ? (
                       <>
                         {!mail?.dkimRecord && (
@@ -732,7 +732,7 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
   const {addDomain} = useAddDomain();
   const {removeDomain} = useRemoveDomain();
   const {data: config} = useConfig();
-  const kumo = config?.mail.transport === 'kumo';
+  const mta = config?.mail.transport === 'mta';
 
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -827,7 +827,7 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
                 auth={authentication?.[domain.id]}
                 mailFromSubdomain={config?.mail.mailFromSubdomain ?? config?.aws?.mailFromSubdomain ?? 'plunk'}
                 sesRegion={config?.aws?.sesRegion}
-                kumo={kumo}
+                mta={mta}
                 mail={config?.mail}
                 refresh={mutateDomains}
                 onDelete={() => {

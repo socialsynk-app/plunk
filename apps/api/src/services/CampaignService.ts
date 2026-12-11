@@ -1057,7 +1057,7 @@ export class CampaignService {
     const campaign = await this.get(projectId, campaignId);
 
     const isRepair = campaign.status === CampaignStatus.CANCELLED;
-    // With Kumo, SENT means every email was handed to the MTA, not that it left. A
+    // With the MTA, SENT means every email was handed to the MTA, not that it left. A
     // warming IP can hold most of a campaign for days, so a SENT campaign whose mail
     // is still in the MTA can be stopped too.
     const heldByMta = campaign.status === CampaignStatus.SENT && (await this.hasMailHeldByMta(campaignId));
@@ -1117,11 +1117,11 @@ export class CampaignService {
   }
 
   /**
-   * True when Kumo is the transport and an email of the campaign is SENT: injected,
+   * True when the MTA is the transport and an email of the campaign is SENT: injected,
    * with no delivery, bounce, or failure logged yet. Uses the (campaignId, status) index.
    */
   private static async hasMailHeldByMta(campaignId: string): Promise<boolean> {
-    if (MAIL_TRANSPORT !== 'kumo') {
+    if (MAIL_TRANSPORT !== 'mta') {
       return false;
     }
     const held = await prisma.email.findFirst({
@@ -1132,13 +1132,13 @@ export class CampaignService {
   }
 
   /**
-   * Bounce what Kumo still holds for a campaign that was stopped mid-send.
+   * Bounce what the MTA still holds for a campaign that was stopped mid-send.
    *
-   * Kumo matches on tenant and its own campaign meta, which is the stream
+   * The MTA matches on tenant and its own campaign meta, which is the stream
    * ('marketing'), not the Plunk campaign. So the purge runs only when no other
    * campaign of this project is sending; otherwise it would bounce that campaign's mail
    * too, and the cancelled one drains at the pool rate instead. Marketing-class
-   * workflow mail queued in Kumo at that moment is bounced with it, which is the
+   * workflow mail queued in the MTA at that moment is bounced with it, which is the
    * accepted cost of stopping a bad send quickly.
    */
   private static async purgeCancelledFromMta(projectId: string, campaignId: string): Promise<void> {

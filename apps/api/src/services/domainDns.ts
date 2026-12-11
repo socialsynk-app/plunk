@@ -1,7 +1,7 @@
 import dns from 'node:dns/promises';
 
 /**
- * DNS checks for the shared Kumo DKIM key. This file does not read environment
+ * DNS checks for the shared MTA DKIM key. This file does not read environment
  * variables and never handles a private key. Callers pass the public `p=` value.
  */
 

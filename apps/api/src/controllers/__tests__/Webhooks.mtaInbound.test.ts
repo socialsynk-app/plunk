@@ -9,7 +9,7 @@ import {Webhooks} from '../Webhooks';
 
 vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../app/constants.js')>();
-  return {...actual, KUMO_AUTH_TOKEN: 'test-kumo-token', TRACKING_SECRET: 'test-tracking-secret'};
+  return {...actual, MTA_AUTH_TOKEN: 'test-mta-token', TRACKING_SECRET: 'test-tracking-secret'};
 });
 
 vi.mock('../../services/MeterService.js', () => ({
@@ -28,7 +28,7 @@ const RAW = [
   '',
 ].join('\r\n');
 
-describe('Webhooks - Kumo inbound', () => {
+describe('Webhooks - MTA inbound', () => {
   const prisma = getPrismaClient();
   let projectId: string;
 
@@ -57,12 +57,12 @@ describe('Webhooks - Kumo inbound', () => {
     } as unknown as Response;
     const lower = Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]));
     const req = {body, headers: lower, header: (name: string) => lower[name.toLowerCase()]} as unknown as Request;
-    await new Webhooks().receiveKumoInbound(req, res);
+    await new Webhooks().receiveMtaInbound(req, res);
     await sent;
     return captured;
   }
 
-  const auth = {'Authorization': 'Bearer test-kumo-token', 'X-Plunk-Rcpt': 'support@inbox.plunk.test'};
+  const auth = {'Authorization': 'Bearer test-mta-token', 'X-Plunk-Rcpt': 'support@inbox.plunk.test'};
 
   it('stores the message for the project that owns the recipient domain', async () => {
     const captured = await post(Buffer.from(RAW), {...auth, 'X-Plunk-Mail-From': 'bounce@outside.test'});

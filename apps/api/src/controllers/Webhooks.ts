@@ -10,7 +10,7 @@ import type Stripe from 'stripe';
 import {ProjectDisabledPaymentEmail, sendPlatformEmail} from '@plunk/email';
 import React from 'react';
 
-import {DASHBOARD_URI, KUMO_AUTH_TOKEN, LANDING_URI, STRIPE_ENABLED, STRIPE_WEBHOOK_SECRET} from '../app/constants.js';
+import {DASHBOARD_URI, MTA_AUTH_TOKEN, LANDING_URI, STRIPE_ENABLED, STRIPE_WEBHOOK_SECRET} from '../app/constants.js';
 import {stripe} from '../app/stripe.js';
 import {prisma} from '../database/prisma.js';
 import {CampaignService} from '../services/CampaignService.js';
@@ -23,7 +23,7 @@ import {QueueService} from '../services/QueueService.js';
 import {SecurityService} from '../services/SecurityService.js';
 import {InboundEmailService} from '../services/InboundEmailService.js';
 import {MailUnsubscribeService} from '../services/MailUnsubscribeService.js';
-import {bearerMatches, KumoLogService} from '../services/KumoLogService.js';
+import {bearerMatches, MtaLogService} from '../services/MtaLogService.js';
 import {nextStatus} from '../services/emailStatus.js';
 import {SES_PROJECT_TAG} from '../services/SESService.js';
 import {CatchAsync} from '../utils/asyncHandler.js';
@@ -583,15 +583,15 @@ export class Webhooks {
   }
 
   /**
-   * Receive a KumoMTA log record.
+   * Receive an MTA log record.
    *
    * Opens and clicks stay on Plunk's own tracking routes. This is delivery, bounce,
-   * complaint, and expiration only. A 5xx asks Kumo to retry. A 4xx does not.
+   * complaint, and expiration only. A 5xx asks the MTA to retry. A 4xx does not.
    */
-  @Post('kumo')
+  @Post('mta')
   @CatchAsync
-  public async receiveKumoWebhook(req: Request, res: Response) {
-    const result = await KumoLogService.handle(req.body, req.header('authorization'));
+  public async receiveMtaWebhook(req: Request, res: Response) {
+    const result = await MtaLogService.handle(req.body, req.header('authorization'));
     return res.status(result.status).json(result.body);
   }
 
@@ -604,13 +604,13 @@ export class Webhooks {
    * Recipients that are signed `unsub+` addresses unsubscribe their contact instead (see
    * {@link MailUnsubscribeService}). 2xx tells the mail server the message is handled. 5xx is retried.
    */
-  @Post('kumo/inbound')
+  @Post('mta/inbound')
   @CatchAsync
-  public async receiveKumoInbound(req: Request, res: Response) {
-    if (!KUMO_AUTH_TOKEN) {
+  public async receiveMtaInbound(req: Request, res: Response) {
+    if (!MTA_AUTH_TOKEN) {
       return res.status(503).json({success: false, error: 'Webhook token is not configured'});
     }
-    if (!bearerMatches(req.header('authorization'), KUMO_AUTH_TOKEN)) {
+    if (!bearerMatches(req.header('authorization'), MTA_AUTH_TOKEN)) {
       return res.status(401).json({success: false, error: 'Invalid bearer token'});
     }
 

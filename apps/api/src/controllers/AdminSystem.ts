@@ -4,7 +4,7 @@ import type {AdminAdminUser, AdminAuditEntry, AdminOverview, AdminPage, AdminQue
 import type {Prisma} from '@plunk/db';
 import type {Request, Response} from 'express';
 
-import {BILLING_MODE, KUMO_ADMIN_URL, MAIL_TRANSPORT} from '../app/constants.js';
+import {BILLING_MODE, MTA_ADMIN_URL, MAIL_TRANSPORT} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {redis} from '../database/redis.js';
 import {BadRequest, ConflictError, NotFound} from '../exceptions/index.js';
@@ -35,9 +35,9 @@ const ok = (res: Response, data: unknown) => res.json({success: true, data});
 
 /** Is the MTA's admin API answering? Any HTTP answer counts; only a network failure or 5xx does not. */
 async function probeMta(): Promise<{reachable: boolean; error: string | null}> {
-  if (!KUMO_ADMIN_URL) return {reachable: false, error: 'KUMO_ADMIN_URL is not set'};
+  if (!MTA_ADMIN_URL) return {reachable: false, error: 'MTA_ADMIN_URL is not set'};
   try {
-    const r = await fetch(`${KUMO_ADMIN_URL.replace(/\/$/, '')}/api/admin/build_info`, {
+    const r = await fetch(`${MTA_ADMIN_URL.replace(/\/$/, '')}/api/admin/build_info`, {
       signal: AbortSignal.timeout(3000),
     });
     return r.status < 500 ? {reachable: true, error: null} : {reachable: false, error: `HTTP ${r.status}`};
@@ -96,7 +96,7 @@ export class AdminSystem {
       rollupCounts('global', ['global'], 1),
       rollupCounts('global', ['global'], 7),
       flaggedProjectIds(),
-      KUMO_ADMIN_URL ? probeMta() : Promise.resolve(null),
+      MTA_ADMIN_URL ? probeMta() : Promise.resolve(null),
     ]);
 
     const data: AdminOverview = {

@@ -15,9 +15,9 @@ import {
   DASHBOARD_URI,
   DKIM_PUBLIC_KEY,
   DKIM_SELECTOR,
-  KUMO_BOUNCE_MX,
-  KUMO_EGRESS_IPS,
-  KUMO_SPF_INCLUDE,
+  MTA_BOUNCE_MX,
+  MTA_EGRESS_IPS,
+  MTA_SPF_INCLUDE,
   LANDING_URI,
   MAIL_FROM_SUBDOMAIN,
   MAIL_TRANSPORT,
@@ -112,7 +112,7 @@ export class DomainService {
       Keys.Domain.authentication(projectId),
       async () => {
         const domains = await this.getProjectDomains(projectId);
-        if (MAIL_TRANSPORT === 'kumo') {
+        if (MAIL_TRANSPORT === 'mta') {
           const entries = await Promise.all(
             domains.map(async domain => {
               return [
@@ -167,8 +167,8 @@ export class DomainService {
    */
   public static async addDomain(projectId: string, rawDomain: string) {
     const domain = normalizeDomain(rawDomain);
-    if (MAIL_TRANSPORT === 'kumo') {
-      return this.addKumoDomain(projectId, domain);
+    if (MAIL_TRANSPORT === 'mta') {
+      return this.addMtaDomain(projectId, domain);
     }
 
     const dkimTokens = await verifyDomain(domain);
@@ -199,8 +199,8 @@ export class DomainService {
       throw new Error('Domain not found');
     }
 
-    if (MAIL_TRANSPORT === 'kumo') {
-      return this.checkKumoVerification(domainId);
+    if (MAIL_TRANSPORT === 'mta') {
+      return this.checkMtaVerification(domainId);
     }
 
     const attributes = await getDomainVerificationAttributes(domain.domain);
@@ -414,7 +414,7 @@ export class DomainService {
 
     await prisma.domain.delete({where: {id: domainId}});
 
-    if (MAIL_TRANSPORT === 'kumo') {
+    if (MAIL_TRANSPORT === 'mta') {
       // The row is gone. The one private key on the MTA is shared, so it stays.
       signale.info(`[DOMAIN] Removed ${domainName}. The shared DKIM key stays on the MTA.`);
       await NtfyService.notifyDomainRemoved(domainName, domain.project.name, domain.project.id);
@@ -561,10 +561,10 @@ export class DomainService {
   }
 
   /**
-   * Store the domain and nothing else. Kumo already holds the one private key.
+   * Store the domain and nothing else. The MTA already holds the one private key.
    * The dashboard shows that key's public TXT; no per-domain key is generated.
    */
-  private static async addKumoDomain(projectId: string, domain: string) {
+  private static async addMtaDomain(projectId: string, domain: string) {
     assertDkimPublicKey(DKIM_PUBLIC_KEY);
 
     const newDomain = await prisma.domain.create({
@@ -589,7 +589,7 @@ export class DomainService {
    * Compare DNS with the shared public key, the MAIL FROM SPF, and the bounce MX.
    * A temporary resolver failure leaves the current flag in place.
    */
-  private static async checkKumoVerification(domainId: string) {
+  private static async checkMtaVerification(domainId: string) {
     const domain = await prisma.domain.findUnique({
       where: {id: domainId},
       include: {
@@ -608,8 +608,8 @@ export class DomainService {
       const answers = await lookupDomainDns(domain.domain, DKIM_SELECTOR, MAIL_FROM_SUBDOMAIN);
       verified = domainDnsMatches(answers, {
         publicKey: DKIM_PUBLIC_KEY,
-        spf: buildSpfRecord(KUMO_SPF_INCLUDE, KUMO_EGRESS_IPS),
-        bounceMx: KUMO_BOUNCE_MX,
+        spf: buildSpfRecord(MTA_SPF_INCLUDE, MTA_EGRESS_IPS),
+        bounceMx: MTA_BOUNCE_MX,
       }).verified;
     } catch (error) {
       if (error instanceof DnsTemporaryError) {
