@@ -84,8 +84,7 @@ const toolGroups: ToolGroup[] = [
   },
   {
     title: 'Domains',
-    description:
-      'See which sending domains are verified, and re-run the DNS check after you add records.',
+    description: 'See which sending domains are verified, and re-run the DNS check after you add records.',
     read: ['list_domains', 'check_domain'],
     write: [],
     writeElsewhere: 'Adding and removing domains stays in the dashboard.',
@@ -121,11 +120,6 @@ const faqs: FAQ[] = [
     answer:
       'Set PLUNK_READ_ONLY=true. The twenty-six mutating tools are then never registered with the client, so they cannot be invoked even by name. The agent is left with sixteen read tools.',
   },
-  {
-    question: 'Does it work with a self-hosted Plunk instance?',
-    answer:
-      'Yes. Set PLUNK_API_URL to your own API and the same server talks to your infrastructure instead of Plunk Cloud.',
-  },
 ];
 
 const clients = [
@@ -148,24 +142,6 @@ const clients = [
       "args": ["-y", "@plunk/mcp"],
       "env": {
         "PLUNK_API_KEY": "sk_your_key"
-      }
-    }
-  }
-}`,
-  },
-  {
-    id: 'self-hosted',
-    label: 'Self-hosted',
-    language: 'json',
-    title: 'mcp.json',
-    code: `{
-  "mcpServers": {
-    "plunk": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "PLUNK_API_KEY": "sk_your_key",
-        "PLUNK_API_URL": "https://api.your-domain.com"
       }
     }
   }
@@ -197,7 +173,6 @@ const guardrails: Claim[] = [
 const guardrailExtras: ChecklistItem[] = [
   {title: 'Read-only mode', description: 'PLUNK_READ_ONLY=true registers only the sixteen read tools.'},
   {title: 'The account stays put', description: 'Billing, keys and domains need a dashboard session.'},
-  {title: 'Self-hosted too', description: 'Point PLUNK_API_URL at your own instance.'},
 ];
 
 export default function MCPFeature() {
@@ -236,7 +211,9 @@ export default function MCPFeature() {
               an email platform.
             </>
           }
-          subtitle={'Forty-five tools for email, contacts, segments, campaigns and workflows. Sends still ask you first.'}
+          subtitle={
+            'Forty-five tools for email, contacts, segments, campaigns and workflows. Sends still ask you first.'
+          }
           docsHref={`${WIKI_URI}/guides/mcp-server`}
           docsLabel={'MCP docs'}
           artifact={<AgentSnippet copy={exchange} />}

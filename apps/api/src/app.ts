@@ -9,8 +9,10 @@ import signale from 'signale';
 import {ZodError} from 'zod';
 
 import {
+  API_URI,
   GITHUB_OAUTH_ENABLED,
   GOOGLE_OAUTH_ENABLED,
+  ADMIN_EMAILS,
   LANDING_URI,
   NODE_ENV,
   PLUNK_ENABLED,
@@ -22,6 +24,7 @@ import {
   S3_ENABLED,
   SMTP_ENABLED,
   STRIPE_ENABLED,
+  MAIL_TRANSPORT,
   TRACKING_TOGGLE_ENABLED,
 } from './app/constants.js';
 import {ALLOWED_ORIGINS, isAllowedOrigin} from './app/origins.js';
@@ -38,12 +41,25 @@ import {Oauth} from './controllers/Oauth/index.js';
 import {Projects} from './controllers/Projects.js';
 import {Segments} from './controllers/Segments.js';
 import {Templates} from './controllers/Templates.js';
+import {Tracking} from './controllers/Tracking.js';
 import {Unsubscribe} from './controllers/Unsubscribe.js';
 import {Uploads} from './controllers/Uploads.js';
 import {Users} from './controllers/Users.js';
 import {Webhooks} from './controllers/Webhooks.js';
 import {Workflows} from './controllers/Workflows.js';
 import {Config} from './controllers/Config.js';
+import {AdminAuth} from './controllers/AdminAuth.js';
+import {AdminCustomers} from './controllers/AdminCustomers.js';
+import {AdminSystem} from './controllers/AdminSystem.js';
+import {AdminDeliverability} from './controllers/AdminDeliverability.js';
+import {AdminMta} from './controllers/AdminMta.js';
+import {AdminBilling} from './controllers/AdminBilling.js';
+import {AdminAlerts} from './controllers/AdminAlerts.js';
+import {AdminReputation} from './controllers/AdminReputation.js';
+import {AdminReports} from './controllers/AdminReports.js';
+import {PublicReports} from './controllers/PublicReports.js';
+import {AdminAsk} from './controllers/AdminAsk.js';
+import {bootstrapAdmins} from './middleware/admin.js';
 import {prisma} from './database/prisma.js';
 import {ErrorCode, type FieldError, HttpException, ValidationError} from './exceptions/index.js';
 import {
@@ -55,9 +71,13 @@ import {
   idempotencyKeyCleanupQueue,
   scheduledEmailSweepQueue,
   segmentCountQueue,
+  alertsQueue,
+  mtaStatsQueue,
+  blocklistQueue,
   snoozeSweepQueue,
 } from './services/QueueService.js';
 import * as S3Service from './services/S3Service.js';
+import {probeKumoInject} from './services/MailTransport.js';
 import {verifyConfigurationSets} from './services/SESService.js';
 import {requestIdMiddleware} from './middleware/requestId.js';
 import {databaseRequestLogger} from './middleware/requestLogger.js';
@@ -69,6 +89,8 @@ const server = new (class extends Server {
 
     // Specify that we need raw json for the webhook
     this.app.use('/webhooks/incoming/stripe', raw({type: 'application/json'}));
+    // The mail server posts inbound mail as raw RFC 822 bytes.
+    this.app.use('/webhooks/kumo/inbound', raw({type: () => true, limit: '40mb'}));
 
     // Set the content-type to JSON for any request coming from AWS SNS
     this.app.use(function (req, res, next) {
@@ -81,7 +103,20 @@ const server = new (class extends Server {
     // Parse the rest of our application as json
     this.app.use(json({limit: '50mb'}));
     this.app.use(cookies());
-    this.app.use(helmet());
+    const httpsSite = API_URI.startsWith('https://');
+    this.app.use(
+      helmet({
+        strictTransportSecurity: httpsSite ? undefined : false,
+        contentSecurityPolicy: httpsSite
+          ? undefined
+          : {
+              useDefaults: true,
+              directives: {
+                upgradeInsecureRequests: null,
+              },
+            },
+      }),
+    );
 
     // Add request ID to all requests for tracking
     this.app.use(requestIdMiddleware);
@@ -164,12 +199,24 @@ const server = new (class extends Server {
       new Projects(),
       new Segments(),
       new Templates(),
+      new Tracking(),
       new Unsubscribe(),
       new Uploads(),
       new Webhooks(),
       new Workflows(),
       new Events(),
       new Config(),
+      new AdminAuth(),
+      new AdminCustomers(),
+      new AdminSystem(),
+      new AdminDeliverability(),
+      new AdminMta(),
+      new AdminBilling(),
+      new AdminAlerts(),
+      new AdminReputation(),
+      new AdminReports(),
+      new PublicReports(),
+      new AdminAsk(),
     ]);
 
     this.app.get('/health', (req, res) => {
@@ -408,6 +455,10 @@ process.on('uncaughtException', error => {
 });
 
 void prisma.$connect().then(async () => {
+  if (ADMIN_EMAILS.length > 0) {
+    const promoted = await bootstrapAdmins(ADMIN_EMAILS);
+    if (promoted > 0) signale.info(`[ADMIN] Promoted ${promoted} user(s) from ADMIN_EMAILS`);
+  }
   server.app.listen(PORT, '0.0.0.0', () => signale.success('[HTTPS] Ready on', PORT));
 
   // Feature matrix
@@ -470,8 +521,12 @@ void prisma.$connect().then(async () => {
     }
   }
 
-  // Not awaited: a slow SES response must not hold up scheduling the background jobs below
-  void verifyConfigurationSets();
+  // Not awaited: a slow probe must not hold up scheduling the background jobs below.
+  if (MAIL_TRANSPORT === 'kumo') {
+    void probeKumoInject();
+  } else {
+    void verifyConfigurationSets();
+  }
 
   // Set up repeatable job for domain verification (BullMQ)
   // Run every 5 minutes to check domain verification status with AWS SES
@@ -580,6 +635,24 @@ void prisma.$connect().then(async () => {
   );
 
   signale.info('[BACKGROUND-JOB] Campaign stats sweep scheduled (BullMQ repeatable job, runs every 2 minutes)');
+
+  // Deliverability rollup for the admin portal (BullMQ). Each run recomputes its day from
+  // the raw rows, so repeats and overlaps are harmless.
+  for (const [name, pattern] of [
+    ['refresh-today', '*/5 * * * *'],
+    ['finalize-yesterday', '10 0 * * *'],
+    ['purge-events', '30 3 * * *'],
+  ] as const) {
+    await mtaStatsQueue.add(name, {}, {repeat: {pattern, tz: 'UTC'}, jobId: `mta-stats-${name}-repeatable`});
+  }
+  signale.info('[BACKGROUND-JOB] MTA stats scheduled (refresh every 5 minutes, finalize 00:10 UTC, purge 03:30 UTC)');
+
+  // Alert rule evaluation, every minute (BullMQ).
+  await alertsQueue.add('evaluate', {}, {repeat: {pattern: '* * * * *', tz: 'UTC'}, jobId: 'alerts-evaluate-repeatable'});
+
+  // Blocklist checks for the admin reputation views, every 30 minutes (BullMQ).
+  await blocklistQueue.add('check-all', {}, {repeat: {pattern: '*/30 * * * *', tz: 'UTC'}, jobId: 'blocklist-check-all-repeatable'});
+  signale.info('[BACKGROUND-JOB] Blocklist checks scheduled (every 30 minutes)');
 
   // Set up repeatable job for the snooze sweep (BullMQ)
   // Every 5 minutes: a snooze is stored as `subscribed = false` plus a date, which means it has

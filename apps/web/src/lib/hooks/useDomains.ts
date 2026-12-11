@@ -6,7 +6,7 @@ import {network} from '../network';
 
 export interface DomainVerificationStatus {
   domain: string;
-  tokens: string[];
+  tokens: string[] | null;
   status: string;
   verified: boolean;
 }

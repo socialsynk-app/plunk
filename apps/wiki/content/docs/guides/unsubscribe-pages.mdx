@@ -149,7 +149,7 @@ For full control over the look, send marketing as **headless** templates and bui
 
 ## Using your own one-click unsubscribe endpoint
 
-Gmail and Yahoo require bulk mail to carry a one-click `List-Unsubscribe` header (RFC 8058). Plunk adds one to marketing sends, and to any send whose body contains `{{unsubscribeUrl}}` or `{{manageUrl}}`, pointing at Plunk's own endpoint.
+Gmail and Yahoo require bulk mail to carry a one-click `List-Unsubscribe` header (RFC 8058). Plunk adds one to marketing sends, and to any send whose body contains `{{unsubscribeUrl}}` or `{{manageUrl}}`, pointing at Plunk's own endpoint. It also lists a `mailto:` address for mail clients that only offer unsubscribe by email; mail sent to it unsubscribes the contact the same way.
 
 If you send headless emails and run your own preferences center, mark your unsubscribe link with `data-plunk-one-click` and Plunk points the header at it instead:
 

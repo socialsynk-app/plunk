@@ -8,7 +8,7 @@ export type BillingLimitsData = BillingLimitsResponse;
 /**
  * Hook to fetch billing limits for a project
  *
- * Free tier projects (no subscription): Shows total usage with 1000/month limit
+ * Free tier projects (no subscription): Shows total usage with 3000/month limit
  * Paid tier projects (with subscription): Shows per-category usage with custom limits
  */
 export function useBillingLimits(projectId: string | undefined, billingEnabled: boolean) {

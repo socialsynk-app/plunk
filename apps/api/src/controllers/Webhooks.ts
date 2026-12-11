@@ -1,75 +1,32 @@
 import {Controller, Post} from '@overnightjs/core';
 import type {Prisma} from '@plunk/db';
-import {EmailSourceType, EmailStatus} from '@plunk/db';
+import {EmailStatus} from '@plunk/db';
 import type {Request, Response} from 'express';
 import {simpleParser} from 'mailparser';
-import sanitizeHtml from 'sanitize-html';
 import signale from 'signale';
 import type Stripe from 'stripe';
 
 import {ProjectDisabledPaymentEmail, sendPlatformEmail} from '@plunk/email';
 import React from 'react';
 
-import {DASHBOARD_URI, LANDING_URI, STRIPE_ENABLED, STRIPE_WEBHOOK_SECRET} from '../app/constants.js';
+import {DASHBOARD_URI, KUMO_AUTH_TOKEN, LANDING_URI, STRIPE_ENABLED, STRIPE_WEBHOOK_SECRET} from '../app/constants.js';
 import {stripe} from '../app/stripe.js';
 import {prisma} from '../database/prisma.js';
-import {BillingLimitService} from '../services/BillingLimitService.js';
 import {CampaignService} from '../services/CampaignService.js';
 import {CardVerificationService} from '../services/CardVerificationService.js';
-import {ContactService} from '../services/ContactService.js';
 import {EventService} from '../services/EventService.js';
 import {MembershipService} from '../services/MembershipService.js';
-import {MeterService} from '../services/MeterService.js';
 import {NtfyService} from '../services/NtfyService.js';
 import {OutstandingInvoiceService} from '../services/OutstandingInvoiceService.js';
 import {QueueService} from '../services/QueueService.js';
 import {SecurityService} from '../services/SecurityService.js';
+import {InboundEmailService} from '../services/InboundEmailService.js';
+import {MailUnsubscribeService} from '../services/MailUnsubscribeService.js';
+import {bearerMatches, KumoLogService} from '../services/KumoLogService.js';
+import {nextStatus} from '../services/emailStatus.js';
 import {CatchAsync} from '../utils/asyncHandler.js';
 
-/**
- * How much a status is allowed to outrank the one already on the row.
- *
- * SES publishes its events through SNS, which makes no ordering guarantee, so this handler
- * sees them in an arbitrary order. Without a precedence the last event to arrive wins, and
- * "opened, then reported as spam" -- the ordinary way a complaint happens -- lands as often
- * as not in the order that leaves the row reading OPENED with `complainedAt` set. Measured
- * on production data, that was one complaint in five.
- *
- * Complaints outrank bounces because a recipient who reported the mail is the more useful
- * fact about that email, and because the pair is close to impossible anyway: an address
- * that hard-bounced never received anything to report.
- *
- * Statuses not listed here (PENDING, SENDING, FAILED, RECEIVED) are outside this handler's
- * concern; it is only ever called with the five SES event outcomes.
- */
-const STATUS_RANK: Partial<Record<EmailStatus, number>> = {
-  [EmailStatus.SENT]: 1,
-  [EmailStatus.DELIVERED]: 2,
-  [EmailStatus.OPENED]: 3,
-  [EmailStatus.CLICKED]: 4,
-  [EmailStatus.BOUNCED]: 5,
-  [EmailStatus.COMPLAINED]: 6,
-};
-
-/**
- * The status to write, or `undefined` to leave the column as it is.
- *
- * Undefined rather than the current value so the caller can hand the result straight to
- * Prisma, which reads `undefined` as "don't touch this column" and so never writes a
- * no-op update.
- */
-export function nextStatus(current: EmailStatus, incoming?: EmailStatus): EmailStatus | undefined {
-  if (!incoming) {
-    return undefined;
-  }
-
-  // An unranked current status (PENDING, SENDING, FAILED) is always superseded by a real
-  // SES outcome: those mean "we have heard nothing back yet", and now we have.
-  const currentRank = STATUS_RANK[current] ?? 0;
-  const incomingRank = STATUS_RANK[incoming] ?? 0;
-
-  return incomingRank >= currentRank ? incoming : undefined;
-}
+export {nextStatus};
 
 /**
  * Whether SES judged an Open to be made by software rather than a person. Mail providers fetch
@@ -103,7 +60,9 @@ export class Webhooks {
         // Error level, not warn: this is indistinguishable from a working install right up
         // until someone notices that no engagement has been recorded for days. Every event
         // for every project drops here, and nothing else in the system counts the misses.
-        signale.error('[WEBHOOK] SNS signature verification failed — request rejected. All SES events are being dropped.');
+        signale.error(
+          '[WEBHOOK] SNS signature verification failed — request rejected. All SES events are being dropped.',
+        );
         return res.status(403).json({success: false, message: 'Invalid SNS signature'});
       }
 
@@ -196,161 +155,30 @@ export class Webhooks {
             return res.status(200).json({success: true, message: 'No recipients found'});
           }
 
-          // For each recipient, identify the domain and create events
-          for (const recipient of recipients) {
-            const recipientEmail = recipient as string;
-            const domain = recipientEmail.split('@')[1];
+          const content =
+            body.content && typeof body.content === 'string'
+              ? body.receipt?.action?.encoding === 'BASE64'
+                ? Buffer.from(body.content, 'base64')
+                : Buffer.from(body.content)
+              : undefined;
 
-            if (!domain) {
-              signale.warn('[WEBHOOK] Invalid recipient email format:', recipientEmail);
-              continue;
-            }
-
-            // Find ALL projects that have this domain verified
-            // A domain can be shared across multiple projects if users are members of both
-            const domainRecords = await prisma.domain.findMany({
-              where: {
-                domain,
-                verified: true, // Only process emails for verified domains
-              },
-              include: {
-                project: true,
-              },
-            });
-
-            if (domainRecords.length === 0) {
-              signale.info(`[WEBHOOK] No verified domain found for: ${domain}`);
-              continue;
-            }
-
-            signale.info(
-              `[WEBHOOK] Found ${domainRecords.length} project(s) with verified domain ${domain}. Processing inbound email for all.`,
-            );
-
-            // Extract sender information (same for all projects)
-            const senderEmail = body.mail?.source;
-            const senderFromHeader = body.mail?.commonHeaders?.from?.[0] || senderEmail;
-
-            // Parse email content if available
-            let htmlBody: string | undefined;
-
-            if (body.content && typeof body.content === 'string') {
-              try {
-                const isBase64 = body.receipt?.action?.encoding === 'BASE64';
-                const emailBuffer = isBase64
-                  ? Buffer.from(body.content, 'base64')
-                  : Buffer.from(body.content);
-
-                const parsed = await simpleParser(emailBuffer);
-                const raw =
-                  (parsed.html ? String(parsed.html) : undefined) ??
-                  parsed.textAsHtml ??
-                  parsed.text ??
-                  undefined;
-
-                if (raw) {
-                  htmlBody = sanitizeHtml(raw, {
-                    allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
-                    allowedAttributes: {
-                      ...sanitizeHtml.defaults.allowedAttributes,
-                      img: ['src', 'alt', 'width', 'height'],
-                      '*': ['style'],
-                    },
-                    allowedSchemes: ['http', 'https', 'mailto'],
-                  });
-                }
-              } catch (parseError) {
-                signale.error('[WEBHOOK] Failed to parse email content:', parseError);
-              }
-            }
-
-            // Process inbound email for each project that has this domain verified
-            for (const domainRecord of domainRecords) {
-              signale.info(`[WEBHOOK] Processing inbound email for project: ${domainRecord.project.name}`);
-
-              // Check billing limits before processing inbound email
-              const limitCheck = await BillingLimitService.checkLimit(domainRecord.projectId, EmailSourceType.INBOUND);
-
-              if (!limitCheck.allowed) {
-                signale.warn(
-                  `[WEBHOOK] Inbound email blocked for project ${domainRecord.project.name}: ${limitCheck.message}`,
-                );
-                continue; // Skip this project but continue processing for other projects
-              }
-
-              // Find or create a contact for the sender in this project
-              let contact;
-              if (senderEmail) {
-                contact = await ContactService.upsert(
-                  domainRecord.projectId,
-                  senderEmail,
-                  undefined, // No additional data
-                  true, // Subscribe by default for inbound email senders
-                );
-              }
-
-              // Create an Email record for tracking with parsed content
-              const inboundEmail = await prisma.email.create({
-                data: {
-                  projectId: domainRecord.projectId,
-                  contactId: contact!.id,
-                  subject: body.mail?.commonHeaders?.subject || '(No subject)',
-                  body: htmlBody || '', // Store HTML body in the body field
-                  from: recipientEmail, // The recipient address that received the email
-                  sourceType: EmailSourceType.INBOUND,
-                  status: EmailStatus.RECEIVED, // Inbound emails use RECEIVED status
-                  deliveredAt: new Date(body.mail?.timestamp || new Date()),
-                },
-              });
-
-              // Increment usage counter in cache
-              await BillingLimitService.incrementUsage(domainRecord.projectId, EmailSourceType.INBOUND);
-
-              // Record Stripe metering if project has customer
-              if (domainRecord.project.customer) {
-                await MeterService.recordEmailSent(
-                  domainRecord.project.customer,
-                  1, // Inbound emails count as 1 credit
-                  `email_${inboundEmail.id}`,
-                );
-              }
-
-              // Prepare event data with all inbound email details including body content
-              const eventData = {
-                messageId: body.mail?.messageId,
-                from: senderEmail,
-                fromHeader: senderFromHeader,
-                to: recipientEmail,
-                subject: body.mail?.commonHeaders?.subject,
-                timestamp: body.mail?.timestamp,
-                recipients: body.receipt?.recipients,
-                hasContent: !!body.content,
-                // Email body content
-                body: htmlBody,
-                // Security verdicts
-                spamVerdict: body.receipt?.spamVerdict?.status,
-                virusVerdict: body.receipt?.virusVerdict?.status,
-                spfVerdict: body.receipt?.spfVerdict?.status,
-                dkimVerdict: body.receipt?.dkimVerdict?.status,
-                dmarcVerdict: body.receipt?.dmarcVerdict?.status,
-                // Processing metadata
-                processingTimeMillis: body.receipt?.processingTimeMillis,
-              };
-
-              // Create the email.received event (this will trigger workflows)
-              await EventService.trackEvent(
-                domainRecord.projectId,
-                'email.received',
-                contact?.id,
-                inboundEmail.id, // Link the event to the inbound email record
-                eventData,
-              );
-
-              signale.success(
-                `[WEBHOOK] Created email.received event for ${senderEmail} → ${recipientEmail} (project: ${domainRecord.project.name})`,
-              );
-            }
-          }
+          await InboundEmailService.process({
+            recipients: recipients as string[],
+            senderEmail: body.mail?.source,
+            senderFromHeader: body.mail?.commonHeaders?.from?.[0],
+            subject: body.mail?.commonHeaders?.subject,
+            timestamp: body.mail?.timestamp,
+            messageId: body.mail?.messageId,
+            raw: content,
+            extraEventData: {
+              spamVerdict: body.receipt?.spamVerdict?.status,
+              virusVerdict: body.receipt?.virusVerdict?.status,
+              spfVerdict: body.receipt?.spfVerdict?.status,
+              dkimVerdict: body.receipt?.dkimVerdict?.status,
+              dmarcVerdict: body.receipt?.dmarcVerdict?.status,
+              processingTimeMillis: body.receipt?.processingTimeMillis,
+            },
+          });
 
           return res.status(200).json({success: true, message: 'Inbound email processed'});
         } catch (inboundError) {
@@ -633,6 +461,88 @@ export class Webhooks {
   }
 
   /**
+   * Receive a KumoMTA log record.
+   *
+   * Opens and clicks stay on Plunk's own tracking routes. This is delivery, bounce,
+   * complaint, and expiration only. A 5xx asks Kumo to retry. A 4xx does not.
+   */
+  @Post('kumo')
+  @CatchAsync
+  public async receiveKumoWebhook(req: Request, res: Response) {
+    const result = await KumoLogService.handle(req.body, req.header('authorization'));
+    return res.status(result.status).json(result.body);
+  }
+
+  /**
+   * Receive one inbound message from the mail server's SMTP listener.
+   *
+   * The body is the raw RFC 822 message. Envelope recipients come in `X-Plunk-Rcpt`
+   * (comma separated) and the envelope sender in `X-Plunk-Mail-From`, because the
+   * headers inside the message do not always name them. Same bearer as the log hook.
+   * Recipients that are signed `unsub+` addresses unsubscribe their contact instead (see
+   * {@link MailUnsubscribeService}). 2xx tells the mail server the message is handled. 5xx is retried.
+   */
+  @Post('kumo/inbound')
+  @CatchAsync
+  public async receiveKumoInbound(req: Request, res: Response) {
+    if (!KUMO_AUTH_TOKEN) {
+      return res.status(503).json({success: false, error: 'Webhook token is not configured'});
+    }
+    if (!bearerMatches(req.header('authorization'), KUMO_AUTH_TOKEN)) {
+      return res.status(401).json({success: false, error: 'Invalid bearer token'});
+    }
+
+    const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : '');
+    if (raw.length === 0) {
+      return res.status(400).json({success: false, error: 'Empty message'});
+    }
+
+    const recipients = (req.header('x-plunk-rcpt') ?? '')
+      .split(',')
+      .map(value => value.trim().toLowerCase())
+      .filter(Boolean);
+    if (recipients.length === 0) {
+      return res.status(400).json({success: false, error: 'No recipients'});
+    }
+
+    // Unsubscribe-by-email addresses from List-Unsubscribe. Only the rest is inbound mail.
+    const {emailIds, rest} = MailUnsubscribeService.split(recipients);
+    let unsubscribed = 0;
+    if (emailIds.length > 0) {
+      try {
+        unsubscribed = await MailUnsubscribeService.unsubscribe(emailIds);
+      } catch (error) {
+        signale.error('[WEBHOOK] Failed to unsubscribe from an emailed request:', error);
+        return res.status(500).json({success: false, error: 'Failed to unsubscribe'});
+      }
+    }
+    if (rest.length === 0) {
+      return res.status(200).json({success: true, stored: 0, unsubscribed});
+    }
+
+    const parsed = await simpleParser(raw).catch(() => null);
+    const envelopeSender = req.header('x-plunk-mail-from')?.trim() || undefined;
+    const fromHeader = parsed?.from?.value?.[0]?.address;
+
+    try {
+      const stored = await InboundEmailService.process({
+        recipients: rest,
+        senderEmail: fromHeader || envelopeSender,
+        senderFromHeader: parsed?.from?.text,
+        subject: parsed?.subject,
+        timestamp: (parsed?.date ?? new Date()).toISOString(),
+        messageId: parsed?.messageId,
+        raw,
+        extraEventData: {envelopeSender},
+      });
+      return res.status(200).json({success: true, stored, unsubscribed});
+    } catch (error) {
+      signale.error('[WEBHOOK] Failed to store inbound message:', error);
+      return res.status(500).json({success: false, error: 'Failed to store inbound message'});
+    }
+  }
+
+  /**
    * Receive Stripe webhook notifications
    * Handles subscription and payment events: checkout.session.completed, invoice.paid, etc.
    */
@@ -703,7 +613,7 @@ export class Webhooks {
 
           await stripe.customers.update(customerId, {name: updatedProject.name});
 
-          const promoField = session.custom_fields?.find((f) => f.key === 'promo_code');
+          const promoField = session.custom_fields?.find(f => f.key === 'promo_code');
           const promoCode = promoField?.text?.value?.trim().toUpperCase();
           if (promoCode && promoCode !== 'SWITCH') {
             signale.info(`[WEBHOOK] Unknown promo code "${promoCode}" entered for project ${projectId}`);
@@ -882,7 +792,10 @@ export class Webhooks {
           // The portal may set the card on the subscription rather than the customer. Same
           // handling either way; the handler ignores the change it makes itself.
           if (previous?.default_payment_method !== undefined && newPaymentMethodId) {
-            await CardVerificationService.handlePaymentMethodChange(subscription.customer as string, newPaymentMethodId);
+            await CardVerificationService.handlePaymentMethodChange(
+              subscription.customer as string,
+              newPaymentMethodId,
+            );
           }
 
           // Find project by subscription ID

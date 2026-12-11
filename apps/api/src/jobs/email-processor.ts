@@ -21,8 +21,12 @@ import {
   EMAIL_RATE_LIMIT_PER_SECOND,
   EMAIL_WORKER_CONCURRENCY,
   EMAIL_WORKER_MAX_CONCURRENCY,
+  MAIL_TRANSPORT,
+  TRANSACTIONAL_RATE_LIMIT_PER_SECOND,
+  TRANSACTIONAL_WORKER_CONCURRENCY,
 } from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
+import {billingPlan} from '../services/BillingLimitService.js';
 import {CampaignService} from '../services/CampaignService.js';
 import {
   bodyHasListManagementLink,
@@ -34,9 +38,10 @@ import {
 import {EmailService} from '../services/EmailService.js';
 import {EventService} from '../services/EventService.js';
 import {MeterService} from '../services/MeterService.js';
-import {emailQueue} from '../services/QueueService.js';
+import {emailQueue, transactionalEmailQueue} from '../services/QueueService.js';
 import {SecurityService} from '../services/SecurityService.js';
-import {getSendingQuota, sendRawEmail} from '../services/SESService.js';
+import {deliverEmail, kumoUnsubscribeMailto, PermanentSendError} from '../services/MailTransport.js';
+import {getSendingQuota} from '../services/SESService.js';
 import {ThrottleService} from '../services/ThrottleService.js';
 
 /** A delayed job may fire a little before its time; within this, a scheduled email is due */
@@ -53,6 +58,12 @@ async function getEmailRateLimit(): Promise<number> {
   if (EMAIL_RATE_LIMIT_PER_SECOND !== undefined) {
     signale.info(`[EMAIL-PROCESSOR] Using rate limit from environment: ${EMAIL_RATE_LIMIT_PER_SECOND} emails/second`);
     return EMAIL_RATE_LIMIT_PER_SECOND;
+  }
+
+  // Kumo's shaping file is the real cap. The worker only needs a local concurrency bound.
+  if (MAIL_TRANSPORT === 'kumo') {
+    signale.info('[EMAIL-PROCESSOR] Kumo shaping is the delivery cap. Using 10 emails/second locally.');
+    return 10;
   }
 
   // Try to fetch from AWS SES
@@ -93,7 +104,16 @@ function deriveWorkerConcurrency(rateLimit: number): number {
  * Send one email. Exported so it can be tested without a queue; the worker below is a thin
  * wrapper around it.
  */
-export async function processEmailJob(emailId: string): Promise<void> {
+export interface EmailJobAttempt {
+  /** 1-based attempt number. */
+  attempt: number;
+  maxAttempts: number;
+}
+
+/** Called directly (tests, sweeps) this is a single, final attempt. */
+const SINGLE_ATTEMPT: EmailJobAttempt = {attempt: 1, maxAttempts: 1};
+
+export async function processEmailJob(emailId: string, attempt: EmailJobAttempt = SINGLE_ATTEMPT): Promise<void> {
   const email = await prisma.email.findUnique({
     where: {id: emailId},
     include: {
@@ -142,6 +162,9 @@ export async function processEmailJob(emailId: string): Promise<void> {
       await ThrottleService.releaseForEmail(emailId);
       return;
     }
+  } else if (email.status === EmailStatus.SENDING && attempt.attempt > 1 && !email.sentAt) {
+    // A previous attempt of this job failed after marking the row SENDING and before the
+    // mail server accepted it. That attempt rethrew so this retry could send it.
   } else if (email.status !== EmailStatus.PENDING) {
     return;
   }
@@ -188,6 +211,27 @@ export async function processEmailJob(emailId: string): Promise<void> {
       await CampaignService.finalizeIfDone(email.campaignId);
     }
     return;
+  }
+
+  // An operator can disable a single sending domain without disabling the project.
+  const fromDomain = email.from.split('@')[1]?.toLowerCase();
+  if (fromDomain) {
+    const disabledDomain = await prisma.domain.findFirst({
+      where: {domain: {equals: fromDomain, mode: 'insensitive'}, projectId: email.projectId, disabled: true},
+      select: {id: true},
+    });
+    if (disabledDomain) {
+      signale.warn(`[EMAIL-PROCESSOR] Domain ${fromDomain} is disabled, failing email ${emailId}`);
+      await prisma.email.update({
+        where: {id: emailId},
+        data: {status: EmailStatus.FAILED, error: 'Sending domain is disabled'},
+      });
+      await ThrottleService.releaseForEmail(emailId);
+      if (email.campaignId) {
+        await CampaignService.finalizeIfDone(email.campaignId);
+      }
+      return;
+    }
   }
 
   try {
@@ -259,6 +303,7 @@ export async function processEmailJob(emailId: string): Promise<void> {
       senderUnsubscribeUrl: senderOneClickUrl(compiledHtml),
       unsubscribeId: email.contact.id,
       sourceEmailId: emailId,
+      unsubscribeMailto: MAIL_TRANSPORT === 'kumo' ? kumoUnsubscribeMailto(fromEmail, emailId) : undefined,
       customHeaders: publicHeaders,
     });
 
@@ -301,8 +346,7 @@ export async function processEmailJob(emailId: string): Promise<void> {
       throw new Error(`Project ${email.projectId} has been disabled due to a policy violation`);
     }
 
-    // Send via AWS SES
-    const result = await sendRawEmail({
+    const result = await deliverEmail({
       from: {
         name: fromName,
         email: fromEmail,
@@ -316,30 +360,51 @@ export async function processEmailJob(emailId: string): Promise<void> {
       headers: outboundHeaders,
       tracking: shouldTrack,
       attachments: email.attachments as {filename: string; content: string; contentType: string}[] | null,
+      tenant: email.projectId,
+      campaign: emailClass === 'transactional' ? 'transactional' : 'marketing',
+      plunkEmailId: emailId,
+      plan: billingPlan(email.project),
     });
 
-    // Mark as sent with SES message ID.
+    // Mark as sent.
     //
     // Guarded on `sentAt` still being null so the campaign counter below is only
-    // incremented by the run that actually stamped it. A job retried after SES
+    // incremented by the run that actually stamped it. A job retried after the MTA
     // accepted the message would otherwise count the same email twice.
+    //
+    // A Kumo webhook can land before this write and move the row to DELIVERED (or
+    // further). The first update claims the send only while the row is still
+    // pre-delivery. If the webhook already advanced the status, the second update
+    // stamps `sentAt` and the message id without touching status.
     const sentAt = new Date();
-    const marked = await prisma.email.updateMany({
-      where: {id: emailId, sentAt: null},
+    const simulated = isMailboxSimulatorAddress(recipientEmail);
+    const claimed = await prisma.email.updateMany({
+      where: {
+        id: emailId,
+        sentAt: null,
+        status: {in: [EmailStatus.PENDING, EmailStatus.SCHEDULED, EmailStatus.SENDING]},
+      },
       data: {
         status: EmailStatus.SENT,
         sentAt,
         messageId: result.messageId,
         // Stamped here, and only here, because this is the one place that knows the
-        // address SES was actually given -- `recipientEmail` above, which is the
-        // override header when one is set and the contact's address otherwise. The
-        // send path is also the only moment the answer can still change: an email
-        // that was never handed to SES cannot bounce, so a row that never reaches
-        // this update has nothing to exclude. Folded into the existing update rather
-        // than written separately, so it costs no extra query per send.
-        simulated: isMailboxSimulatorAddress(recipientEmail),
+        // address the MTA was actually given -- `recipientEmail` above, which is the
+        // override header when one is set and the contact's address otherwise.
+        simulated,
       },
     });
+    const marked =
+      claimed.count > 0
+        ? claimed
+        : await prisma.email.updateMany({
+            where: {id: emailId, sentAt: null},
+            data: {
+              sentAt,
+              messageId: result.messageId,
+              simulated,
+            },
+          });
 
     // Zero rows means another run already stamped this email -- SES accepted the
     // message, then the job was retried. Everything below sends a second signal
@@ -389,58 +454,109 @@ export async function processEmailJob(emailId: string): Promise<void> {
       await CampaignService.finalizeIfDone(email.campaignId);
     }
   } catch (error) {
-    signale.error(`[EMAIL-PROCESSOR] Failed to send email ${emailId}:`, error);
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    const permanent = error instanceof PermanentSendError;
+    const isLastAttempt = permanent || attempt.attempt >= attempt.maxAttempts;
 
-    // Mark as failed
+    // An error after the mail server accepted the message (a counter or event write) must not
+    // re-send it or mark it FAILED. `sentAt` is stamped right after acceptance.
+    const current = await prisma.email.findUnique({where: {id: emailId}, select: {sentAt: true, status: true}});
+    if (current?.sentAt) {
+      signale.error(`[EMAIL-PROCESSOR] Post-send step failed for email ${emailId}, not retrying:`, error);
+      return;
+    }
+    // Something else (cancel, project disable, phishing check) already made it terminal.
+    if (current && current.status !== EmailStatus.SENDING && current.status !== EmailStatus.PENDING) {
+      throw error;
+    }
+
+    if (!isLastAttempt) {
+      // Keep it sendable: the next attempt picks it up. The error is kept for visibility.
+      signale.warn(
+        `[EMAIL-PROCESSOR] Send attempt ${attempt.attempt}/${attempt.maxAttempts} for email ${emailId} failed, will retry: ${message}`,
+      );
+      await prisma.email.update({
+        where: {id: emailId},
+        data: {status: EmailStatus.PENDING, error: message},
+      });
+      throw error;
+    }
+
+    signale.error(`[EMAIL-PROCESSOR] Failed to send email ${emailId} after ${attempt.attempt} attempt(s):`, error);
     await prisma.email.update({
       where: {id: emailId},
-      data: {
-        status: EmailStatus.FAILED,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      },
+      data: {status: EmailStatus.FAILED, error: message},
     });
 
-    // FAILED is terminal: a retry finds the email no longer PENDING and stops. It never
-    // reached the recipient, so it must not hold back the next send of its notification.
+    // It never reached the recipient, so it must not hold back the next send of its notification.
     await ThrottleService.releaseForEmail(emailId);
 
-    throw error; // Re-throw to trigger retry
+    if (email.campaignId) {
+      await CampaignService.finalizeIfDone(email.campaignId);
+    }
+
+    if (permanent) {
+      // Retrying cannot help. Returning ends the job instead of burning the remaining attempts.
+      return;
+    }
+    throw error;
   }
 }
 
+function attachLogging(worker: Worker<SendEmailJobData>, label: string): Worker<SendEmailJobData> {
+  worker.on('completed', job => {
+    signale.info(`[${label}] Job ${job.id} completed`);
+  });
+  worker.on('failed', (job, err) => {
+    signale.error(`[${label}] Job ${job?.id} failed (attempt ${job?.attemptsMade ?? '?'}):`, err.message);
+  });
+  worker.on('error', err => {
+    signale.error(`[${label}] Worker error:`, err);
+  });
+  return worker;
+}
+
+function runJob(job: Job<SendEmailJobData>): Promise<void> {
+  return processEmailJob(job.data.emailId, {
+    attempt: job.attemptsMade + 1,
+    maxAttempts: job.opts.attempts ?? 1,
+  });
+}
+
+/** Campaign and workflow mail, at EMAIL_RATE_LIMIT_PER_SECOND. */
 export async function createEmailWorker() {
   // Fetch the rate limit (from env, AWS, or default)
   const rateLimit = await getEmailRateLimit();
   const concurrency = deriveWorkerConcurrency(rateLimit);
+  signale.info(`[EMAIL-PROCESSOR] Worker concurrency: ${concurrency} (rate limit: ${rateLimit}/s)`);
+  const worker = new Worker<SendEmailJobData>(emailQueue.name, runJob, {
+    connection: emailQueue.opts.connection,
+    concurrency,
+    limiter: {
+      max: rateLimit,
+      duration: 1000,
+    },
+  });
+
+  return attachLogging(worker, 'EMAIL-PROCESSOR');
+}
+
+/**
+ * Transactional mail, on its own queue and limit so it never waits behind a campaign.
+ * Jobs queued on the shared queue before this split still drain through the worker above.
+ */
+export function createTransactionalEmailWorker() {
   signale.info(
-    `[EMAIL-PROCESSOR] Worker concurrency: ${concurrency} (rate limit: ${rateLimit}/s)`,
+    `[EMAIL-TRANSACTIONAL] Worker concurrency: ${TRANSACTIONAL_WORKER_CONCURRENCY} (rate limit: ${TRANSACTIONAL_RATE_LIMIT_PER_SECOND}/s)`,
   );
-  const worker = new Worker<SendEmailJobData>(
-    emailQueue.name,
-    async (job: Job<SendEmailJobData>) => {
-      await processEmailJob(job.data.emailId);
+  const worker = new Worker<SendEmailJobData>(transactionalEmailQueue.name, runJob, {
+    connection: transactionalEmailQueue.opts.connection,
+    concurrency: TRANSACTIONAL_WORKER_CONCURRENCY,
+    limiter: {
+      max: TRANSACTIONAL_RATE_LIMIT_PER_SECOND,
+      duration: 1000,
     },
-    {
-      connection: emailQueue.opts.connection,
-      concurrency,
-      limiter: {
-        max: rateLimit, // Max emails per second (from env, AWS SES quota, or default)
-        duration: 1000,
-      },
-    },
-  );
-
-  worker.on('completed', job => {
-    signale.info(`[EMAIL-PROCESSOR] Job ${job.id} completed`);
   });
 
-  worker.on('failed', (job, err) => {
-    signale.error(`[EMAIL-PROCESSOR] Job ${job?.id} failed:`, err.message);
-  });
-
-  worker.on('error', err => {
-    signale.error('[EMAIL-PROCESSOR] Worker error:', err);
-  });
-
-  return worker;
+  return attachLogging(worker, 'EMAIL-TRANSACTIONAL');
 }

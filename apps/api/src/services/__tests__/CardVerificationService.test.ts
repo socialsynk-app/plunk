@@ -27,7 +27,7 @@ vi.mock('../../app/stripe.js', () => ({stripe: stripeMock}));
 
 vi.mock('../../app/constants.js', async () => {
   const actual = await vi.importActual('../../app/constants.js');
-  return {...actual, STRIPE_ENABLED: true};
+  return {...actual, STRIPE_ENABLED: true, BILLING_MODE: 'stripe'};
 });
 
 vi.mock('../QueueService.js', () => ({QueueService: queueMock}));

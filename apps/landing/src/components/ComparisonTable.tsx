@@ -1,6 +1,8 @@
 import {Check, Minus} from 'lucide-react';
 import React from 'react';
 
+import {BRAND} from '../lib/brand';
+
 export interface ComparisonRow {
   feature: string;
   plunk: boolean | string;
@@ -23,7 +25,7 @@ interface ComparisonTableProps {
  * line. The Plunk column is marked by a pale band running its full height
  * rather than by a black header cell; a missing feature is a quiet dash.
  */
-export function ComparisonTable({competitorName, rows, plunkLabel = 'Plunk'}: ComparisonTableProps) {
+export function ComparisonTable({competitorName, rows, plunkLabel = BRAND}: ComparisonTableProps) {
   const cell = (value: boolean | string, strong: boolean) => {
     if (typeof value !== 'boolean') {
       return <span className={strong ? 'font-semibold text-neutral-900' : 'text-neutral-600'}>{value}</span>;

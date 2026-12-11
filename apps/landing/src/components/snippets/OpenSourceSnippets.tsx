@@ -1,16 +1,15 @@
-import {Cloud, GitBranch, Server} from 'lucide-react';
+import {Activity, Cloud, GitBranch, Server, ShieldCheck} from 'lucide-react';
 import React from 'react';
 
 import {SnippetRow, StatusPill, UICard} from './fragments';
 import {SnippetTile} from './SnippetTile';
 
 /**
- * The open-source page's graphics. They show the two places the same code
- * runs and what a self-hosted install is made of, taken from the Docker
- * docs (apps/wiki/content/docs/self-hosting/docker.mdx).
+ * The open-source page's graphics: one public codebase, and what we run for
+ * you on top of it.
  */
 
-/** The hero: one codebase, run by us in Germany or by you on your own server. */
+/** The hero: one public codebase, run for you. */
 export function OpenSourceSnippet() {
   return (
     <SnippetTile className={'min-h-[26rem] sm:px-12'}>
@@ -28,15 +27,12 @@ export function OpenSourceSnippet() {
             <SnippetRow
               icon={Cloud}
               label={'Plunk Cloud'}
-              title={'Managed, hosted in Germany'}
+              title={'Managed for you'}
               trailing={<StatusPill tone={'ok'}>Live</StatusPill>}
             />
           </div>
           <div className={'p-4'}>
-            <SnippetRow icon={Server} label={'Self-hosted'} title={'Your server, your SES account'} />
-            <code className={'mt-3 block rounded-lg bg-neutral-900 px-3 py-2 font-mono text-label text-neutral-100'}>
-              $ docker compose up -d
-            </code>
+            <SnippetRow icon={Server} label={'Sending'} title={'Warmed IPs, split by stream'} />
           </div>
         </div>
       </UICard>
@@ -85,21 +81,23 @@ export function RepositoryFragment() {
   );
 }
 
-/** What docker compose starts, as listed in the self-hosting docs. */
-export function ComposeStackFragment() {
-  const services = [
-    {name: 'plunk', role: 'API, dashboard, SMTP'},
-    {name: 'postgres', role: 'PostgreSQL 16'},
-    {name: 'redis', role: 'Redis 7 queue'},
-    {name: 'minio', role: 'S3-compatible storage'},
+/** What we operate so a team using the open-source code does not have to. */
+export function ManagedFragment() {
+  const parts = [
+    {icon: Server, name: 'Servers and upgrades'},
+    {icon: Activity, name: 'IP warmup and reputation'},
+    {icon: ShieldCheck, name: 'Backups and monitoring'},
   ];
 
   return (
     <UICard className={'w-full max-w-xs divide-y divide-neutral-100'}>
-      {services.map(service => (
-        <div key={service.name} className={'flex items-center justify-between gap-4 px-4 py-3'}>
-          <span className={'font-mono text-ui text-neutral-900'}>{service.name}</span>
-          <span className={'text-label text-neutral-500'}>{service.role}</span>
+      {parts.map(part => (
+        <div key={part.name} className={'flex items-center justify-between gap-4 px-4 py-3'}>
+          <span className={'flex items-center gap-2 text-ui text-neutral-700'}>
+            <part.icon className={'h-4 w-4 text-neutral-500'} aria-hidden />
+            {part.name}
+          </span>
+          <StatusPill tone={'ok'}>Handled</StatusPill>
         </div>
       ))}
     </UICard>

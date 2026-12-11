@@ -1,6 +1,6 @@
 import {EmailStatus} from '@plunk/db';
 import {describe, expect, it} from 'vitest';
-import {nextStatus} from '../Webhooks';
+import {failedStatus, nextStatus} from '../../services/emailStatus';
 
 /**
  * SES publishes its events through SNS, which does not order them, so this handler sees an
@@ -53,5 +53,15 @@ describe('nextStatus', () => {
 
   it('changes nothing when the event carries no status', () => {
     expect(nextStatus(EmailStatus.OPENED, undefined)).toBeUndefined();
+  });
+
+  it('lets FAILED replace SENT and nothing that has moved past it', () => {
+    expect(failedStatus(EmailStatus.SENT)).toBe(EmailStatus.FAILED);
+    expect(failedStatus(EmailStatus.SENDING)).toBe(EmailStatus.FAILED);
+    expect(failedStatus(EmailStatus.DELIVERED)).toBeUndefined();
+    expect(failedStatus(EmailStatus.OPENED)).toBeUndefined();
+    expect(failedStatus(EmailStatus.CLICKED)).toBeUndefined();
+    expect(failedStatus(EmailStatus.BOUNCED)).toBeUndefined();
+    expect(failedStatus(EmailStatus.COMPLAINED)).toBeUndefined();
   });
 });

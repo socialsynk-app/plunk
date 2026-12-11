@@ -12,15 +12,37 @@ interface TypedSchema extends ZodSchema {
   _type: unknown;
 }
 
+interface ApiErrorObject {
+  message?: string;
+  code?: string;
+  [key: string]: unknown;
+}
+
 interface ApiResponse {
   message?: string;
-  error?: {
-    message?: string;
-    code?: string;
-    [key: string]: unknown;
-  };
+  error?: string | ApiErrorObject;
 
   [key: string]: unknown;
+}
+
+function isEmailVerificationRequired(res: ApiResponse): boolean {
+  return typeof res.error === 'object' && res.error !== null && res.error.code === 'EMAIL_VERIFICATION_REQUIRED';
+}
+
+function apiErrorMessage(res: ApiResponse): string {
+  if (typeof res.error === 'string' && res.error.trim().length > 0) {
+    return res.error;
+  }
+  if (typeof res.error === 'object' && res.error !== null && typeof res.error.message === 'string') {
+    const message = res.error.message.trim();
+    if (message.length > 0) {
+      return message;
+    }
+  }
+  if (typeof res.message === 'string' && res.message.trim().length > 0) {
+    return res.message;
+  }
+  return 'Something went wrong!';
 }
 
 export class network {
@@ -58,17 +80,19 @@ export class network {
 
     if (response.status >= 400) {
       // Check if this is an email verification required error
-      if (res.error?.code === 'EMAIL_VERIFICATION_REQUIRED') {
+      if (isEmailVerificationRequired(res)) {
         // Redirect to verification page
         if (typeof window !== 'undefined' && !window.location.href.includes('/auth/verify-email')) {
           window.location.href = '/auth/verify-email';
         }
-        throw new Error(res.error.message ?? 'Please verify your email address to continue');
+        const message =
+          typeof res.error === 'object' && res.error !== null && res.error.message
+            ? res.error.message
+            : 'Please verify your email address to continue';
+        throw new Error(message);
       }
 
-      // Extract error message from standardized error response or fall back to direct message property
-      const errorMessage = res.error?.message ?? res.message ?? 'Something went wrong!';
-      throw new Error(errorMessage);
+      throw new Error(apiErrorMessage(res));
     }
 
     return res as T;
@@ -101,17 +125,19 @@ export class network {
 
     if (response.status >= 400) {
       // Check if this is an email verification required error
-      if (res.error?.code === 'EMAIL_VERIFICATION_REQUIRED') {
+      if (isEmailVerificationRequired(res)) {
         // Redirect to verification page
         if (typeof window !== 'undefined') {
           window.location.href = '/auth/verify-email';
         }
-        throw new Error(res.error.message ?? 'Please verify your email address to continue');
+        const message =
+          typeof res.error === 'object' && res.error !== null && res.error.message
+            ? res.error.message
+            : 'Please verify your email address to continue';
+        throw new Error(message);
       }
 
-      // Extract error message from standardized error response or fall back to direct message property
-      const errorMessage = res.error?.message ?? res.message ?? 'Something went wrong!';
-      throw new Error(errorMessage);
+      throw new Error(apiErrorMessage(res));
     }
 
     return res as T;

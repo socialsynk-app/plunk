@@ -31,6 +31,7 @@ const PUBLIC_ROUTES = [
   '/unsubscribe',
   '/subscribe',
   '/manage',
+  '/report',
 ];
 
 // Routes that don't require a project. /account has to be here: deleting your account is

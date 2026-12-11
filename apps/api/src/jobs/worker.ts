@@ -19,11 +19,14 @@ import {createCardVerificationWorker} from './card-verification-processor.js';
 import {createContactFieldsWorker} from './contact-fields-processor.js';
 import {createCampaignStatsSweepWorker} from './campaign-stats-sweep-processor.js';
 import {createScheduledEmailSweepWorker} from './scheduled-email-sweep-processor.js';
+import {createAlertsWorker} from './alert-processor.js';
+import {createMtaStatsWorker} from './mta-stats-processor.js';
+import {createBlocklistWorker} from './blocklist-processor.js';
 import {createSnoozeSweepWorker} from './snooze-sweep-processor.js';
 import {createCardVerificationSweepWorker} from './card-verification-sweep-processor.js';
 import {createDomainVerificationWorker} from './domain-verification-processor.js';
 import {createEmailBodyCleanupWorker} from './email-body-cleanup-processor.js';
-import {createEmailWorker} from './email-processor.js';
+import {createEmailWorker, createTransactionalEmailWorker} from './email-processor.js';
 import {createImportWorker} from './import-processor.js';
 import {createMeterWorker} from './meter-processor.js';
 import {createScheduledCampaignWorker} from './scheduled-processor.js';
@@ -41,6 +44,10 @@ async function startWorkers() {
     workers.push({name: 'email', worker: emailWorker});
     signale.success('[WORKER] Email worker started');
 
+    const transactionalEmailWorker = createTransactionalEmailWorker();
+    workers.push({name: 'email-transactional', worker: transactionalEmailWorker});
+    signale.success('[WORKER] Transactional email worker started');
+
     // Start campaign worker
     const campaignWorker = createCampaignWorker();
     workers.push({name: 'campaign', worker: campaignWorker});
@@ -55,6 +62,20 @@ async function startWorkers() {
     const campaignStatsSweepWorker = createCampaignStatsSweepWorker();
     workers.push({name: 'campaign-stats-sweep', worker: campaignStatsSweepWorker});
     signale.success('[WORKER] Campaign stats sweep worker started');
+
+    // Start MTA stats rollup worker (admin deliverability)
+    const mtaStatsWorker = createMtaStatsWorker();
+    workers.push({name: 'mta-stats', worker: mtaStatsWorker});
+    signale.success('[WORKER] MTA stats worker started');
+
+    const alertsWorker = createAlertsWorker();
+    workers.push({name: 'alerts', worker: alertsWorker});
+    signale.success('[WORKER] Alerts worker started');
+
+    // Start blocklist check worker (admin reputation)
+    const blocklistWorker = createBlocklistWorker();
+    workers.push({name: 'blocklist-check', worker: blocklistWorker});
+    signale.success('[WORKER] Blocklist check worker started');
 
     // Start snooze sweep worker
     const snoozeSweepWorker = createSnoozeSweepWorker();

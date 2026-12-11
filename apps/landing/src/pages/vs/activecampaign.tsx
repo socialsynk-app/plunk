@@ -2,15 +2,16 @@ import React from 'react';
 
 import {ComparisonPage} from '../../components';
 import type {Comparison} from '../../components';
+import {BRAND} from '../../lib/brand';
 
 const comparison: Comparison = {
   slug: 'activecampaign',
   name: 'ActiveCampaign',
   seo: {
-    title: 'ActiveCampaign Alternative: Open-Source & Affordable | Plunk',
+    title: `ActiveCampaign Alternative: Open-Source & Affordable | ${BRAND}`,
     description:
       "Powerful email automation without ActiveCampaign's complexity and cost. Open-source, developer-friendly, pay-as-you-go pricing. No CRM bloat.",
-    ogTitle: 'ActiveCampaign Alternative: Open-Source & Affordable | Plunk',
+    ogTitle: `ActiveCampaign Alternative: Open-Source & Affordable | ${BRAND}`,
     ogDescription:
       "Powerful email automation without ActiveCampaign's complexity and cost. Open-source, developer-friendly, pay-as-you-go pricing.",
     ogImageTitle: 'ActiveCampaign Alternative: Open-Source & Affordable',
@@ -22,8 +23,7 @@ const comparison: Comparison = {
       without the CRM
     </>
   ),
-  summary:
-    'ActiveCampaign is a marketing and sales platform with a CRM, lead scoring and sales automation. Plunk does the email part, with campaigns and workflows included, and charges per email instead of by tier.',
+  summary: `ActiveCampaign is a marketing and sales platform with a CRM, lead scoring and sales automation. ${BRAND} does the email part, with campaigns and workflows included, and charges per email instead of by tier.`,
   differences: [
     {
       kind: 'workflows',
@@ -33,18 +33,18 @@ const comparison: Comparison = {
     {
       kind: 'pricing',
       title: 'Every feature, no tiers',
-      copy: 'Plunk bills per email with all automation included. ActiveCampaign prices plans by contacts and caps automation on its entry plan.',
+      copy: `${BRAND} bills per email with all automation included. ActiveCampaign prices plans by contacts and caps automation on its entry plan.`,
     },
     {
       kind: 'ownership',
-      title: 'Open source and self-hostable',
-      copy: 'Plunk is AGPL-3.0 licensed and runs on your own servers with Docker. ActiveCampaign is cloud-only.',
+      title: 'Open source',
+      copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. ActiveCampaign is proprietary.`,
     },
   ],
   choosePlunk: [
     'You want email automation without a CRM attached',
     'You want to pay per email instead of a monthly tier',
-    'You want open source, with the option to self-host',
+    'You want open-source code you can read and audit',
   ],
   chooseThem: [
     'You need a CRM with sales pipelines and lead scoring',
@@ -54,7 +54,6 @@ const comparison: Comparison = {
   table: [
     {feature: 'Pricing model', plunk: 'Pay-as-you-go', competitor: 'Monthly tiers by contacts'},
     {feature: 'Open source', plunk: true, competitor: false},
-    {feature: 'Self-hostable', plunk: true, competitor: false},
     {feature: 'Transactional emails', plunk: true, competitor: 'Paid add-on'},
     {feature: 'Marketing campaigns', plunk: true, competitor: true},
     {feature: 'Workflow automation', plunk: true, competitor: true},
@@ -64,29 +63,24 @@ const comparison: Comparison = {
   ],
   faqs: [
     {
-      question: 'When should I choose ActiveCampaign over Plunk?',
-      answer:
-        'Choose ActiveCampaign if you need a full CRM with sales automation, lead scoring, and machine learning features. ActiveCampaign is designed for marketing and sales teams that need an all-in-one platform. Choose Plunk if you need powerful email automation without the complexity. It is built for developers who want to integrate email into their product without CRM overhead.',
+      question: `When should I choose ActiveCampaign over ${BRAND}?`,
+      answer: `Choose ActiveCampaign if you need a full CRM with sales automation, lead scoring, and machine learning features. ActiveCampaign is designed for marketing and sales teams that need an all-in-one platform. Choose ${BRAND} if you need powerful email automation without the complexity. It is built for developers who want to integrate email into their product without CRM overhead.`,
     },
     {
-      question: 'What is the price difference between Plunk and ActiveCampaign?',
-      answer:
-        'ActiveCampaign prices plans by contact count, and its entry plan limits how many actions an automation can have. Plunk uses pay-as-you-go pricing: you only pay for emails sent, with every automation feature included.',
+      question: `What is the price difference between ${BRAND} and ActiveCampaign?`,
+      answer: `ActiveCampaign prices plans by contact count, and its entry plan limits how many actions an automation can have. ${BRAND} uses pay-as-you-go pricing: you only pay for emails sent, with every automation feature included.`,
     },
     {
-      question: "Can Plunk match ActiveCampaign's automation capabilities?",
-      answer:
-        'For email automation, yes. Plunk supports workflow automation, event-based triggers, and audience segmentation just like ActiveCampaign. The difference is Plunk focuses purely on email, while ActiveCampaign includes CRM, sales automation, and ML-powered recommendations. If you need email automation without sales/CRM features, Plunk delivers the same capability with simpler implementation.',
+      question: `Can ${BRAND} match ActiveCampaign's automation capabilities?`,
+      answer: `For email automation, yes. ${BRAND} supports workflow automation, event-based triggers, and audience segmentation just like ActiveCampaign. The difference is ${BRAND} focuses purely on email, while ActiveCampaign includes CRM, sales automation, and ML-powered recommendations. If you need email automation without sales/CRM features, ${BRAND} delivers the same capability with simpler implementation.`,
     },
     {
-      question: 'Is migration from ActiveCampaign to Plunk difficult?',
-      answer:
-        "It depends on your ActiveCampaign usage. If you're primarily using email automation and campaigns, migration is straightforward: export contacts, recreate workflows, and integrate Plunk's API. If you heavily rely on CRM, lead scoring, or sales automation, you'll need separate tools for those features. Most developers migrate in a day or less.",
+      question: `Is migration from ActiveCampaign to ${BRAND} difficult?`,
+      answer: `It depends on your ActiveCampaign usage. If you're primarily using email automation and campaigns, migration is straightforward: export contacts, recreate workflows, and integrate ${BRAND}'s API. If you heavily rely on CRM, lead scoring, or sales automation, you'll need separate tools for those features. Most developers migrate in a day or less.`,
     },
     {
-      question: 'What ActiveCampaign features does Plunk not have?',
-      answer:
-        "Plunk focuses on email, so it doesn't include ActiveCampaign's CRM, sales pipeline management, lead scoring, SMS marketing, or machine learning features. If you need those, ActiveCampaign is better. If you want powerful email automation without the enterprise complexity, Plunk is the simpler choice.",
+      question: `What ActiveCampaign features does ${BRAND} not have?`,
+      answer: `${BRAND} focuses on email, so it doesn't include ActiveCampaign's CRM, sales pipeline management, lead scoring, SMS marketing, or machine learning features. If you need those, ActiveCampaign is better. If you want powerful email automation without the enterprise complexity, ${BRAND} is the simpler choice.`,
     },
   ],
   cta: {title: 'Email automation without paying for a CRM.'},

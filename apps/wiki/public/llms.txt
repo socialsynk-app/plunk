@@ -1,6 +1,6 @@
 # Plunk Documentation
 
-> Documentation for Plunk, an open-source email platform for developers. Covers core concepts, integration guides, the REST API, and self-hosting.
+> Documentation for Plunk, an open-source email platform for developers. Covers core concepts, integration guides, and the REST API.
 
 Every documentation page is available as Markdown by appending `.md` to the path (for example, `https://docs.useplunk.com/concepts/contacts.md`), or by requesting the page URL with `Accept: text/markdown`. API reference endpoints render the OpenAPI operation — including parameters, request/response schemas, and a sample curl — directly into the Markdown response.
 
@@ -68,13 +68,6 @@ The full OpenAPI specification is available at [https://docs.useplunk.com/openap
 
 - [Create segment](https://docs.useplunk.com/api-reference/segments/createSegment.md): POST
 - [List segments](https://docs.useplunk.com/api-reference/segments/listSegments.md): GET
-
-## Self-Hosting
-
-- [Self-hosting introduction](https://docs.useplunk.com/self-hosting/introduction.md): Deploy Plunk on your own infrastructure
-- [Docker deployment](https://docs.useplunk.com/self-hosting/docker.md): Deploy with Docker Compose
-- [Environment variables](https://docs.useplunk.com/self-hosting/environment-variables.md): Configuration reference
-- [AWS SES setup](https://docs.useplunk.com/self-hosting/email-setup.md): Configure email delivery
 
 ## Optional
 

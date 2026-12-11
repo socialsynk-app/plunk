@@ -3,6 +3,7 @@ import {ArrowUpRight, Check, Clock, Globe, Mail, Megaphone, Users, Zap} from 'lu
 import Link from 'next/link';
 import React from 'react';
 
+import {BRAND} from '../../lib/brand';
 import {Avatar, SnippetRow, StatusPill, TimeAgo, UICard} from './fragments';
 import {SnippetTile} from './SnippetTile';
 
@@ -51,45 +52,34 @@ function PricingFragment() {
         </div>
         <div className={'flex items-baseline justify-between gap-4 px-4 py-2.5'}>
           <dt className={'text-ui text-neutral-700'}>10,000 emails sent</dt>
-          <dd className={'text-ui font-semibold text-neutral-900 tabular-nums'}>$10.00</dd>
+          <dd className={'text-ui font-semibold text-neutral-900 tabular-nums'}>$2.50</dd>
         </div>
       </dl>
       <div className={'flex items-baseline justify-between gap-4 border-t border-neutral-100 px-4 py-3'}>
         <span className={'text-ui font-semibold text-neutral-900'}>Total</span>
-        <span className={'font-display text-lead font-bold text-neutral-900 tabular-nums'}>$10.00</span>
+        <span className={'font-display text-lead font-bold text-neutral-900 tabular-nums'}>$2.50</span>
       </div>
     </UICard>
   );
 }
 
 /**
- * Where it runs, as a choice you keep: the hosted cloud selected, with your
- * own servers one option below it. The cloud stays the default on purpose;
- * self-hosting is the exit, not the pitch.
+ * Ownership as facts about the code: the license, where it is published and
+ * what leaving costs. None of these drift with pricing or plans.
  */
 function OwnershipFragment() {
-  const options = [
-    {name: 'Plunk Cloud', detail: 'Hosted in the EU', selected: true},
-    {name: 'Your own servers', detail: 'Same open-source code', selected: false},
+  const rows = [
+    {label: 'License', value: 'AGPL-3.0'},
+    {label: 'Source code', value: 'Public'},
+    {label: 'Export your data', value: 'Any time'},
   ];
 
   return (
-    <UICard className={'w-full max-w-xs p-2'}>
-      {options.map(option => (
-        <div
-          key={option.name}
-          className={`flex items-center gap-3 rounded-lg px-3 py-3 ${option.selected ? 'bg-neutral-100' : ''}`}
-        >
-          <span
-            aria-hidden
-            className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border ${option.selected ? 'border-neutral-900' : 'border-neutral-300'}`}
-          >
-            {option.selected && <span className={'h-2 w-2 rounded-full bg-neutral-900'} />}
-          </span>
-          <span className={'min-w-0'}>
-            <span className={'block text-ui font-semibold text-neutral-900'}>{option.name}</span>
-            <span className={'block text-label text-neutral-500'}>{option.detail}</span>
-          </span>
+    <UICard className={'w-full max-w-xs divide-y divide-neutral-100'}>
+      {rows.map(row => (
+        <div key={row.label} className={'flex items-center justify-between gap-4 px-4 py-3'}>
+          <span className={'text-ui text-neutral-700'}>{row.label}</span>
+          <StatusPill tone={'ok'}>{row.value}</StatusPill>
         </div>
       ))}
     </UICard>
@@ -254,7 +244,7 @@ const homepageDifferences: Difference[] = [
   {
     kind: 'ownership',
     title: 'No lock-in',
-    copy: 'Plunk is open source under AGPL-3.0. Use our EU cloud, or run the same code on your own servers.',
+    copy: `${BRAND} is open source under AGPL-3.0. Read every line of the code, and export your contacts whenever you like.`,
   },
 ];
 

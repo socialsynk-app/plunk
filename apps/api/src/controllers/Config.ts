@@ -3,16 +3,23 @@ import type {Request, Response} from 'express';
 
 import {
   API_URI,
+  BILLING_MODE,
   AWS_SES_REGION,
   DASHBOARD_URI,
   DISABLE_SIGNUPS,
   GITHUB_OAUTH_ENABLED,
   GOOGLE_OAUTH_ENABLED,
   LANDING_URI,
+  DKIM_PUBLIC_KEY,
+  DKIM_SELECTOR,
+  KUMO_BOUNCE_MX,
+  KUMO_EGRESS_IPS,
+  KUMO_INBOUND_MX,
+  KUMO_SPF_INCLUDE,
   MAIL_FROM_SUBDOMAIN,
+  MAIL_TRANSPORT,
   NODE_ENV,
   S3_ENABLED,
-  SHOW_SPONSOR,
   SMTP_DOMAIN,
   SMTP_ENABLED,
   SMTP_PORT_SECURE,
@@ -21,6 +28,7 @@ import {
   TRACKING_TOGGLE_ENABLED,
   WIKI_URI,
 } from '../app/constants.js';
+import {buildSpfRecord, publicDkimRecord} from '../services/domainDns.js';
 
 @Controller('config')
 export class Config {
@@ -40,7 +48,9 @@ export class Config {
       },
       features: {
         billing: {
-          enabled: STRIPE_ENABLED,
+          // Stripe billing is active. Existing consumers hide Stripe UI when false.
+          enabled: STRIPE_ENABLED && BILLING_MODE === 'stripe',
+          mode: BILLING_MODE,
         },
         storage: {
           s3Enabled: S3_ENABLED,
@@ -54,9 +64,6 @@ export class Config {
         },
         email: {
           trackingToggleEnabled: TRACKING_TOGGLE_ENABLED,
-        },
-        sponsor: {
-          enabled: SHOW_SPONSOR,
         },
         smtp: {
           enabled: SMTP_ENABLED,
@@ -72,6 +79,15 @@ export class Config {
       aws: {
         sesRegion: AWS_SES_REGION,
         mailFromSubdomain: MAIL_FROM_SUBDOMAIN,
+      },
+      mail: {
+        transport: MAIL_TRANSPORT,
+        mailFromSubdomain: MAIL_FROM_SUBDOMAIN,
+        dkimSelector: DKIM_SELECTOR,
+        dkimRecord: publicDkimRecord(DKIM_PUBLIC_KEY),
+        bounceMx: KUMO_BOUNCE_MX || null,
+        inboundMx: KUMO_INBOUND_MX || null,
+        spf: buildSpfRecord(KUMO_SPF_INCLUDE, KUMO_EGRESS_IPS),
       },
     });
   }

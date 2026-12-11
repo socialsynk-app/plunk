@@ -19,6 +19,8 @@
     "zod": "^3.23.8"
   },
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./provider-groups": "./dist/provider-groups.js",
+    "./admin-schemas": "./dist/schemas/admin.js"
   }
 }

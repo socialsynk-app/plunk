@@ -29,7 +29,7 @@ services:
       retries: 5
 
   minio:
-    # MinIO stopped publishing images; pgsty/minio is the community build the self-host compose uses too
+    # MinIO stopped publishing images; pgsty/minio is the community build the production compose uses too
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     command: server /data --console-address ":9001"
     ports:

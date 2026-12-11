@@ -23,7 +23,7 @@ import {
 } from '@plunk/ui';
 import {AnimatePresence, motion} from 'framer-motion';
 import {Check, CheckCircle2, ChevronDown, Copy, Globe, RefreshCw, Trash2, XCircle} from 'lucide-react';
-import {useConfig} from '../lib/hooks/useConfig';
+import {useConfig, type ConfigResponse} from '../lib/hooks/useConfig';
 import {useAddDomain, useCheckDomainVerification, useDomains, useRemoveDomain} from '../lib/hooks/useDomains';
 
 function AnimatedCopyIcon({isCopied}: {isCopied: boolean}) {
@@ -201,6 +201,105 @@ function DnsRecordGroupSection({
   );
 }
 
+function kumoDnsGroups(domainName: string, mail: ConfigResponse['mail']): DnsRecordGroup[] {
+  const selector = mail.dkimSelector || 'plunk';
+  const mailFrom = mail.mailFromSubdomain || 'plunk';
+  const groups: DnsRecordGroup[] = [];
+
+  if (mail.dkimRecord) {
+    groups.push({
+      key: 'sending',
+      label: 'Sending',
+      hint: 'Required',
+      collapsible: false,
+      records: [
+        {
+          key: 'dkim',
+          type: 'TXT',
+          fields: [
+            {label: 'Name', value: `${selector}._domainkey`, suffix: `.${domainName}`},
+            {label: 'Value', value: mail.dkimRecord},
+          ],
+        },
+      ],
+    });
+  }
+
+  const mailFromRecords: DnsRecord[] = [];
+  if (mail.bounceMx) {
+    mailFromRecords.push({
+      key: 'mail-from-mx',
+      type: 'MX',
+      fields: [
+        {label: 'Name', value: mailFrom, suffix: `.${domainName}`},
+        {label: 'Priority', value: '10'},
+        {label: 'Value', value: mail.bounceMx},
+      ],
+    });
+  }
+  if (mail.spf) {
+    mailFromRecords.push({
+      key: 'mail-from-spf',
+      type: 'TXT',
+      fields: [
+        {label: 'Name', value: mailFrom, suffix: `.${domainName}`},
+        {label: 'Value', value: mail.spf},
+      ],
+    });
+  }
+  if (mailFromRecords.length > 0) {
+    groups.push({
+      key: 'mail-from',
+      label: 'Custom MAIL FROM domain',
+      hint: 'Required',
+      collapsible: false,
+      description: `Bounces return to ${mailFrom}.${domainName}. Publish both records before this domain can verify.`,
+      records: mailFromRecords,
+    });
+  }
+
+  if (mail.inboundMx) {
+    groups.push({
+      key: 'inbound',
+      label: 'Inbound email',
+      hint: 'Optional',
+      collapsible: true,
+      description: `Receive email sent to addresses at ${domainName}.`,
+      records: [
+        {
+          key: 'inbound-mx',
+          type: 'MX',
+          fields: [
+            {label: 'Name', value: '@', suffix: ` (${domainName})`},
+            {label: 'Priority', value: '10'},
+            {label: 'Value', value: mail.inboundMx},
+          ],
+        },
+      ],
+    });
+  }
+
+  groups.push({
+    key: 'dmarc',
+    label: 'DMARC',
+    hint: 'Optional',
+    collapsible: true,
+    description: 'Publish this only when the domain has no DMARC record. Leave an existing _dmarc record as it is.',
+    records: [
+      {
+        key: 'dmarc',
+        type: 'TXT',
+        fields: [
+          {label: 'Name', value: '_dmarc', suffix: `.${domainName}`},
+          {label: 'Value', value: 'v=DMARC1; p=none'},
+        ],
+      },
+    ],
+  });
+
+  return groups;
+}
+
 interface DomainsSettingsProps {
   projectId: string;
 }
@@ -302,23 +401,19 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
       setErrorMessage(null);
       const newDomain = await addDomain(projectId, values.domain);
 
-      // Store DKIM tokens for display
-      if (newDomain.dkimTokens) {
-        setVerificationStatus(prev => ({
-          ...prev,
-          [newDomain.id]: {
-            tokens: newDomain.dkimTokens as string[] | null,
-            status: 'Pending',
-            verified: false,
-          },
-        }));
-        setSelectedDomain(newDomain.id);
-        // Auto-expand newly added domain
-        setExpandedDomains(prev => ({
-          ...prev,
-          [newDomain.id]: true,
-        }));
-      }
+      setVerificationStatus(prev => ({
+        ...prev,
+        [newDomain.id]: {
+          tokens: (newDomain.dkimTokens as string[] | null) ?? null,
+          status: 'Pending',
+          verified: false,
+        },
+      }));
+      setSelectedDomain(newDomain.id);
+      setExpandedDomains(prev => ({
+        ...prev,
+        [newDomain.id]: true,
+      }));
 
       await mutateDomains();
       form.reset();
@@ -481,27 +576,32 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
             <div className="space-y-4">
               {domains.map(domain => {
                 const status = getDomainStatus(domain);
-                const mailFromSubdomain = config?.aws?.mailFromSubdomain ?? 'plunk';
+                const kumo = config?.mail?.transport === 'kumo';
+                const mailFromSubdomain = config?.mail?.mailFromSubdomain ?? config?.aws?.mailFromSubdomain ?? 'plunk';
                 const mailFromHost = `${mailFromSubdomain}.${domain.domain}`;
                 const sesRegion = config?.aws?.sesRegion;
-                const dnsGroups: DnsRecordGroup[] = [
-                  {
-                    key: 'sending',
-                    label: 'Sending',
-                    hint: 'Required',
-                    collapsible: false,
-                    records: ((status.tokens as string[] | null) ?? []).map((token, index) => ({
-                      key: `dkim-${index}`,
-                      type: 'CNAME',
-                      fields: [
-                        {label: 'Name', value: `${token}._domainkey`, suffix: `.${domain.domain}`},
-                        {label: 'Value', value: `${token}.dkim.amazonses.com`},
-                      ],
-                    })),
-                  },
-                ];
+                const dnsGroups: DnsRecordGroup[] = kumo
+                  ? config?.mail
+                    ? kumoDnsGroups(domain.domain, config.mail)
+                    : []
+                  : [
+                      {
+                        key: 'sending',
+                        label: 'Sending',
+                        hint: 'Required',
+                        collapsible: false,
+                        records: ((status.tokens as string[] | null) ?? []).map((token, index) => ({
+                          key: `dkim-${index}`,
+                          type: 'CNAME' as const,
+                          fields: [
+                            {label: 'Name', value: `${token}._domainkey`, suffix: `.${domain.domain}`},
+                            {label: 'Value', value: `${token}.dkim.amazonses.com`},
+                          ],
+                        })),
+                      },
+                    ];
 
-                if (sesRegion) {
+                if (!kumo && sesRegion) {
                   dnsGroups.push(
                     {
                       key: 'mail-from',
@@ -549,6 +649,8 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
                     },
                   );
                 }
+                const hasSesTokens = Array.isArray(status.tokens) && (status.tokens as string[]).length > 0;
+                const showDns = kumo || hasSesTokens;
                 return (
                   <div key={domain.id} className="border border-neutral-200 rounded-lg p-4">
                     <div className="flex items-center justify-between mb-3">
@@ -595,7 +697,7 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
                       </div>
                     </div>
 
-                    {Array.isArray(status.tokens) && (status.tokens as string[]).length > 0 && (
+                    {showDns && (
                       <div className="mt-3">
                         <button
                           onClick={() =>
@@ -625,6 +727,12 @@ export function DomainsSettings({projectId}: DomainsSettingsProps) {
                             <p className="mt-0.5 text-xs text-neutral-500">
                               Names are relative to {domain.domain}. Add it back if your provider asks for the full name.
                             </p>
+                            {kumo && !config?.mail?.dkimRecord && (
+                              <p className="mt-2 text-xs text-red-700">
+                                The DKIM public key is not configured on this server, so this domain cannot be verified
+                                yet.
+                              </p>
+                            )}
 
                             <div className="mt-2">
                               {dnsGroups.map(group => (

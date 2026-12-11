@@ -25,7 +25,7 @@ import type {
   WorkflowStepJobData,
 } from '@plunk/types';
 
-import {REDIS_URL} from '../app/constants.js';
+import {EMAIL_SEND_ATTEMPTS, REDIS_URL} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {parseRedisUrl} from '../utils/redis.js';
 
@@ -46,18 +46,50 @@ const redisConnection: RedisOptions = {
  * Queue Instances
  */
 
+// Exponential from 5s: with 8 attempts the last retry is about 10 minutes after the
+// first failure and the job spans about 21 minutes, so a mail-server restart or
+// deploy does not lose mail.
+const emailJobOptions = {
+  attempts: EMAIL_SEND_ATTEMPTS,
+  backoff: {
+    type: 'exponential' as const,
+    delay: 5000,
+  },
+  removeOnComplete: 1000, // Keep last 1000 completed jobs
+  removeOnFail: 5000, // Keep last 5000 failed jobs
+};
+
+/** Campaign and workflow mail. */
 export const emailQueue = new Queue<SendEmailJobData>('email', {
   connection: redisConnection,
-  defaultJobOptions: {
-    attempts: 3,
-    backoff: {
-      type: 'exponential',
-      delay: 2000,
-    },
-    removeOnComplete: 1000, // Keep last 1000 completed jobs
-    removeOnFail: 5000, // Keep last 5000 failed jobs
-  },
+  defaultJobOptions: emailJobOptions,
 });
+
+/**
+ * Transactional mail. A separate queue and worker so a burst of password resets never
+ * waits behind a campaign, and a campaign never stops entirely during that burst.
+ */
+export const transactionalEmailQueue = new Queue<SendEmailJobData>('email-transactional', {
+  connection: redisConnection,
+  defaultJobOptions: emailJobOptions,
+});
+
+export const emailQueues = [transactionalEmailQueue, emailQueue] as const;
+
+function emailQueueFor(sourceType: EmailSourceType): Queue<SendEmailJobData> {
+  return sourceType === EmailSourceType.TRANSACTIONAL ? transactionalEmailQueue : emailQueue;
+}
+
+/** The job for an id, from whichever email queue holds it. */
+async function findEmailJob(jobId: string): Promise<Job<SendEmailJobData> | undefined> {
+  for (const queue of emailQueues) {
+    const job = await queue.getJob(jobId);
+    if (job) {
+      return job;
+    }
+  }
+  return undefined;
+}
 
 export const campaignQueue = new Queue<CampaignBatchJobData>('campaign', {
   connection: redisConnection,
@@ -281,6 +313,44 @@ export const snoozeSweepQueue = new Queue<SnoozeSweepJobData>('snooze-sweep', {
 });
 
 /**
+ * Deliverability rollup for the admin portal: refresh today's mta_daily_stats, finalize
+ * yesterday, purge old mta_events. Each run recomputes from the raw rows, so a retry is safe.
+ */
+export interface MtaStatsJobData {
+  /** Backfill only: inclusive YYYY-MM-DD range. */
+  from?: string;
+  to?: string;
+}
+
+export const alertsQueue = new Queue('alerts', {
+  connection: redisConnection,
+  defaultJobOptions: {attempts: 1, removeOnComplete: 10, removeOnFail: 50},
+});
+
+export const mtaStatsQueue = new Queue<MtaStatsJobData>('mta-stats', {
+  connection: redisConnection,
+  defaultJobOptions: {
+    attempts: 2,
+    backoff: {type: 'exponential', delay: 30000},
+    removeOnComplete: 20,
+    removeOnFail: 50,
+  },
+});
+
+/**
+ * Blocklist (DNSBL) checks for the admin reputation views. Each run re-checks every sending
+ * IP and verified domain and upserts the result, so a retry is safe.
+ */
+export const blocklistQueue = new Queue<Record<string, never>>('blocklist-check', {
+  connection: redisConnection,
+  defaultJobOptions: {
+    attempts: 1,
+    removeOnComplete: 20,
+    removeOnFail: 50,
+  },
+});
+
+/**
  * Re-queues scheduled transactional emails whose time has passed while they are still
  * SCHEDULED, which only happens when their delayed job was lost. Safe to repeat: the email
  * processor only promotes an email that is still scheduled and due.
@@ -346,7 +416,7 @@ export class QueueService {
     sourceType: EmailSourceType,
     delay?: number,
   ): Promise<Job<SendEmailJobData>> {
-    return emailQueue.add(
+    return emailQueueFor(sourceType).add(
       'send-email',
       {emailId},
       {
@@ -364,7 +434,7 @@ export class QueueService {
    * finds the email not yet due and does nothing.
    */
   public static async rescheduleEmail(emailId: string, delay: number): Promise<void> {
-    const job = await emailQueue.getJob(`email-${emailId}`);
+    const job = await findEmailJob(`email-${emailId}`);
 
     try {
       if (job && (await job.isDelayed())) {
@@ -375,7 +445,7 @@ export class QueueService {
       signale.warn(`[QUEUE] Could not move the job of email ${emailId}, adding a new one:`, error);
     }
 
-    await emailQueue.add(
+    await transactionalEmailQueue.add(
       'send-email',
       {emailId},
       {
@@ -392,7 +462,7 @@ export class QueueService {
    */
   public static async removeEmailJob(emailId: string): Promise<void> {
     try {
-      const job = await emailQueue.getJob(`email-${emailId}`);
+      const job = await findEmailJob(`email-${emailId}`);
 
       if (job && ((await job.isDelayed()) || (await job.isWaiting()))) {
         await job.remove();
@@ -404,7 +474,7 @@ export class QueueService {
 
   /** Re-queue a scheduled email whose time has passed but whose job was lost */
   public static async requeueScheduledEmail(emailId: string): Promise<void> {
-    await emailQueue.add(
+    await transactionalEmailQueue.add(
       'send-email',
       {emailId},
       {
@@ -689,6 +759,13 @@ export class QueueService {
    * Get queue statistics
    */
   public static async getStats() {
+    const transactionalEmailCounts = await transactionalEmailQueue.getJobCounts(
+      'waiting',
+      'active',
+      'completed',
+      'failed',
+      'delayed',
+    );
     const [
       emailCounts,
       campaignCounts,
@@ -717,6 +794,7 @@ export class QueueService {
 
     return {
       email: emailCounts,
+      transactionalEmail: transactionalEmailCounts,
       campaign: campaignCounts,
       workflow: workflowCounts,
       scheduled: scheduledCounts,
@@ -736,6 +814,7 @@ export class QueueService {
   public static async pauseAll(): Promise<void> {
     await Promise.all([
       emailQueue.pause(),
+      transactionalEmailQueue.pause(),
       campaignQueue.pause(),
       workflowQueue.pause(),
       scheduledQueue.pause(),
@@ -754,6 +833,7 @@ export class QueueService {
   public static async resumeAll(): Promise<void> {
     await Promise.all([
       emailQueue.resume(),
+      transactionalEmailQueue.resume(),
       campaignQueue.resume(),
       workflowQueue.resume(),
       scheduledQueue.resume(),
@@ -775,6 +855,8 @@ export class QueueService {
     await Promise.all([
       emailQueue.clean(gracePeriod, 1000, 'completed'),
       emailQueue.clean(gracePeriod * 7, 1000, 'failed'), // Keep failed jobs for 7 days
+      transactionalEmailQueue.clean(gracePeriod, 1000, 'completed'),
+      transactionalEmailQueue.clean(gracePeriod * 7, 1000, 'failed'),
       campaignQueue.clean(gracePeriod, 100, 'completed'),
       campaignQueue.clean(gracePeriod * 7, 500, 'failed'),
       workflowQueue.clean(gracePeriod, 1000, 'completed'),
@@ -841,7 +923,9 @@ export class QueueService {
     }
 
     // Cancel all pending emails for this project
-    const pendingEmails = await emailQueue.getJobs(['waiting', 'delayed']);
+    const pendingEmails = (
+      await Promise.all(emailQueues.map(queue => queue.getJobs(['waiting', 'delayed', 'prioritized'])))
+    ).flat();
     for (const job of pendingEmails) {
       const email = await prisma.email.findUnique({
         where: {id: job.data.emailId},
@@ -920,6 +1004,10 @@ export class QueueService {
       }
     }
 
+    // Mail already handed to the MTA would otherwise keep leaving the IPs.
+    const {purgeTenantFromMta} = await import('./MailTransport.js');
+    await purgeTenantFromMta(projectId, 'project disabled');
+
     signale.info(`[QUEUE] Finished cancelling jobs for project ${projectId}`);
   }
 
@@ -929,6 +1017,7 @@ export class QueueService {
   public static async closeAll(): Promise<void> {
     await Promise.all([
       emailQueue.close(),
+      transactionalEmailQueue.close(),
       campaignQueue.close(),
       workflowQueue.close(),
       scheduledQueue.close(),
@@ -938,6 +1027,9 @@ export class QueueService {
       apiRequestCleanupQueue.close(),
       bulkContactQueue.close(),
       meterQueue.close(),
+      mtaStatsQueue.close(),
+      alertsQueue.close(),
+      blocklistQueue.close(),
     ]);
   }
 }

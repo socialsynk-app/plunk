@@ -4,7 +4,8 @@ import {BillingLimitExceededEmail, BillingLimitWarningEmail, sendPlatformEmail} 
 import React from 'react';
 import signale from 'signale';
 
-import {DASHBOARD_URI, LANDING_URI, STRIPE_ENABLED} from '../app/constants.js';
+import {BILLING_MODE, DASHBOARD_URI, LANDING_URI} from '../app/constants.js';
+import type {BillingMode} from '../app/constants.js';
 import {stripe} from '../app/stripe.js';
 import {prisma} from '../database/prisma.js';
 import {redis} from '../database/redis.js';
@@ -17,7 +18,8 @@ import {NtfyService} from './NtfyService.js';
  * Handles usage tracking and enforcement of billing limits per email category
  *
  * FREE TIER LIMITS:
- * - Free tier projects (billing enabled, no subscription) have a total limit of 1000 emails/month
+ * - Free tier projects (billing enabled, no subscription) have a total limit of 3000 emails/month.
+ *   It is a monthly allowance only: there is no daily cap inside it
  * - This limit is shared across all email types (workflows + campaigns + transactional)
  * - Paid tier projects (with subscription) can have custom per-category limits or unlimited
  *
@@ -43,10 +45,46 @@ import {NtfyService} from './NtfyService.js';
  * - Graceful degradation: cache misses fall back to DB without blocking
  * - Non-blocking: errors are logged but don't prevent email sending
  */
+export type BillingPlan = 'free' | 'paid';
+
+/**
+ * Whether the free-tier allowance applies to this project.
+ *
+ * - stripe: no subscription means free tier.
+ * - manual: the operator moves a project to PAID by hand (Project.plan).
+ * - off: billing is not in use (self-hosted), so nothing is limited.
+ */
+export function isFreeTier(
+  project: {subscription: string | null; plan?: 'FREE' | 'PAID' | null},
+  mode: BillingMode = BILLING_MODE,
+): boolean {
+  if (mode === 'stripe') {
+    return !project.subscription;
+  }
+  if (mode === 'manual') {
+    return (project.plan ?? 'FREE') === 'FREE';
+  }
+  return false;
+}
+
+/**
+ * The plan Kumo routes on. Free is a project the free-tier allowance applies to. With billing off
+ * (self-hosted) there is no plan, and Kumo uses its default pools.
+ */
+export function billingPlan(
+  project: {subscription: string | null; plan?: 'FREE' | 'PAID' | null},
+  mode: BillingMode = BILLING_MODE,
+): BillingPlan | undefined {
+  if (mode === 'off') {
+    return undefined;
+  }
+  return isFreeTier(project, mode) ? 'free' : 'paid';
+}
+
 export class BillingLimitService {
   private static readonly CACHE_TTL = 300; // 5 minutes
   private static readonly WARNING_THRESHOLD = 0.8; // 80%
-  private static readonly FREE_TIER_TOTAL_LIMIT = 1000; // Total emails per month for free tier projects
+  public static readonly FREE_TIER_TOTAL_LIMIT = 3000; // Total emails per month for free tier projects
 
   /**
    * Get total usage count across all email categories
@@ -158,7 +196,7 @@ export class BillingLimitService {
    * Check if sending an email would exceed the billing limit
    * Returns detailed result including warning status
    *
-   * For free tier projects (no subscription): checks total usage across all categories against 1000/month limit
+   * For free tier projects (no subscription): checks total usage across all categories against 3000/month limit
    * For paid tier projects (with subscription): checks per-category limits if set
    *
    * @param projectId - Project ID
@@ -173,6 +211,7 @@ export class BillingLimitService {
         select: {
           name: true,
           subscription: true,
+          plan: true,
           billingLimitWorkflows: true,
           billingLimitCampaigns: true,
           billingLimitTransactional: true,
@@ -217,9 +256,9 @@ export class BillingLimitService {
         project.billingLimitTransactional !== null ||
         project.billingLimitInbound !== null;
 
-      // Free tier projects (no subscription and no custom limits): enforce total 1000 email/month limit
+      // Free tier projects (no subscription and no custom limits): enforce total 3000 email/month limit
       // Only enforce free tier limits if billing is enabled
-      if (STRIPE_ENABLED && !project.subscription && !hasCustomLimits) {
+      if (isFreeTier(project) && !hasCustomLimits) {
         const totalUsage = await this.getTotalUsage(projectId);
         const freeLimit = this.FREE_TIER_TOTAL_LIMIT;
         const percentage = (totalUsage / freeLimit) * 100;
@@ -375,7 +414,7 @@ export class BillingLimitService {
    * Get complete billing limits and usage for all categories
    * Used for displaying limits in UI
    *
-   * For free tier projects: shows total usage across all categories with 1000/month limit
+   * For free tier projects: shows total usage across all categories with 3000/month limit
    * For paid tier projects: shows per-category usage with custom limits
    *
    * @param projectId - Project ID
@@ -389,6 +428,7 @@ export class BillingLimitService {
         select: {
           customer: true,
           subscription: true,
+          plan: true,
           billingLimitWorkflows: true,
           billingLimitCampaigns: true,
           billingLimitTransactional: true,
@@ -443,7 +483,7 @@ export class BillingLimitService {
 
       // Free tier projects (no subscription and no custom limits): show total usage with shared limit
       // Only show free tier limits if billing is enabled
-      if (STRIPE_ENABLED && !project.subscription && !hasCustomLimits) {
+      if (isFreeTier(project) && !hasCustomLimits) {
         const totalUsage = workflowUsage + campaignUsage + transactionalUsage + inboundUsage;
         const limit = this.FREE_TIER_TOTAL_LIMIT;
         const percentage = (totalUsage / limit) * 100;

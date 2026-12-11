@@ -29,3 +29,6 @@ export * from './security/index.js';
 
 // Workflow types
 export * from './workflows/index.js';
+
+// Admin portal API contract
+export * from './admin/index.js';

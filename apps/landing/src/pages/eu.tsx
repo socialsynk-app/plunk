@@ -57,7 +57,6 @@ const comparison: ComparisonRow[] = [
   {feature: 'Sub-processor list', plunk: '3 companies', competitor: 'Often dozens'},
   {feature: 'Tracking can be switched off', plunk: true, competitor: 'Varies'},
   {feature: 'Open source', plunk: true, competitor: false},
-  {feature: 'Run it on your own servers', plunk: true, competitor: false},
 ];
 
 const faqs: FAQ[] = [
@@ -75,11 +74,6 @@ const faqs: FAQ[] = [
     question: 'Does email leave the EU when it is sent?',
     answer:
       'Delivery runs through Amazon SES, and a message reaching a recipient’s mail server can pass through non-EU regions in transit. It is not stored there. AWS is covered by its own DPA and Standard Contractual Clauses.',
-  },
-  {
-    question: 'Can I keep everything on my own infrastructure?',
-    answer:
-      'Yes. Plunk is open source under AGPL-3.0 and runs with Docker, so you can host it yourself, in any region you choose. Most teams use Plunk Cloud so they do not have to operate it.',
   },
   {
     question: 'Where can I find the DPA and the sub-processor list?',
@@ -133,7 +127,9 @@ export default function EuHosting() {
 
         <FeatureSection
           title={'Plunk or a US email provider'}
-          intro={'Many US providers can keep data in the EU. It is usually an add-on, and their sub-processor lists run long.'}
+          intro={
+            'Many US providers can keep data in the EU. It is usually an add-on, and their sub-processor lists run long.'
+          }
         >
           <ComparisonTable competitorName={'Typical US provider'} rows={comparison} />
           <p className={'mt-6 max-w-[65ch] text-ui text-neutral-600'}>

@@ -9,7 +9,6 @@ export * from './fragments';
 export * from './HeroSnippets';
 export * from './InboundSnippets';
 export * from './SegmentSnippets';
-export * from './SesSnippets';
 export * from './SmtpSnippet';
 export * from './SnippetTile';
 export * from './TransactionalSnippets';

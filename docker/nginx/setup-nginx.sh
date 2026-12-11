@@ -58,6 +58,15 @@ envsubst '${NGINX_PORT} ${API_DOMAIN} ${DASHBOARD_DOMAIN} ${LANDING_DOMAIN} ${WI
     < /app/docker/nginx/nginx.conf.template \
     > "${NGINX_CONF_D}/plunk.conf"
 
+# Helmet's defaults include HSTS and upgrade-insecure-requests. On an HTTP
+# boot those headers make the browser switch the next call to HTTPS.
+if [ "$USE_HTTPS" != "true" ]; then
+    sed -i '/proxy_set_header Host $host;/a\        proxy_hide_header Strict-Transport-Security;' \
+        "${NGINX_CONF_D}/plunk.conf"
+    sed -i '/proxy_set_header Host $host;/a\        proxy_hide_header Content-Security-Policy;' \
+        "${NGINX_CONF_D}/plunk.conf"
+fi
+
 # Always create nginx.conf (overwrite default from package)
 cat > "${NGINX_CONFIG_DIR}/nginx.conf" << 'EOF'
 worker_processes auto;

@@ -9,6 +9,7 @@ vi.mock('../../app/constants.js', async () => {
   return {
     ...actual,
     STRIPE_ENABLED: true,
+    BILLING_MODE: 'stripe',
     STRIPE_SK: 'sk_test_mock_key_for_testing',
   };
 });

@@ -148,7 +148,7 @@ Required for builds and deployment (see turbo.json and .env.example):
 - Notifications (optional): `NTFY_URL` (ntfy.sh topic URL or self-hosted server for system notifications)
 - Platform Email Notifications (optional): `PLUNK_API_KEY` (enables email notifications to users for critical events like
   project disabled, billing limits, etc. If not set, only ntfy notifications are sent)
-- Self-hosting User Management (optional):
+- User Management (optional):
   - `DISABLE_SIGNUPS` (default: false) - When set to true, prevents new user signups via the API
   - `VERIFY_EMAIL_ON_SIGNUP` (default: false) - When set to true, validates emails on signup for disposable domains,
     plus-addressing, domain existence, and MX records
@@ -179,14 +179,14 @@ Required for builds and deployment (see turbo.json and .env.example):
 When you add, rename, remove, or change the default/behaviour of any environment variable, you MUST update all THREE of the following in the same change:
 
 1. `apps/api/.env.example` — local development defaults
-2. `.env.self-host.example` — self-hosting / production template
-3. `apps/wiki/content/docs/self-hosting/environment-variables.mdx` — user-facing reference
+2. `.env.production.example` — production template
+3. `../docs/ops/environment-variables.mdx` — internal reference (not published; the public docs have no self-hosting section)
 
 Rules:
 
 - If the variable already exists in any file, **modify** its line/row/description — do not duplicate or leave a stale entry.
 - Keep section/category names consistent across all three files (e.g. "AWS SES", "Phishing Detection").
-- For dev-only or self-host-only variables, still mention them in the wiki and note the scope; only skip the example file where the variable is genuinely never applicable.
+- For dev-only or production-only variables, still mention them in the reference and note the scope; only skip the example file where the variable is genuinely never applicable.
 - When in doubt about whether a variable belongs in `apps/api/.env.example` (development), include it commented out with a short note.
 
 ## Plugins

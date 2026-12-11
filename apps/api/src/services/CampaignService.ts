@@ -19,7 +19,7 @@ import {HttpException} from '../exceptions/index.js';
 import type {ListSort} from '../utils/listSort.js';
 import {buildEmailFieldsUpdate} from '../utils/modelUpdate.js';
 
-import {BillingLimitService} from './BillingLimitService.js';
+import {billingPlan, BillingLimitService} from './BillingLimitService.js';
 import {DomainService} from './DomainService.js';
 import {buildEmailHeaders, classifyEmail} from './EmailHeaderService.js';
 import {EmailService} from './EmailService.js';
@@ -27,8 +27,8 @@ import {NtfyService} from './NtfyService.js';
 import {QueueService} from './QueueService.js';
 import {SegmentService} from './SegmentService.js';
 import {Keys} from './keys.js';
-import {DASHBOARD_URI, STRIPE_ENABLED} from '../app/constants.js';
-import {sendRawEmail} from './SESService.js';
+import {DASHBOARD_URI, MAIL_TRANSPORT, STRIPE_ENABLED} from '../app/constants.js';
+import {deliverEmail, purgeTenantFromMta} from './MailTransport.js';
 
 const BATCH_SIZE = 500; // Number of emails to process per batch (increased for better performance)
 
@@ -1073,10 +1073,15 @@ export class CampaignService {
     const campaign = await this.get(projectId, campaignId);
 
     const isRepair = campaign.status === CampaignStatus.CANCELLED;
+    // With Kumo, SENT means every email was handed to the MTA, not that it left. A
+    // warming IP can hold most of a campaign for days, so a SENT campaign whose mail
+    // is still in the MTA can be stopped too.
+    const heldByMta = campaign.status === CampaignStatus.SENT && (await this.hasMailHeldByMta(campaignId));
 
     if (
       campaign.status !== CampaignStatus.SCHEDULED &&
       campaign.status !== CampaignStatus.SENDING &&
+      !heldByMta &&
       !isRepair
     ) {
       throw new HttpException(400, 'Can only cancel scheduled or sending campaigns');
@@ -1101,6 +1106,10 @@ export class CampaignService {
       },
     });
 
+    if (campaign.status === CampaignStatus.SENDING || heldByMta) {
+      await this.purgeCancelledFromMta(projectId, campaignId);
+    }
+
     // Now that no further email can be dispatched, the answer is stable.
     if (await this.hasDepartedEmail(campaignId)) {
       if (!isRepair) {
@@ -1122,6 +1131,45 @@ export class CampaignService {
     await QueueService.queueCampaignCancelCleanup(campaignId, projectId, new Date());
 
     return {campaign: cancelledCampaign, revertPending: true};
+  }
+
+  /**
+   * True when Kumo is the transport and an email of the campaign is SENT: injected,
+   * with no delivery, bounce, or failure logged yet. Uses the (campaignId, status) index.
+   */
+  private static async hasMailHeldByMta(campaignId: string): Promise<boolean> {
+    if (MAIL_TRANSPORT !== 'kumo') {
+      return false;
+    }
+    const held = await prisma.email.findFirst({
+      where: {campaignId, status: EmailStatus.SENT},
+      select: {id: true},
+    });
+    return held !== null;
+  }
+
+  /**
+   * Bounce what Kumo still holds for a campaign that was stopped mid-send.
+   *
+   * Kumo matches on tenant and its own campaign meta, which is the stream
+   * ('marketing'), not the Plunk campaign. So the purge runs only when no other
+   * campaign of this project is sending; otherwise it would bounce that campaign's mail
+   * too, and the cancelled one drains at the pool rate instead. Marketing-class
+   * workflow mail queued in Kumo at that moment is bounced with it, which is the
+   * accepted cost of stopping a bad send quickly.
+   */
+  private static async purgeCancelledFromMta(projectId: string, campaignId: string): Promise<void> {
+    const otherSending = await prisma.campaign.findFirst({
+      where: {projectId, status: CampaignStatus.SENDING, id: {not: campaignId}},
+      select: {id: true},
+    });
+    if (otherSending) {
+      signale.info(
+        `[CAMPAIGN] ${campaignId} cancelled while ${otherSending.id} is sending; MTA purge skipped, queued mail drains`,
+      );
+      return;
+    }
+    await purgeTenantFromMta(projectId, `campaign ${campaignId} cancelled`, {campaign: 'marketing', duration: '1s'});
   }
 
   /**
@@ -1456,7 +1504,7 @@ export class CampaignService {
     });
 
     // Prepare the email content (no variable replacement for test emails)
-    await sendRawEmail({
+    await deliverEmail({
       from: {
         name: campaign.fromName || project.name || 'Plunk',
         email: campaign.from,
@@ -1473,6 +1521,9 @@ export class CampaignService {
         customHeaders: {'X-Plunk-Test': 'true'},
       }),
       tracking: false, // Disable tracking for test emails
+      tenant: projectId,
+      campaign: emailClass === 'transactional' ? 'transactional' : 'marketing',
+      plan: billingPlan(project),
     });
   }
 

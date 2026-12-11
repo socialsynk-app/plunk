@@ -7,6 +7,7 @@ import React from 'react';
 import {DifferenceSnippets, FeatureCTA, FeatureHero, Footer, Navbar, SectionHeader} from '../../components';
 import {COMPARISONS as competitors} from '../../content/comparisons';
 import {WIKI_URI} from '../../lib/constants';
+import {BRAND} from '../../lib/brand';
 
 export default function CompetitorsIndex() {
   const still = useReducedMotion();
@@ -14,18 +15,18 @@ export default function CompetitorsIndex() {
   return (
     <>
       <NextSeo
-        title="Resend, Mailgun & SendGrid Alternatives | Plunk"
-        description="Looking for a Resend, Mailgun, or SendGrid alternative? Plunk is open source with transactional email, campaigns, and automation at $0.001/email."
+        title={`Resend, Mailgun & SendGrid Alternatives | ${BRAND}`}
+        description={`Looking for a Resend, Mailgun, or SendGrid alternative? ${BRAND} is open source with transactional email, campaigns, and automation at $0.25 per 1,000 emails.`}
         canonical="https://www.useplunk.com/vs"
         openGraph={{
-          title: 'Resend, Mailgun & SendGrid Alternatives | Plunk',
+          title: `Resend, Mailgun & SendGrid Alternatives | ${BRAND}`,
           description:
-            'Open-source alternative to Resend, Mailgun, and SendGrid. Transactional + marketing emails in one self-hostable platform at $0.001/email.',
+            'Open-source alternative to Resend, Mailgun, and SendGrid. Transactional + marketing emails in one platform at $0.25 per 1,000 emails.',
           url: 'https://www.useplunk.com/vs',
           images: [
             {
               url: 'https://www.useplunk.com/api/og?title=Best+Email+Platform+Alternatives&tag=Comparison',
-              alt: 'Plunk vs Competitors',
+              alt: `${BRAND} vs Competitors`,
               width: 1200,
               height: 630,
             },
@@ -39,14 +40,12 @@ export default function CompetitorsIndex() {
         <FeatureHero
           title={
             <>
-              How Plunk compares
+              How {BRAND} compares
               <br />
               to your email tools
             </>
           }
-          subtitle={
-            'Most email tools charge per contact, keep their code closed, and split transactional from marketing email. Plunk does all three in one open-source platform at $0.001 per email.'
-          }
+          subtitle={`Most email tools charge per contact, keep their code closed, and split transactional from marketing email. ${BRAND} does all three in one open-source platform at $0.25 per 1,000 emails.`}
           docsHref={WIKI_URI}
         />
 
@@ -73,7 +72,7 @@ export default function CompetitorsIndex() {
                         'block font-display text-2xl font-semibold tracking-[-0.02em] text-neutral-900 transition-transform duration-300 group-hover:translate-x-1'
                       }
                     >
-                      Plunk vs {c.name}
+                      {BRAND} vs {c.name}
                     </span>
                     <span className={'mt-1 block text-ui text-neutral-500'}>{c.category}</span>
                   </span>
@@ -89,7 +88,7 @@ export default function CompetitorsIndex() {
             ))}
           </ul>
           <p className={'mt-8 text-ui text-neutral-600'}>
-            Weighing Plunk against everything else?{' '}
+            Weighing {BRAND} against everything else?{' '}
             <Link href={'/alternatives/plunk'} className={'text-neutral-900 underline underline-offset-4'}>
               See when another tool is the better fit
             </Link>
@@ -104,7 +103,7 @@ export default function CompetitorsIndex() {
           </div>
         </section>
 
-        <FeatureCTA title={'Try Plunk alongside what you use now.'} />
+        <FeatureCTA title={`Try ${BRAND} alongside what you use now.`} />
       </main>
 
       <Footer />

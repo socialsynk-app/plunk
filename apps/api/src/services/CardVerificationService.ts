@@ -30,6 +30,7 @@ import {CardVerificationFailedEmail, sendPlatformEmail} from '@plunk/email';
 import {DASHBOARD_URI, LANDING_URI, STRIPE_ENABLED} from '../app/constants.js';
 import {stripe} from '../app/stripe.js';
 import {prisma} from '../database/prisma.js';
+import {AdminAuditService} from './AdminAuditService.js';
 import {MembershipService} from './MembershipService.js';
 import {NtfyService} from './NtfyService.js';
 import {OutstandingInvoiceService} from './OutstandingInvoiceService.js';
@@ -345,6 +346,15 @@ export class CardVerificationService {
         await this.applyCredit(project.customer, data.currency, attemptKey, VERIFICATION_AMOUNT, promoCode);
 
         if (ownsPause) {
+          await AdminAuditService.systemAction({
+            action: 'project.enable',
+            targetType: 'project',
+            targetId: projectId,
+            projectId,
+            before: {disabled: true, disabledReason: project.disabledReason},
+            after: {disabled: false},
+            reason: 'Card verification succeeded',
+          });
           signale.success(`[CARD-VERIFICATION] Project ${project.name} (${projectId}) verified, sending resumed`);
           await NtfyService.notifyCardVerificationRecovered(project.name, projectId);
         } else {
@@ -376,6 +386,15 @@ export class CardVerificationService {
         await NtfyService.notifyCardVerificationRequiresAction(project.name, projectId, reason);
 
         if (mayPause) {
+          await AdminAuditService.systemAction({
+            action: 'project.disable',
+            targetType: 'project',
+            targetId: projectId,
+            projectId,
+            before: {disabled: project.disabled},
+            after: {disabled: true, disabledReason: 'CARD_VERIFICATION_REQUIRED'},
+            reason,
+          });
           await this.notifyMembers(projectId, project.name, 'action_required');
         }
         break;
@@ -398,6 +417,15 @@ export class CardVerificationService {
         await NtfyService.notifyCardVerificationFailed(project.name, projectId, outcome.declineCode);
 
         if (mayPause) {
+          await AdminAuditService.systemAction({
+            action: 'project.disable',
+            targetType: 'project',
+            targetId: projectId,
+            projectId,
+            before: {disabled: project.disabled},
+            after: {disabled: true, disabledReason: 'CARD_VERIFICATION_FAILED'},
+            reason: String(outcome.declineCode ?? 'declined'),
+          });
           await this.notifyMembers(projectId, project.name, 'declined');
         }
         break;

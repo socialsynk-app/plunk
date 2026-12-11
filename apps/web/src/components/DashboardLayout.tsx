@@ -9,9 +9,9 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  Bot,
   ChevronDown,
   FileText,
-  Heart,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -70,6 +70,10 @@ const navigation: NavSection[] = [
   },
   {
     items: [{name: 'Campaigns', href: '/campaigns', icon: Megaphone}],
+  },
+  {
+    title: 'Developers',
+    items: [{name: 'MCP', href: '/mcp', icon: Bot}],
   },
 ];
 
@@ -192,18 +196,6 @@ export function DashboardLayout({children}: DashboardLayoutProps) {
           <BookOpen className="h-5 w-5" />
           Documentation
         </a>
-
-        {config?.features.sponsor.enabled && (
-          <a
-            href="https://github.com/sponsors/driaug"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <Heart className="h-5 w-5" />
-            Sponsor
-          </a>
-        )}
 
         <Link
           href="/settings"

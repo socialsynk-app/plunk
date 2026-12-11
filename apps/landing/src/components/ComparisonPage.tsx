@@ -6,6 +6,7 @@ import React from 'react';
 
 import {getAlternativesPage} from '../content/alternatives';
 import {COMPARISONS} from '../content/comparisons';
+import {BRAND} from '../lib/brand';
 import {WIKI_URI} from '../lib/constants';
 import {ComparisonTable, type ComparisonRow} from './ComparisonTable';
 import {FAQSection, type FAQ} from './FAQSection';
@@ -88,7 +89,7 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
           images: [
             {
               url: `https://www.useplunk.com/api/og?title=${encodeURIComponent(c.seo.ogImageTitle).replace(/%20/g, '+')}&tag=Comparison`,
-              alt: `Plunk vs ${c.name}`,
+              alt: `${BRAND} vs ${c.name}`,
               width: 1200,
               height: 630,
             },
@@ -99,7 +100,7 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
         itemListElements={[
           {position: 1, name: 'Home', item: 'https://www.useplunk.com'},
           {position: 2, name: 'Comparisons', item: 'https://www.useplunk.com/vs'},
-          {position: 3, name: `Plunk vs ${c.name}`, item: url},
+          {position: 3, name: `${BRAND} vs ${c.name}`, item: url},
         ]}
       />
 
@@ -109,7 +110,7 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
         <FeatureHero title={c.headline} subtitle={c.summary} docsHref={WIKI_URI} />
 
         <section className={'mx-auto max-w-[88rem] px-6 pb-24 sm:px-10 sm:pb-32'}>
-          <SectionHeader title={`How Plunk differs from ${c.name}`} />
+          <SectionHeader title={`How ${BRAND} differs from ${c.name}`} />
           <div className={'mt-14'}>
             <DifferenceTiles items={c.differences} />
           </div>
@@ -124,7 +125,7 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
             transition={{duration: 0.5, ease: [0.23, 1, 0.32, 1]}}
             className={'mt-14 grid gap-4 md:grid-cols-2'}
           >
-            <ChooseColumn title={'Choose Plunk if'} items={c.choosePlunk} strong />
+            <ChooseColumn title={`Choose ${BRAND} if`} items={c.choosePlunk} strong />
             <ChooseColumn title={`Choose ${c.name} if`} items={c.chooseThem} strong={false} />
           </motion.div>
         </section>
@@ -161,7 +162,7 @@ function OtherComparisons({current}: {current: string}) {
 
   return (
     <nav aria-label={'Other comparisons'} className={'mx-auto max-w-[88rem] px-6 pb-20 sm:px-10'}>
-      <p className={'text-label font-semibold text-neutral-500'}>Compare Plunk with</p>
+      <p className={'text-label font-semibold text-neutral-500'}>Compare {BRAND} with</p>
       <ul className={'mt-4 flex flex-wrap gap-x-6 gap-y-2'}>
         {others.map(other => (
           <li key={other.slug}>

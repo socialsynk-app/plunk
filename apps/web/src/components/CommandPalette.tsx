@@ -14,6 +14,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  Bot,
   Check,
   Clock,
   Copy,
@@ -53,6 +54,7 @@ const NAV_ACTIONS: Action[] = [
   {label: 'Templates', href: '/templates', icon: FileText, keywords: 'email design', shortcut: ['G', 'T']},
   {label: 'Workflows', href: '/workflows', icon: WorkflowIcon, keywords: 'automation trigger', shortcut: ['G', 'W']},
   {label: 'Campaigns', href: '/campaigns', icon: Megaphone, keywords: 'broadcast newsletter', shortcut: ['G', 'M']},
+  {label: 'MCP', href: '/mcp', icon: Bot, keywords: 'ai agent claude cursor model context protocol', shortcut: ['G', 'X']},
   {label: 'Settings', href: '/settings', icon: Settings, keywords: 'config project billing', shortcut: ['G', ',']},
   {label: 'Account', href: '/account', icon: UserCog, keywords: 'profile password delete account me', shortcut: ['G', 'U']},
 ];

@@ -1,15 +1,18 @@
 import {motion, useReducedMotion} from 'framer-motion';
+import Image from 'next/image';
 import React from 'react';
+import plunkLogo from '../../../public/assets/logo.svg';
+import {MailchimpMark, MailgunMark, SendGridMark} from './BrandMarks';
 
 /**
- * What everyone charges per email, drawn to scale.
+ * What everyone charges per 1,000 emails, drawn to scale.
  *
- * The previous version of this listed four prices as four equal-weight lines of
- * text: $0.001, $0.004, $0.002, $0.003. Every one of those is "nought point
- * nought nought something", so the reader has to count decimal places to learn
- * the only thing the section is arguing — that the others cost two to four
- * times as much. A bar makes the multiple the first thing you see instead of
- * the last thing you work out.
+ * Prices are stored per email but shown per 1,000. Per email they all read
+ * "nought point nought nought something" ($0.00025, $0.002, ...), so the reader
+ * has to count decimal places to learn the only thing the section is arguing —
+ * that the others cost several times as much. Per 1,000 they are ordinary
+ * dollar amounts, and a bar makes the multiple the first thing you see instead
+ * of the last thing you work out.
  *
  * Plunk's bar is solid black and the rest are pale grey, so the comparison has a
  * subject. The multiples are stated as well as drawn, because "4x" is the
@@ -22,6 +25,19 @@ export interface PriceRow {
   price: number;
   logo?: React.ReactNode;
 }
+
+/** Plunk's own mark, to sit beside the competitor glyphs in the price chart. */
+const PlunkMark = () => (
+  <Image src={plunkLogo} alt="" aria-hidden width={20} height={20} className={'h-5 w-5 flex-shrink-0'} />
+);
+
+/** The figures the home and pricing pages both quote, so they cannot drift apart. */
+export const PRICE_ROWS: PriceRow[] = [
+  {name: 'Plunk', price: 0.00025, logo: <PlunkMark />},
+  {name: 'SendGrid', price: 0.002, logo: <SendGridMark />},
+  {name: 'Mailgun', price: 0.003, logo: <MailgunMark />},
+  {name: 'Mailchimp', price: 0.004, logo: <MailchimpMark />},
+];
 
 export function PriceComparison({rows, note}: {rows: PriceRow[]; note: string}) {
   const still = useReducedMotion();
@@ -79,8 +95,9 @@ export function PriceComparison({rows, note}: {rows: PriceRow[]; note: string}) 
               />
               <div className={'flex min-w-0 items-baseline gap-2 tabular-nums'}>
                 <span className={`text-ui ${us ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}>
-                  ${row.price.toFixed(3)}
+                  ${(row.price * 1000).toFixed(2)}
                 </span>
+                <span className={'text-label text-neutral-500'}>/ 1,000</span>
                 <span className={'text-label text-neutral-500'}>{us ? 'base' : `${Math.round(multiple)}x`}</span>
               </div>
             </div>

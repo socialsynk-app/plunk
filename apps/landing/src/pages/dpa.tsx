@@ -153,9 +153,7 @@ export default function DataProcessingAgreement() {
 
                 <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Hosted Service Only</h3>
                 <p className="mb-4 leading-relaxed text-neutral-700">
-                  This DPA applies ONLY to customers using Plunk's hosted service (useplunk.com). Self-hosted
-                  deployments are NOT covered by this DPA - you are solely responsible for GDPR compliance when
-                  self-hosting.
+                  This DPA applies to customers using Plunk's hosted service (useplunk.com).
                 </p>
 
                 <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Agreement Hierarchy</h3>

@@ -30,6 +30,7 @@ export const API_URI = validateEnv('API_URI');
 export const DASHBOARD_URI = validateEnv('DASHBOARD_URI');
 export const LANDING_URI = validateEnv('LANDING_URI');
 export const WIKI_URI = validateEnv('WIKI_URI');
+export const ADMIN_URI = validateEnv('ADMIN_URI', '');
 
 // S3-compatible storage (Minio)
 export const S3_ENDPOINT = validateEnv('S3_ENDPOINT', 'http://minio:9000');
@@ -45,10 +46,42 @@ export const S3_PREFIX = validateEnv('S3_PREFIX', '')
   .replace(/^\/+|\/+$/g, '');
 export const S3_ENABLED = S3_ACCESS_KEY_ID !== '' && S3_ACCESS_KEY_SECRET !== '';
 
-// AWS SES (required for email sending)
-export const AWS_SES_REGION = validateEnv('AWS_SES_REGION');
-export const AWS_SES_ACCESS_KEY_ID = validateEnv('AWS_SES_ACCESS_KEY_ID');
-export const AWS_SES_SECRET_ACCESS_KEY = validateEnv('AWS_SES_SECRET_ACCESS_KEY');
+// Mail transport. `ses` keeps an existing deployment on SES. `kumo` injects into the
+// private KumoMTA listener. The SES client is still constructed either way, so these
+// three stay defined: with the real values for SES, and with placeholders when Kumo
+// is selected and the AWS variables were left empty.
+export type MailTransport = 'ses' | 'kumo';
+export const MAIL_TRANSPORT = validateEnv<MailTransport>('MAIL_TRANSPORT', 'ses');
+const usingKumo = MAIL_TRANSPORT === 'kumo';
+
+export const AWS_SES_REGION = usingKumo ? validateEnv('AWS_SES_REGION', 'us-east-1') : validateEnv('AWS_SES_REGION');
+export const AWS_SES_ACCESS_KEY_ID = usingKumo
+  ? validateEnv('AWS_SES_ACCESS_KEY_ID', 'kumo-transport')
+  : validateEnv('AWS_SES_ACCESS_KEY_ID');
+export const AWS_SES_SECRET_ACCESS_KEY = usingKumo
+  ? validateEnv('AWS_SES_SECRET_ACCESS_KEY', 'kumo-transport')
+  : validateEnv('AWS_SES_SECRET_ACCESS_KEY');
+
+// KumoMTA. The auth token is the bearer Kumo presents to POST /webhooks/kumo and
+// /webhooks/kumo/inbound. Inject sends KUMO_INJECT_TOKEN, or the auth token when that
+// is unset, so the listener can require a bearer on top of its trusted_hosts list.
+export const KUMO_INJECT_URL = validateEnv('KUMO_INJECT_URL', '');
+export const KUMO_AUTH_TOKEN = validateEnv('KUMO_AUTH_TOKEN', '');
+export const KUMO_INJECT_TOKEN = validateEnv<string>('KUMO_INJECT_TOKEN', '') || KUMO_AUTH_TOKEN;
+// PEM file of the CA that signed the inject listener's certificate. When set, inject
+// verifies TLS against it. When unset, the certificate is verified against the system
+// store unless KUMO_INJECT_INSECURE_TLS=true, which is for a local self-signed MTA only.
+export const KUMO_INJECT_CA_FILE = validateEnv<string>('KUMO_INJECT_CA_FILE', '');
+export const KUMO_INJECT_INSECURE_TLS = process.env.KUMO_INJECT_INSECURE_TLS === 'true';
+// Kumo admin API base (e.g. http://127.0.0.1:8000). Used to purge a cancelled campaign
+// or a disabled project's mail that Kumo already holds. Empty disables those calls.
+export const KUMO_ADMIN_URL = validateEnv<string>('KUMO_ADMIN_URL', '');
+export const DKIM_SELECTOR = validateEnv('DKIM_SELECTOR', 'plunk');
+export const DKIM_PUBLIC_KEY = validateEnv('DKIM_PUBLIC_KEY', '');
+export const KUMO_BOUNCE_MX = validateEnv('KUMO_BOUNCE_MX', '');
+export const KUMO_EGRESS_IPS = validateEnv('KUMO_EGRESS_IPS', '');
+export const KUMO_SPF_INCLUDE = validateEnv('KUMO_SPF_INCLUDE', '');
+export const KUMO_INBOUND_MX = validateEnv('KUMO_INBOUND_MX', '');
 
 // Custom MAIL FROM subdomain used to construct `<subdomain>.<your-domain>`
 // when a domain is added. Defaults to `plunk`. Override when `plunk.<your-domain>`
@@ -76,6 +109,23 @@ export const EMAIL_WORKER_CONCURRENCY = process.env.EMAIL_WORKER_CONCURRENCY
 export const EMAIL_WORKER_MAX_CONCURRENCY = process.env.EMAIL_WORKER_MAX_CONCURRENCY
   ? Number(process.env.EMAIL_WORKER_MAX_CONCURRENCY)
   : 50;
+
+// Transactional mail has its own queue and worker so a burst never waits behind
+// campaigns, and campaigns never stop entirely during a transactional burst.
+export const TRANSACTIONAL_RATE_LIMIT_PER_SECOND = process.env.TRANSACTIONAL_RATE_LIMIT_PER_SECOND
+  ? Number(process.env.TRANSACTIONAL_RATE_LIMIT_PER_SECOND)
+  : 20;
+export const TRANSACTIONAL_WORKER_CONCURRENCY = process.env.TRANSACTIONAL_WORKER_CONCURRENCY
+  ? Number(process.env.TRANSACTIONAL_WORKER_CONCURRENCY)
+  : 10;
+
+// Attempts for one email send before it is marked FAILED. A failed hand-off to the
+// mail server keeps the email PENDING between attempts.
+export const EMAIL_SEND_ATTEMPTS = process.env.EMAIL_SEND_ATTEMPTS ? Number(process.env.EMAIL_SEND_ATTEMPTS) : 8;
+
+// Secret for open/click tracking tokens on transports Plunk tracks itself.
+// Falls back to JWT_SECRET. Changing it breaks tracking links in mail already sent.
+export const TRACKING_SECRET = process.env.TRACKING_SECRET || process.env.JWT_SECRET || '';
 
 // Storage
 export const REDIS_URL = validateEnv('REDIS_URL');
@@ -133,9 +183,6 @@ export const AUTO_PROJECT_DISABLE = validateEnv('AUTO_PROJECT_DISABLE', 'true') 
 export const DISABLE_SIGNUPS = process.env.DISABLE_SIGNUPS === 'true';
 // Controls whether email validation checks are performed on signup (default: false)
 export const VERIFY_EMAIL_ON_SIGNUP = process.env.VERIFY_EMAIL_ON_SIGNUP === 'true';
-// Controls whether the sponsor link is shown in the dashboard navigation (default: true)
-// Disable this on hosted instances where sponsorship prompts are not relevant
-export const SHOW_SPONSOR = validateEnv('SHOW_SPONSOR', 'true') === 'true';
 
 // Attachment Limits (optional)
 // Maximum total attachment size in MB (default: 10). AWS SES supports up to 40 MB.
@@ -189,3 +236,38 @@ export const PHISHING_DETECTION_ENABLED = OPENROUTER_API_KEY !== '';
 export const PHISHING_CONFIDENCE_THRESHOLD = Number(validateEnv('PHISHING_CONFIDENCE_THRESHOLD', '95')); // Confidence % required to auto-disable project from a single detection
 export const PHISHING_CUMULATIVE_THRESHOLD = Number(validateEnv('PHISHING_CUMULATIVE_THRESHOLD', '3')); // Number of phishing detections before auto-disable (default 3)
 export const PHISHING_CUMULATIVE_WINDOW_MS = Number(validateEnv('PHISHING_CUMULATIVE_WINDOW_MS', '3600000')); // Time window for cumulative tracking in ms (default 1 hour)
+
+// Admin portal
+/** Comma separated emails promoted to admin on boot. Never demoted by this list. */
+export const ADMIN_EMAILS = validateEnv<string>('ADMIN_EMAILS', '')
+  .split(',')
+  .map(e => e.trim().toLowerCase())
+  .filter(Boolean);
+/** An admin's session is only honoured for this long after login, however long the cookie lives. */
+export const ADMIN_SESSION_HOURS = Number(validateEnv('ADMIN_SESSION_HOURS', '8'));
+export const ADMIN_REQUIRE_2FA = validateEnv<string>('ADMIN_REQUIRE_2FA', 'true') !== 'false';
+/** Control endpoint of the MTA host (deploy/kumo/control/dashboard.py), reached over the private network. */
+export const MTA_CONTROL_URL = validateEnv<string>('MTA_CONTROL_URL', '');
+export const MTA_CONTROL_TOKEN = validateEnv<string>('MTA_CONTROL_TOKEN', '');
+export const MTA_EVENT_RETENTION_DAYS = Number(validateEnv('MTA_EVENT_RETENTION_DAYS', '60'));
+
+// Billing mode: stripe (default when Stripe is configured), manual (operator invoices), off
+export type BillingMode = 'stripe' | 'manual' | 'off';
+const RAW_BILLING_MODE = validateEnv<string>('BILLING_MODE', '');
+export const BILLING_MODE: BillingMode =
+  RAW_BILLING_MODE === 'manual' || RAW_BILLING_MODE === 'off' || RAW_BILLING_MODE === 'stripe'
+    ? RAW_BILLING_MODE
+    : STRIPE_ENABLED
+      ? 'stripe'
+      : 'off';
+/** Price per 1,000 emails in minor units (cents), used for manual invoices. */
+export const PRICE_PER_1000_CENTS = Math.round(Number(validateEnv('PRICE_PER_1000', '0.25')) * 100);
+export const INVOICE_CURRENCY = validateEnv('INVOICE_CURRENCY', 'USD');
+export const INVOICE_DUE_DAYS = Number(validateEnv('INVOICE_DUE_DAYS', '14'));
+export const INVOICE_SELLER_NAME = validateEnv('INVOICE_SELLER_NAME', '');
+export const INVOICE_SELLER_ADDRESS = validateEnv('INVOICE_SELLER_ADDRESS', '');
+export const INVOICE_PAYMENT_DETAILS = validateEnv('INVOICE_PAYMENT_DETAILS', '');
+
+// Ask assistant (admin portal). Without a key POST /admin/ask answers 503.
+export const ANTHROPIC_API_KEY = validateEnv<string>('ANTHROPIC_API_KEY', '');
+export const ASK_MODEL = validateEnv<string>('ASK_MODEL', 'claude-sonnet-5-5');

@@ -5,6 +5,7 @@ import {BillingLimitSchemas, ProjectSchemas, UserSchemas, UtilitySchemas} from '
 import type {NextFunction, Request, Response} from 'express';
 
 import {
+  BILLING_MODE,
   DASHBOARD_URI,
   PASSWORD_CHANGE_RATE_LIMIT,
   PASSWORD_CHANGE_RATE_WINDOW,
@@ -307,7 +308,7 @@ export class Users {
     const {currency} = req.query;
 
     // Check if billing is enabled
-    if (!STRIPE_ENABLED || !stripe) {
+    if (!STRIPE_ENABLED || !stripe || BILLING_MODE !== 'stripe') {
       return res.status(404).json({error: 'Billing is not enabled'});
     }
 
@@ -405,7 +406,7 @@ export class Users {
     const {id} = UtilitySchemas.id.parse(req.params);
 
     // Check if billing is enabled
-    if (!STRIPE_ENABLED || !stripe) {
+    if (!STRIPE_ENABLED || !stripe || BILLING_MODE !== 'stripe') {
       return res.status(404).json({error: 'Billing is not enabled'});
     }
 
@@ -537,7 +538,7 @@ export class Users {
     const {id} = UtilitySchemas.id.parse(req.params);
 
     // Check if billing is enabled
-    if (!STRIPE_ENABLED || !stripe) {
+    if (!STRIPE_ENABLED || !stripe || BILLING_MODE !== 'stripe') {
       return res.status(404).json({error: 'Billing is not enabled'});
     }
 
@@ -654,7 +655,7 @@ export class Users {
     const {id} = UtilitySchemas.id.parse(req.params);
 
     // Check if billing is enabled
-    if (!STRIPE_ENABLED || !stripe) {
+    if (!STRIPE_ENABLED || !stripe || BILLING_MODE !== 'stripe') {
       return res.status(404).json({error: 'Billing is not enabled'});
     }
 

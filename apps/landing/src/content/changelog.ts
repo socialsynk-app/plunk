@@ -19,8 +19,7 @@ import {WIKI_URI} from '../lib/constants';
  *   campaign, event, workflow step), not synonyms like "recipient".
  * - Numerals for quantities, serial comma, US spelling (except literals such
  *   as the `CANCELLED` status).
- * - Contact-facing pages are "unsubscribe and preference pages"; self-hosting
- *   entries say "self-hosted instances".
+ * - Contact-facing pages are "unsubscribe and preference pages".
  */
 
 export type ChangelogArtifact =
@@ -94,30 +93,12 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: 'No time limit',
   },
   {
-    kind: 'minor',
-    date: '2026-10-24',
-    title: 'Clearer setup errors for self-hosting',
-    description:
-      'Self-hosted instances check their Amazon SES setup when they start and name the exact setting to fix, instead of failing on the first email.',
-    href: `${WIKI_URI}/self-hosting/environment-variables#aws-ses`,
-    tag: 'SES_CONFIGURATION_SET',
-  },
-  {
     kind: 'major',
     date: '2026-10-09',
     title: 'Analytics by stream and period',
     description:
       'Analytics splits into overview, deliverability, engagement, and audience tabs. Filter by period or by transactional email, campaigns, or workflows, and see every rate next to the period before.',
     artifact: 'analytics',
-  },
-  {
-    kind: 'minor',
-    date: '2026-10-14',
-    title: 'Renewed SMTP certificates load automatically',
-    description:
-      'The SMTP relay on self-hosted instances picks up renewed TLS certificates within a minute, without restarting the container.',
-    href: `${WIKI_URI}/self-hosting/docker`,
-    tag: 'fullchain.pem',
   },
   {
     kind: 'minor',
@@ -130,15 +111,6 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 
   // September 2026
-  {
-    kind: 'minor',
-    date: '2026-09-27',
-    title: 'Uploads in a folder of a shared bucket',
-    description:
-      'Self-hosted instances can store uploads under a folder in the S3 bucket, and Plunk only makes that folder publicly readable.',
-    href: `${WIKI_URI}/self-hosting/environment-variables#storage-minio`,
-    tag: 'S3_PREFIX=plunk/',
-  },
   {
     kind: 'minor',
     date: '2026-09-19',
@@ -220,13 +192,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Subscribe and unsubscribe events',
     description: 'Plunk tracks an event whenever a contact subscribes or unsubscribes, so workflows can trigger on it.',
     tag: 'contact.unsubscribed',
-  },
-  {
-    kind: 'minor',
-    date: '2026-08-13',
-    title: 'API rate limits for self-hosted instances',
-    description: 'Turn on rate limits, with burst allowances, for the track, send, and contact endpoints.',
-    tag: 'RATE_LIMIT_ENABLED=true',
   },
   {
     kind: 'major',
@@ -326,14 +291,6 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     kind: 'minor',
-    date: '2026-05-11',
-    title: 'Custom MAIL FROM subdomain',
-    description: 'Self-hosted instances can choose the subdomain used as the MAIL FROM domain for verified domains.',
-    href: `${WIKI_URI}/self-hosting/environment-variables#aws-ses`,
-    tag: 'MAIL_FROM_SUBDOMAIN=emails',
-  },
-  {
-    kind: 'minor',
     date: '2026-05-01',
     title: 'Paste contacts into a static segment',
     description: 'Paste a list of email addresses to add the matching contacts to a static segment in one go.',
@@ -393,13 +350,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     description:
       'New projects start with a short checklist based on what you use Plunk for: campaigns, transactional email, or automations.',
     artifact: 'onboarding',
-  },
-  {
-    kind: 'minor',
-    date: '2026-04-29',
-    title: 'Configurable attachment limits',
-    description: 'Self-hosted instances can raise the attachment size and count, up to the 40 MB that SES allows.',
-    tag: 'MAX_ATTACHMENT_SIZE_MB',
   },
   {
     kind: 'minor',
@@ -511,13 +461,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Older-than segment filter',
     description: 'Match contacts whose date field is more than a set number of days, weeks, or months in the past.',
     tag: 'olderThan 30 days',
-  },
-  {
-    kind: 'minor',
-    date: '2026-01-12',
-    title: 'Disable signups on self-hosted instances',
-    description: 'Block new account signups so only existing users can sign in.',
-    tag: 'DISABLE_SIGNUPS=true',
   },
   {
     kind: 'minor',

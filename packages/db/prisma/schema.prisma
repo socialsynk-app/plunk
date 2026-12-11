@@ -22,6 +22,11 @@ model User {
   type          AuthMethod
   emailVerified Boolean    @default(false)
 
+  // Operator access. Set from ADMIN_EMAILS on boot or by another admin. See AdminService.
+  isAdmin       Boolean   @default(false)
+  totpSecret    String? // Base32 TOTP secret, set while enrolling
+  totpEnabledAt DateTime? // Set once the first code is confirmed; admin routes require a code after this
+
   // Relations
   memberships Membership[]
 
@@ -46,6 +51,9 @@ model Project {
   disabled       Boolean                @default(false)
   disabledReason ProjectDisabledReason?
 
+  // Plan when BILLING_MODE=manual: an admin moves a project to PAID by hand. Ignored otherwise.
+  plan ProjectPlan @default(FREE)
+
   // Billing
   customer     String? @unique
   subscription String? @unique
@@ -53,13 +61,13 @@ model Project {
   // Card verification: Checkout saves the card while the customer is present, which proves
   // nothing about whether it accepts the merchant-initiated renewal a month later. A single
   // off-session charge at activation tests that directly. See CardVerificationService.
-  cardVerification       CardVerificationStatus?
-  cardVerificationIntent String? // PaymentIntent of the last attempt, for support/debugging
-  cardVerificationAt     DateTime? // When the current status was set; drives the reconciliation sweep
-  cardVerificationSession String? // Attempt key (checkout session, or payment method on a card change); a retry reuses its Stripe idempotency key
+  cardVerification              CardVerificationStatus?
+  cardVerificationIntent        String? // PaymentIntent of the last attempt, for support/debugging
+  cardVerificationAt            DateTime? // When the current status was set; drives the reconciliation sweep
+  cardVerificationSession       String? // Attempt key (checkout session, or payment method on a card change); a retry reuses its Stripe idempotency key
   cardVerificationPaymentMethod String? // Card the current attempt tests; dedupes the webhooks a single card change fires
-  cardVerificationFingerprint String? // Fingerprint of the last verified card, so re-adding the same card skips a charge
-  cardVerificationAttempts Int @default(0) // Sweep retries spent; bounds them and marks escalation
+  cardVerificationFingerprint   String? // Fingerprint of the last verified card, so re-adding the same card skips a charge
+  cardVerificationAttempts      Int                     @default(0) // Sweep retries spent; bounds them and marks escalation
 
   // Billing Limits (per calendar month, null = unlimited)
   billingLimitWorkflows     Int? // Max workflow emails per month
@@ -84,6 +92,7 @@ model Project {
   events      Event[]
   domains     Domain[]
   apiRequests ApiRequest[]
+  invoices    Invoice[]
 
   idempotencyKeys IdempotencyKey[]
   throttleClaims  ThrottleClaim[]
@@ -119,6 +128,11 @@ model Domain {
   // Domain details
   domain   String
   verified Boolean @default(false)
+
+  // Operator switch. A disabled domain sends nothing, even when its DNS is verified.
+  disabled       Boolean   @default(false)
+  disabledReason String?
+  disabledAt     DateTime?
 
   // DKIM tokens for DNS verification
   dkimTokens Json? // Array of DKIM token strings
@@ -332,15 +346,15 @@ model Campaign {
   scheduledFor DateTime?
 
   // Stats (computed)
-  totalRecipients Int @default(0)
-  sentCount       Int @default(0)
-  deliveredCount  Int @default(0)
-  openedCount     Int @default(0)
-  clickedCount    Int @default(0)
-  bouncedCount    Int @default(0)
+  totalRecipients   Int @default(0)
+  sentCount         Int @default(0)
+  deliveredCount    Int @default(0)
+  openedCount       Int @default(0)
+  clickedCount      Int @default(0)
+  bouncedCount      Int @default(0)
   // Recipients who reported this campaign as spam. Traced to the exact email by
   // the SES complaint webhook, which stamps Email.complainedAt.
-  complainedCount Int @default(0)
+  complainedCount   Int @default(0)
   // Recipients who opted out from this campaign's mail. Counts deliberate
   // unsubscribes only; bounce- and complaint-driven suppression is reported by
   // bouncedCount and complainedCount, and would otherwise be counted twice.
@@ -637,6 +651,11 @@ model Email {
   /// activity feed shows the bounce, the contact is still suppressed.
   simulated Boolean @default(false)
 
+  // Where the mail server sent it from, stamped on the first delivery or bounce record.
+  // Lets opens and clicks (which carry no IP) be attributed to a sending IP and pool.
+  egressPool   String?
+  egressSource String?
+
   // Error tracking
   error String?
 
@@ -730,6 +749,22 @@ model IdempotencyKey {
   @@unique([projectId, key]) // Enforces the guarantee; the claim races on this constraint
   @@index([expiresAt]) // Supports the cleanup job's expired-key sweep
   @@map("idempotency_keys")
+}
+
+/// One KumoMTA log record we have already applied.
+///
+/// The log hook is at-least-once. The primary key is Kumo's record id, so a redelivery
+/// loses the insert and does not fire workflows a second time. There is no foreign key
+/// to `emails`: deleting an email must not drop the receipt, or the next delivery of the
+/// same record would apply again.
+model KumoLogReceipt {
+  id        String   @id
+  emailId   String?
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([emailId])
+  @@map("kumo_log_receipts")
 }
 
 /// One transactional notification held for one recipient (or for the whole project) by a
@@ -908,6 +943,168 @@ model ApiRequest {
   @@map("api_requests")
 }
 
+/// One KumoMTA log record, kept for the admin deliverability views. The id is Kumo's record id,
+/// written in the same transaction that claims the `KumoLogReceipt`, so a redelivery cannot
+/// double count. No foreign keys: rows outlive the email and project they describe until the
+/// retention job removes them (MTA_EVENT_RETENTION_DAYS).
+model MtaEvent {
+  id         String   @id
+  occurredAt DateTime
+
+  emailId   String?
+  projectId String?
+
+  fromDomain      String? // Sending domain (from the From address)
+  recipientDomain String? // Receiving provider's domain, for example gmail.com
+
+  type String // Kumo record type: Delivery, Bounce, TransientFailure, Feedback, OOB
+  kind MtaEventKind
+
+  classification String? // Kumo bounce classification
+  smtpCode       Int?
+  enhancedCode   String? // For example 5.1.1
+  response       String? // Remote server text, truncated
+
+  egressPool   String?
+  egressSource String?
+  stream       String? // marketing or transactional
+  sourceType   String? // TRANSACTIONAL, CAMPAIGN, WORKFLOW
+
+  simulated Boolean @default(false) // Mailbox simulator mail, excluded from rates
+
+  @@index([occurredAt])
+  @@index([egressSource, occurredAt])
+  @@index([egressPool, occurredAt])
+  @@index([projectId, occurredAt])
+  @@index([fromDomain, occurredAt])
+  @@index([recipientDomain, kind, occurredAt])
+  @@map("mta_events")
+}
+
+/// Daily counts per dimension, so admin charts never scan `mta_events`. Dimensions: global,
+/// ip, pool, domain, project. `recipientDomain` is '' for the all-providers row and the
+/// provider's domain for the breakdown rows. Refreshed by the MTA stats job.
+model MtaDailyStat {
+  id              String   @id @default(uuid())
+  day             DateTime @db.Date
+  dimension       String
+  key             String
+  recipientDomain String   @default("")
+
+  injected     Int @default(0) // Handed to the mail server (project and domain dimensions only)
+  delivered    Int @default(0)
+  hardBounces  Int @default(0)
+  softBounces  Int @default(0) // Deferrals (TransientFailure records)
+  policyBlocks Int @default(0)
+  complaints   Int @default(0)
+  unsubscribes Int @default(0)
+  opens        Int @default(0)
+  clicks       Int @default(0)
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([day, dimension, key, recipientDomain])
+  @@index([dimension, key, day])
+  @@index([dimension, day])
+  @@map("mta_daily_stats")
+}
+
+/// A manual invoice (BILLING_MODE=manual). Amounts are integer minor units (cents). A sent
+/// invoice is never edited: it is voided and a new one issued. `projectName` and `billTo` are
+/// snapshots, so the invoice stays readable if the project is deleted.
+model Invoice {
+  id     String @id @default(uuid())
+  number String @unique
+
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  projectId String?
+
+  projectName String
+  billTo      Json // {name, email, address?}
+
+  periodStart DateTime
+  periodEnd   DateTime
+
+  status InvoiceStatus @default(DRAFT)
+
+  lines         Json // [{description, quantity, unitAmountCents, amountCents}]
+  subtotalCents Int
+  taxCents      Int    @default(0)
+  totalCents    Int
+  currency      String
+
+  issuedAt   DateTime?
+  dueAt      DateTime?
+  sentAt     DateTime?
+  paidAt     DateTime?
+  paymentRef String?
+  notes      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, periodStart])
+  @@index([status, dueAt])
+  @@map("invoices")
+}
+
+/// Last invoice number issued per calendar year. Incremented atomically so numbers are
+/// sequential and never reused.
+model InvoiceSequence {
+  year Int @id
+  last Int @default(0)
+
+  @@map("invoice_sequences")
+}
+
+/// Every operator action, and every automatic action the platform takes on a project. No
+/// foreign keys: the trail must survive deleted users and projects.
+model AdminAuditLog {
+  id String @id @default(uuid())
+
+  actorType  String // USER or SYSTEM
+  actorId    String? // User id when actorType is USER
+  actorEmail String? // Snapshot, so the row reads after the user is gone
+
+  action     String // For example project.disable
+  targetType String // project, domain, user, invoice, ip, setting
+  targetId   String?
+  projectId  String? // Set whenever the action concerns one project, for its timeline
+
+  before Json?
+  after  Json?
+  reason String?
+  ip     String?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([projectId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@map("admin_audit_logs")
+}
+
+/// A reputation reading an operator copied from Google Postmaster Tools, Microsoft SNDS or a
+/// blocklist lookup. These have no usable API for a new sender, so they are entered by hand.
+model ReputationNote {
+  id String @id @default(uuid())
+
+  subjectType String // domain or ip
+  subject     String
+  source      String // postmaster, snds, blocklist, other
+  rating      String? // For example HIGH, MEDIUM, LOW, BAD, or LISTED
+  spamRate    Float? // Percent
+  note        String?
+  observedOn  DateTime @db.Date
+
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([subjectType, subject, observedOn])
+  @@map("reputation_notes")
+}
+
 // ============================================
 // ENUMS
 // ============================================
@@ -947,4 +1144,159 @@ enum EmailStatus {
   BOUNCED // Bounced (hard or soft)
   COMPLAINED // Marked as spam
   FAILED // Failed to send
+}
+
+enum ProjectPlan {
+  FREE
+  PAID
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  VOID
+}
+
+/// What a KumoMTA log record means for deliverability.
+enum MtaEventKind {
+  DELIVERED
+  HARD // Permanent failure for the recipient address
+  SOFT // Deferral: the remote side asked us to retry
+  POLICY // Blocked for a reason about us (reputation, content, authentication)
+  QUOTA // Mailbox full or rate limited
+  COMPLAINT
+  OTHER
+}
+
+enum AlertSeverity {
+  WARNING
+  CRITICAL
+}
+
+enum AlertStatus {
+  FIRING
+  RESOLVED
+}
+
+enum AlertChannelType {
+  SLACK
+  DISCORD
+  EMAIL
+  WEBHOOK
+}
+
+/// A deliverability alert rule. Evaluated every minute against `mta_events` for every subject of
+/// `scope` (each project, domain, IP, pool or mailbox provider group). Built-in rules are seeded
+/// and can be tuned or disabled, not deleted.
+model AlertRule {
+  id      String  @id @default(uuid())
+  key     String? @unique // Stable id of a built-in rule
+  name    String
+  enabled Boolean @default(true)
+  builtIn Boolean @default(false)
+
+  scope           String // project, domain, ip, pool, provider, global
+  metric          String // See AlertMetric in @plunk/types
+  providerGroup   String? // Only count mail to this mailbox provider group (gmail, yahoo, microsoft, apple, other)
+  operator        String        @default("gt") // gt or lt
+  threshold       Float
+  windowMinutes   Int           @default(60)
+  minSample       Int           @default(50) // Ignore subjects with fewer final outcomes (or sends) in the window
+  severity        AlertSeverity @default(WARNING)
+  cooldownMinutes Int           @default(60) // Minimum gap between repeat notifications for one subject
+
+  channelIds String[] // Empty means every enabled channel
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events AlertEvent[]
+
+  @@map("alert_rules")
+}
+
+/// Where alerts are delivered. `target` is a webhook URL (Slack, Discord, webhook) or an address
+/// (email). Masked in every API response.
+model AlertChannel {
+  id      String           @id @default(uuid())
+  type    AlertChannelType
+  name    String
+  target  String
+  enabled Boolean          @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("alert_channels")
+}
+
+/// One firing of a rule for one subject. Resolved automatically when the metric recovers.
+model AlertEvent {
+  id String @id @default(uuid())
+
+  rule   AlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  ruleId String
+
+  status   AlertStatus
+  severity AlertSeverity
+
+  subjectType  String // project, domain, ip, pool, provider, global
+  subjectKey   String
+  subjectLabel String
+  projectId    String? // Set when the subject is, or belongs to, one project
+
+  metricValue Float
+  threshold   Float
+  message     String
+  details     Json? // Sample size, top reasons, windows, likely cause and next step
+
+  firedAt          DateTime  @default(now())
+  resolvedAt       DateTime?
+  lastNotifiedAt   DateTime?
+  mutedUntil       DateTime?
+  acknowledgedAt   DateTime?
+  acknowledgedById String?
+
+  @@index([status, firedAt])
+  @@index([ruleId, subjectType, subjectKey, status])
+  @@index([projectId, firedAt])
+  @@map("alert_events")
+}
+
+/// Latest result of checking one IP or domain against one blocklist.
+model BlocklistCheck {
+  id          String   @id @default(uuid())
+  subjectType String // ip or domain
+  subject     String
+  list        String // For example zen.spamhaus.org
+  listed      Boolean
+  response    String? // DNS answer or note
+  error       String? // Set when the lookup could not be answered (for example a refused resolver)
+  checkedAt   DateTime @default(now())
+
+  @@unique([subjectType, subject, list])
+  @@index([subjectType, subject])
+  @@index([listed])
+  @@map("blocklist_checks")
+}
+
+/// A read-only deliverability report link for one project, to send to a customer. The token is the
+/// credential: random, unguessable, revocable, expiring.
+model SharedReport {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  projectId String
+  name      String
+  days      Int       @default(7) // Window shown, ending now
+  expiresAt DateTime?
+  revokedAt DateTime?
+
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  lastViewedAt DateTime?
+  views        Int       @default(0)
+
+  @@index([projectId])
+  @@map("shared_reports")
 }

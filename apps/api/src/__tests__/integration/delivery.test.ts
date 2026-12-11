@@ -10,7 +10,7 @@ import {processEmailJob} from '../../jobs/email-processor.js';
 import {requeueOverdueScheduledEmails} from '../../jobs/scheduled-email-sweep-processor.js';
 import {BillingLimitService} from '../../services/BillingLimitService.js';
 import {EmailService} from '../../services/EmailService.js';
-import {QueueService, emailQueue} from '../../services/QueueService.js';
+import {QueueService, transactionalEmailQueue} from '../../services/QueueService.js';
 import {SecurityService} from '../../services/SecurityService.js';
 
 vi.mock('../../services/SESService.js', () => ({
@@ -172,7 +172,7 @@ describe('Transactional delivery', () => {
       expect(email.status).toBe(EmailStatus.SCHEDULED);
       expect(email.scheduledFor?.toISOString()).toBe(at);
 
-      const job = await emailQueue.getJob(`email-${email.id}`);
+      const job = await transactionalEmailQueue.getJob(`email-${email.id}`);
       expect(await job?.isDelayed()).toBe(true);
     });
 
@@ -194,7 +194,7 @@ describe('Transactional delivery', () => {
 
       const cancelled = await EmailService.cancelScheduled(projectId, id);
       expect(cancelled.status).toBe(EmailStatus.CANCELLED);
-      expect(await emailQueue.getJob(`email-${id}`)).toBeUndefined();
+      expect(await transactionalEmailQueue.getJob(`email-${id}`)).toBeUndefined();
 
       await prisma.email.update({where: {id}, data: {scheduledFor: new Date(Date.now() - 1000)}});
       await processEmailJob(id);
@@ -222,7 +222,7 @@ describe('Transactional delivery', () => {
       const moved = await EmailService.reschedule(projectId, id, later);
 
       expect(moved.scheduledFor?.getTime()).toBe(later.getTime());
-      const job = await emailQueue.getJob(`email-${id}`);
+      const job = await transactionalEmailQueue.getJob(`email-${id}`);
       expect(job!.delay).toBeGreaterThan(4 * HOUR);
     });
 
@@ -242,13 +242,13 @@ describe('Transactional delivery', () => {
     it('re-queues an overdue scheduled email whose job was lost', async () => {
       const {emails} = await sendTemplate('ana@acme.test', {at: inHours(1)});
       const id = emails[0]!.email!;
-      await (await emailQueue.getJob(`email-${id}`))!.remove();
+      await (await transactionalEmailQueue.getJob(`email-${id}`))!.remove();
       await prisma.email.update({where: {id}, data: {scheduledFor: new Date(Date.now() - 10 * 60 * 1000)}});
 
       const requeued = await requeueOverdueScheduledEmails();
 
       expect(requeued).toBeGreaterThanOrEqual(1);
-      expect(await emailQueue.getJob(`email-sweep-${id}`)).toBeDefined();
+      expect(await transactionalEmailQueue.getJob(`email-sweep-${id}`)).toBeDefined();
     });
 
     it('is cancelled, with its claim released, when the project is disabled', async () => {

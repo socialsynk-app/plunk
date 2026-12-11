@@ -6,19 +6,18 @@ icon: Bot
 
 The official Plunk [MCP](https://modelcontextprotocol.io) server lets an AI agent work in your Plunk
 project: sending transactional email, managing contacts and segments, drafting and sending
-campaigns, and building automation workflows. It works with both the hosted product and self-hosted
-instances.
+campaigns, and building automation workflows.
 
 The package is published as [`@plunk/mcp`](https://www.npmjs.com/package/@plunk/mcp).
 
 ## Setup
 
-You need a **secret key** (`sk_…`) from **Settings → API Keys**. See [API Keys](/docs/guides/api-keys)
+You need a **secret key** (`sk_…`) from **Settings → API Keys**. See [API Keys](/guides/api-keys)
 for how the two key types differ.
 
 import {Tab, Tabs} from 'fumadocs-ui/components/tabs';
 
-<Tabs items={['Claude Code', 'Claude Desktop / Cursor', 'Self-hosted']}>
+<Tabs items={['Claude Code', 'Claude Desktop / Cursor']}>
 
 <Tab value="Claude Code">
 
@@ -46,27 +45,6 @@ claude mcp add plunk --env PLUNK_API_KEY=sk_your_key -- npx -y @plunk/mcp
 
 </Tab>
 
-<Tab value="Self-hosted">
-
-Point `PLUNK_API_URL` at your own API domain:
-
-```json
-{
-  "mcpServers": {
-    "plunk": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "PLUNK_API_KEY": "sk_your_key",
-        "PLUNK_API_URL": "https://api.your-domain.com"
-      }
-    }
-  }
-}
-```
-
-</Tab>
-
 </Tabs>
 
 ## Configuration
@@ -74,7 +52,7 @@ Point `PLUNK_API_URL` at your own API domain:
 | Variable                        | Required | Description                                                                                          |
 | ------------------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
 | `PLUNK_API_KEY`                 | Yes      | Your project's secret key (`sk_…`).                                                                    |
-| `PLUNK_API_URL`                 | No       | API base URL. Defaults to the hosted API; set it when self-hosting.                                    |
+| `PLUNK_API_URL`                 | No       | API base URL. Defaults to the hosted API.                                                              |
 | `PLUNK_PUBLIC_KEY`              | No       | Public key (`pk_…`). Makes event tracking a single request instead of two.                             |
 | `PLUNK_READ_ONLY`               | No       | `true` registers only read-only tools.                                                                 |
 | `PLUNK_ALLOW_UNCONFIRMED_SENDS` | No       | `true` skips the confirmation prompt before sending. Headless automation only.                         |
@@ -84,9 +62,8 @@ Point `PLUNK_API_URL` at your own API domain:
 | `PLUNK_PUBLIC_KEY_<NAME>`       | No       | That project's public key.                                                                              |
 
 <Callout type="warn">
-If you self-host, the Plunk API server itself uses a variable called `PLUNK_API_KEY` for its platform
-notification emails — and that key belongs to a different project. When both live in the same
-environment, set `PLUNK_MCP_API_KEY` so the agent works on the project you intend.
+If `PLUNK_API_KEY` is already set in your environment for something else, set `PLUNK_MCP_API_KEY`
+instead so the agent works on the project you intend.
 </Callout>
 
 ## Several projects
@@ -107,8 +84,8 @@ prompts name the project too.
 
 - `PLUNK_PUBLIC_KEY_<NAME>` sets that project's public key, just like `PLUNK_PUBLIC_KEY` does for a single one.
 - Names may use letters, digits and underscores, and are lowercased.
-- Once a named key is set, a plain `PLUNK_API_KEY` is ignored, so a key inherited from a self-hosted Plunk
-  server's environment cannot slip in as an extra project. `PLUNK_MCP_API_KEY` and `PLUNK_PUBLIC_KEY` cannot be
+- Once a named key is set, a plain `PLUNK_API_KEY` is ignored, so a key inherited from the environment
+  cannot slip in as an extra project. `PLUNK_MCP_API_KEY` and `PLUNK_PUBLIC_KEY` cannot be
   combined with named keys.
 - All projects share one API URL and one read-only setting.
 
@@ -155,7 +132,7 @@ keys at once.
 
 **Transactional versus campaign.** `plunk_send_email` is for one-off messages to specific people.
 Reaching a whole list means creating a campaign and then sending it. The agent is instructed not to
-loop sends over an audience, which would hit the [rate limit](/docs/api-reference/overview) and skip
+loop sends over an audience, which would hit the [rate limit](/api-reference/overview) and skip
 unsubscribe handling.
 
 **Scheduling and throttling.** `plunk_send_email` takes the same `delivery` option as the API: `at` to
@@ -168,7 +145,7 @@ out. See [Scheduling](/guides/scheduling) and [Throttling](/guides/throttling).
 rejected. `plunk_list_domains` lets the agent check before it sends, and `plunk_check_domain` re-runs
 the DNS check after you add records. Adding and removing domains stays in the dashboard — those
 endpoints skip the admin-role check for API keys, so exposing them would give an agent authority a
-non-admin member does not have. See [Verifying domains](/docs/guides/verifying-domains).
+non-admin member does not have. See [Verifying domains](/guides/verifying-domains).
 
 **Unsubscribing someone.** `plunk_unsubscribe_contact` takes an email address directly, so "unsubscribe
 ada@example.com" is a single call. It matches exactly and case-insensitively rather than patching the

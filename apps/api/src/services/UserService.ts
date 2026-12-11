@@ -24,16 +24,33 @@ function getCookieDomain(): string | undefined {
   }
 
   try {
-    const {hostname} = new URL(API_URI);
+    const api = new URL(API_URI);
+    const dashboard = new URL(DASHBOARD_URI);
+
+    // One host (the HTTP boot proxies /_api on the dashboard) keeps a host-only cookie.
+    if (api.hostname === dashboard.hostname) {
+      return undefined;
+    }
 
     // *.localhost is a reserved TLD, so share the cookie across all of it
-    if (hostname.endsWith('.localhost')) {
+    if (api.hostname.endsWith('.localhost')) {
       return '.localhost';
     }
 
-    // Private suffixes (e.g. up.railway.app) are included, since browsers reject cookies scoped to them too
-    const domain = getDomain(hostname, {allowPrivateDomains: true});
-    return domain ? `.${domain}` : undefined;
+    // Private suffixes (e.g. up.railway.app) are included, since browsers reject cookies scoped to them too.
+    // tldts still reports sslip.io and azure.com for those hosts. A Domain attribute on either name
+    // is rejected, or it is sent to every other site under that suffix.
+    const domain = getDomain(api.hostname, {allowPrivateDomains: true});
+    if (!domain || domain === 'sslip.io' || domain === 'nip.io' || domain === 'azure.com') {
+      return undefined;
+    }
+
+    const scoped = `.${domain}`;
+    const under = (host: string) => host === domain || host.endsWith(scoped);
+    if (!under(api.hostname) || !under(dashboard.hostname)) {
+      return undefined;
+    }
+    return scoped;
   } catch {
     return undefined;
   }

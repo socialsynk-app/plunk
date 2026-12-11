@@ -9,12 +9,11 @@ export interface ConfigResponse {
     wiki: string | null;
   };
   features: {
-    billing: {enabled: boolean};
+    billing: {enabled: boolean; mode: 'stripe' | 'manual' | 'off'};
     storage: {s3Enabled: boolean};
     authProviders: {github: boolean; google: boolean};
     signup: {signupsDisabled: boolean};
     email: {trackingToggleEnabled: boolean};
-    sponsor: {enabled: boolean};
     smtp: {
       enabled: boolean;
       domain: string | null;
@@ -24,6 +23,15 @@ export interface ConfigResponse {
   aws: {
     sesRegion: string;
     mailFromSubdomain: string;
+  };
+  mail: {
+    transport: string;
+    mailFromSubdomain: string;
+    dkimSelector: string;
+    dkimRecord: string | null;
+    bounceMx: string | null;
+    inboundMx: string | null;
+    spf: string | null;
   };
 }
 

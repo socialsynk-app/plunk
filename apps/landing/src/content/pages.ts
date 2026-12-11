@@ -1,10 +1,10 @@
 import {CHANGELOG, formatDay, groupByMonth} from './changelog';
 
 export const MARKDOWN_PAGES: Record<string, string> = {
-  index: `# Plunk — The Open-Source Email Platform
+  'index': `# Plunk — The Open-Source Email Platform
 
 Transactional emails, marketing campaigns, and workflow automation — in one platform.
-Self-hostable, $0.001 per email, no contact limits.
+Open source, $0.25 per 1,000 emails, no contact limits.
 
 [Get started free](https://next-app.useplunk.com/auth/signup) | [Read the docs](https://docs.useplunk.com)
 
@@ -14,7 +14,7 @@ Self-hostable, $0.001 per email, no contact limits.
 
 | Metric | Value |
 |--------|-------|
-| Price | $0.001 / email |
+| Price | $0.25 / 1,000 emails |
 | GitHub stars | 5,000+ |
 | Contacts | Unlimited, always free |
 | Setup time | < 5 minutes |
@@ -43,7 +43,7 @@ Most email platforms take days to configure. Plunk is running in under five minu
 Other platforms charge more as your list grows. Plunk stores unlimited contacts for free and bills only on send.
 
 ### Ownership — AGPL-3.0
-Closed-source platforms own your stack. Plunk is fully inspectable, forkable, and self-hostable on your own infra.
+Closed-source platforms own your stack. Plunk is fully inspectable, and you can export your data any time.
 
 ---
 
@@ -83,7 +83,6 @@ Every interaction flows into a single contact record — transactional, campaign
 
 - **License**: AGPL-3.0
 - **Hosting**: EU-hosted, GDPR compliant
-- **Deployment**: Self-hostable via Docker Compose
 - **Community**: 5,000+ GitHub stars
 
 [View on GitHub](https://github.com/useplunk/plunk)
@@ -92,14 +91,14 @@ Every interaction flows into a single contact record — transactional, campaign
 
 ## Pricing comparison
 
-**Plunk: $0.001 / email**
+**Plunk: $0.25 / 1,000 emails**
 
-| Provider | Price / email |
+| Provider | Price / 1,000 emails |
 |----------|--------------|
-| Plunk | $0.001 |
-| Mailgun | $0.003 |
-| SendGrid | $0.002 |
-| Mailchimp | $0.004 |
+| Plunk | $0.25 |
+| Mailgun | $3.00 |
+| SendGrid | $2.00 |
+| Mailchimp | $4.00 |
 
 *Based on plans matching Plunk at 10,000 emails per month.*
 
@@ -144,7 +143,7 @@ Yes. Plunk lets you send newsletters and broadcast emails to your full list or a
 Any language capable of HTTP requests. Plunk provides a REST API that works with any HTTP client, plus SMTP for frameworks that already send mail.
 
 **How much does Plunk cost?**
-Free plan includes 1,000 emails/month. Paid plan is $0.001 per email with no contact limits.
+Free plan includes 3,000 emails/month, with no daily cap. Paid plan is $0.25 per 1,000 emails with no contact limits.
 
 ---
 
@@ -153,9 +152,9 @@ Start sending in 5 minutes. Free plan available. No contact limits, no surprises
 [Create free account](https://next-app.useplunk.com/auth/signup) | [Read the docs](https://docs.useplunk.com)
 `,
 
-  pricing: `# Plunk Pricing — Simple, Transparent
+  'pricing': `# Plunk Pricing — Simple, Transparent
 
-Free plan: 1,000 emails/month. Paid plan: $0.001/email. Unlimited contacts, no hidden fees.
+Free plan: 3,000 emails/month, no daily cap. Paid plan: $0.25 per 1,000 emails. Unlimited contacts, no hidden fees.
 
 ---
 
@@ -163,7 +162,7 @@ Free plan: 1,000 emails/month. Paid plan: $0.001/email. Unlimited contacts, no h
 
 ### Free forever
 
-**1,000 emails / month** — No credit card required
+**3,000 emails / month** — No credit card required, no daily cap
 
 Includes:
 - Transactional emails
@@ -182,7 +181,7 @@ Includes:
 
 ### Pay as you grow
 
-**$0.001 / email** — No base fee
+**$0.25 / 1,000 emails** — No base fee
 
 Includes everything in Free, plus:
 - No Plunk branding
@@ -209,22 +208,13 @@ No feature tiers, no add-ons, no surprises.
 | Custom domains | Send from your own domain with DKIM, SPF, and DMARC set up automatically. |
 | Audience segmentation | Dynamic segments built on behavior, attributes, and engagement data. |
 | Analytics & tracking | Opens, clicks, bounces, and unsubscribes. Real data, no guessing. |
-| Open source | AGPL-3.0 licensed. Inspect the code, self-host it, or contribute. |
-
----
-
-## Self-host for free
-
-Run Plunk on your own infrastructure — full data ownership, no per-email costs, GDPR compliance by default.
-Deploy with Docker Compose in minutes.
-
-[View on GitHub](https://github.com/useplunk/plunk)
+| Open source | AGPL-3.0 licensed. Inspect the code or contribute. |
 
 ---
 
 Start sending in 5 minutes. Free plan, no credit card required.
 
-[Create free account](https://next-app.useplunk.com/auth/signup) | [Self-host for free](https://github.com/useplunk/plunk)
+[Create free account](https://next-app.useplunk.com/auth/signup) | [See pricing](https://www.useplunk.com/pricing)
 `,
 
   'features/workflows': `# Workflow Automation — Plunk
@@ -379,8 +369,6 @@ For Claude Desktop, Cursor, or any other client, add it to your MCP config:
 }
 \`\`\`
 
-Self-hosting? Set \`PLUNK_API_URL\` to your own API domain.
-
 ## Tools
 
 **Read-only** — the only tools registered when \`PLUNK_READ_ONLY=true\`: \`plunk_list_contacts\`, \`plunk_get_contact\`, \`plunk_get_email\`, \`plunk_verify_email\`, \`plunk_list_templates\`, \`plunk_list_campaigns\`, \`plunk_get_campaign\`, \`plunk_get_campaign_stats\`, \`plunk_list_segments\`, \`plunk_list_domains\`, \`plunk_check_domain\`, \`plunk_list_workflows\`, \`plunk_get_workflow\`, \`plunk_check_workflow\`, \`plunk_list_workflow_fields\`, \`plunk_list_workflow_executions\`, \`plunk_get_workflow_execution\`
@@ -397,7 +385,7 @@ Workflows are created disabled. The agent adds steps (emails, delays, yes/no and
 
 [Back to features](/features) | [Pricing](/pricing) | [Documentation](https://docs.useplunk.com/guides/mcp-server)
 `,
-  changelog: changelogMarkdown(),
+  'changelog': changelogMarkdown(),
 };
 
 /** Built from the same data as /changelog, so the two cannot drift apart. */

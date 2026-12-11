@@ -7,6 +7,12 @@ vi.mock('../../database/redis.js', () => ({wrapRedis: vi.fn()}));
 async function cookieDomainFor(apiUri: string) {
   vi.resetModules();
   vi.stubEnv('API_URI', apiUri);
+  // The cookie is only scoped when the dashboard shares the API's domain, so the
+  // dashboard is a sibling host under the API's name.
+  const dashboard = new URL(apiUri);
+  dashboard.hostname = `app.${dashboard.hostname}`;
+  vi.stubEnv('DASHBOARD_URI', dashboard.origin);
+  vi.stubEnv('NODE_ENV', 'production');
 
   const {UserService} = await import('../UserService.js');
   return UserService.cookieOptions().domain;

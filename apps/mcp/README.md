@@ -4,8 +4,6 @@ The official [Model Context Protocol](https://modelcontextprotocol.io) server fo
 [Plunk](https://www.useplunk.com). It lets an AI agent send transactional email, manage contacts and
 segments, draft and send campaigns, and build automation workflows in your Plunk project.
 
-Works with the hosted product and with self-hosted instances.
-
 ## Setup
 
 You need a **secret key** (`sk_…`) from your project's **Settings → API Keys** in the Plunk dashboard.
@@ -32,31 +30,12 @@ claude mcp add plunk --env PLUNK_API_KEY=sk_your_key -- npx -y @plunk/mcp
 }
 ```
 
-### Self-hosted Plunk
-
-Point `PLUNK_API_URL` at your own API domain:
-
-```json
-{
-  "mcpServers": {
-    "plunk": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "PLUNK_API_KEY": "sk_your_key",
-        "PLUNK_API_URL": "https://api.your-domain.com"
-      }
-    }
-  }
-}
-```
-
 ## Configuration
 
 | Variable                        | Required | Description                                                                                                |
 | ------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
 | `PLUNK_API_KEY`                 | yes      | Your project's secret key (`sk_…`).                                                                          |
-| `PLUNK_API_URL`                 | no       | API base URL. Defaults to the hosted API. Set this when self-hosting.                                        |
+| `PLUNK_API_URL`                 | no       | API base URL. Defaults to the hosted API.                                                                  |
 | `PLUNK_PUBLIC_KEY`              | no       | Public key (`pk_…`). Lets `plunk_track_event` use the tracking endpoint directly — see below.                 |
 | `PLUNK_READ_ONLY`               | no       | `true` registers only read-only tools. Nothing can be created, changed, sent, or deleted.                     |
 | `PLUNK_ALLOW_UNCONFIRMED_SENDS` | no       | `true` skips the confirmation prompt before sends. For headless automation only.                             |
@@ -67,10 +46,8 @@ Point `PLUNK_API_URL` at your own API domain:
 
 Flags `--read-only` and `--api-url=<url>` do the same as their environment variables and win over them.
 
-> **Note on `PLUNK_API_KEY`:** if you self-host Plunk, the Plunk API server also uses a variable called
-> `PLUNK_API_KEY` for its own platform notification emails. That key belongs to a *different* project.
-> If both are present in the same environment, set `PLUNK_MCP_API_KEY` so the agent talks to the project
-> you mean.
+> **Note on `PLUNK_API_KEY`:** if that name is already set in your environment for something else, set
+> `PLUNK_MCP_API_KEY` instead so the agent talks to the project you mean.
 
 ### Several projects
 
@@ -90,8 +67,8 @@ prompts name the project too.
 
 - `PLUNK_PUBLIC_KEY_<NAME>` sets that project's public key, just like `PLUNK_PUBLIC_KEY` does for a single one.
 - Names may use letters, digits and underscores, and are lowercased.
-- Once a named key is set, a plain `PLUNK_API_KEY` is ignored, so a key inherited from a self-hosted Plunk
-  server's environment cannot slip in as an extra project. `PLUNK_MCP_API_KEY` and `PLUNK_PUBLIC_KEY` cannot be
+- Once a named key is set, a plain `PLUNK_API_KEY` is ignored, so a key inherited from the environment
+  cannot slip in as an extra project. `PLUNK_MCP_API_KEY` and `PLUNK_PUBLIC_KEY` cannot be
   combined with named keys.
 - All projects share one API URL and one read-only setting.
 

@@ -98,18 +98,13 @@ export default function PrivacyPolicy() {
                   </a>
                 </li>
                 <li>
-                  <a href="#self-hosted" className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900">
-                    13. Self-Hosted Deployments
-                  </a>
-                </li>
-                <li>
                   <a href="#policy-changes" className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900">
-                    14. Changes to Privacy Policy
+                    13. Changes to Privacy Policy
                   </a>
                 </li>
                 <li>
                   <a href="#contact" className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900">
-                    15. Contact Information
+                    14. Contact Information
                   </a>
                 </li>
               </ol>
@@ -155,7 +150,6 @@ export default function PrivacyPolicy() {
 
                 <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">This Policy Does NOT Cover</h3>
                 <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>Self-hosted deployments (you are the data controller)</li>
                   <li>Third-party services you integrate with Plunk</li>
                   <li>Websites linked from Plunk</li>
                 </ul>
@@ -1016,50 +1010,8 @@ export default function PrivacyPolicy() {
               </section>
 
               {/* Section 13 */}
-              <section id="self-hosted" className="mb-12">
-                <h2 className="mb-4 text-2xl font-bold text-neutral-900">13. Self-Hosted Deployments</h2>
-                <div className="mb-6 rounded-lg border-2 border-yellow-200 bg-yellow-50 p-6">
-                  <p className="font-semibold text-yellow-900">
-                    This Privacy Policy applies ONLY to the hosted service at useplunk.com.
-                  </p>
-                </div>
-
-                <p className="mb-4 leading-relaxed text-neutral-700">If you self-host Plunk:</p>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">You are the Data Controller</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>You determine how data is collected, used, and stored</li>
-                  <li>You are responsible for GDPR compliance</li>
-                  <li>You must create your own Privacy Policy for your users</li>
-                </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Your Responsibilities</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>Obtain consent from your contacts</li>
-                  <li>Honor GDPR data subject rights (access, deletion, etc.)</li>
-                  <li>Implement security measures</li>
-                  <li>Notify users of data breaches</li>
-                  <li>Appoint a DPO if required</li>
-                </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Plunk's Role</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>We provide open-source software under AGPL v3 License</li>
-                  <li>No data is sent to Plunk (unless you configure external services)</li>
-                  <li>No support for GDPR compliance (community support only)</li>
-                </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Recommended</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>Review GDPR requirements for your jurisdiction</li>
-                  <li>Consult legal counsel for compliance</li>
-                  <li>Implement data protection by design</li>
-                </ul>
-              </section>
-
-              {/* Section 14 */}
               <section id="policy-changes" className="mb-12">
-                <h2 className="mb-4 text-2xl font-bold text-neutral-900">14. Changes to Privacy Policy</h2>
+                <h2 className="mb-4 text-2xl font-bold text-neutral-900">13. Changes to Privacy Policy</h2>
                 <p className="mb-4 leading-relaxed text-neutral-700">We may update this Privacy Policy to reflect:</p>
                 <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
                   <li>Changes in data processing practices</li>
@@ -1088,9 +1040,9 @@ export default function PrivacyPolicy() {
                 </p>
               </section>
 
-              {/* Section 15 */}
+              {/* Section 14 */}
               <section id="contact" className="mb-12">
-                <h2 className="mb-4 text-2xl font-bold text-neutral-900">15. Contact Information</h2>
+                <h2 className="mb-4 text-2xl font-bold text-neutral-900">14. Contact Information</h2>
                 <p className="mb-4 leading-relaxed text-neutral-700">
                   Questions about this Privacy Policy or your data?
                 </p>

@@ -11,6 +11,7 @@ vi.mock('../../app/constants.js', async () => {
   return {
     ...actual,
     STRIPE_ENABLED: true,
+    BILLING_MODE: 'stripe',
     STRIPE_SK: 'sk_test_mock_key_for_testing',
   };
 });
@@ -539,8 +540,8 @@ describe('BillingLimitService - Critical Enforcement', () => {
     });
   });
 
-  describe('Free Tier Total Limit (1000 emails/month across all types)', () => {
-    it('should enforce 1000 email total limit for free tier projects', async () => {
+  describe('Free Tier Total Limit (3000 emails/month across all types)', () => {
+    it('should enforce 3000 email total limit for free tier projects', async () => {
       // Create a contact for this test
       const contact = await factories.createContact({projectId});
 
@@ -554,22 +555,22 @@ describe('BillingLimitService - Critical Enforcement', () => {
         },
       });
 
-      // Create 1000 emails total across different types
-      for (let i = 0; i < 300; i++) {
+      // Create 3000 emails total across different types
+      for (let i = 0; i < 900; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.WORKFLOW,
         });
       }
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0; i < 1200; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.CAMPAIGN,
         });
       }
-      for (let i = 0; i < 300; i++) {
+      for (let i = 0; i < 900; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
@@ -579,7 +580,7 @@ describe('BillingLimitService - Critical Enforcement', () => {
 
       await BillingLimitService.invalidateCache(projectId);
 
-      // All three types should now be blocked since total is 1000
+      // All three types should now be blocked since total is 3000
       await expect(
         EmailService.sendWorkflowEmail({
           projectId,
@@ -625,22 +626,22 @@ describe('BillingLimitService - Critical Enforcement', () => {
         },
       });
 
-      // Create 200 of each type (600 total)
-      for (let i = 0; i < 200; i++) {
+      // Create 600 of each type (1800 total)
+      for (let i = 0; i < 600; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.WORKFLOW,
         });
       }
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 600; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.CAMPAIGN,
         });
       }
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 600; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
@@ -650,27 +651,27 @@ describe('BillingLimitService - Critical Enforcement', () => {
 
       await BillingLimitService.invalidateCache(projectId);
 
-      // Check limits for each type - all should report 600 total usage
+      // Check limits for each type - all should report 1800 total usage
       const workflowCheck = await BillingLimitService.checkLimit(projectId, EmailSourceType.WORKFLOW);
       const campaignCheck = await BillingLimitService.checkLimit(projectId, EmailSourceType.CAMPAIGN);
       const transactionalCheck = await BillingLimitService.checkLimit(projectId, EmailSourceType.TRANSACTIONAL);
 
-      // All types should see the same total usage (600) and same limit (1000)
-      expect(workflowCheck.usage).toBe(600);
-      expect(workflowCheck.limit).toBe(1000);
+      // All types should see the same total usage (1800) and same limit (3000)
+      expect(workflowCheck.usage).toBe(1800);
+      expect(workflowCheck.limit).toBe(3000);
       expect(workflowCheck.allowed).toBe(true);
       expect(workflowCheck.percentage).toBe(60);
 
-      expect(campaignCheck.usage).toBe(600);
-      expect(campaignCheck.limit).toBe(1000);
+      expect(campaignCheck.usage).toBe(1800);
+      expect(campaignCheck.limit).toBe(3000);
       expect(campaignCheck.allowed).toBe(true);
 
-      expect(transactionalCheck.usage).toBe(600);
-      expect(transactionalCheck.limit).toBe(1000);
+      expect(transactionalCheck.usage).toBe(1800);
+      expect(transactionalCheck.limit).toBe(3000);
       expect(transactionalCheck.allowed).toBe(true);
     });
 
-    it('should show warning at 80% of free tier total limit (800 emails)', async () => {
+    it('should show warning at 80% of free tier total limit (2400 emails)', async () => {
       // Create a contact for this test
       const contact = await factories.createContact({projectId});
 
@@ -684,22 +685,22 @@ describe('BillingLimitService - Critical Enforcement', () => {
         },
       });
 
-      // Create 800 emails spread across types
-      for (let i = 0; i < 300; i++) {
+      // Create 2400 emails spread across types
+      for (let i = 0; i < 900; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.WORKFLOW,
         });
       }
-      for (let i = 0; i < 250; i++) {
+      for (let i = 0; i < 750; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.CAMPAIGN,
         });
       }
-      for (let i = 0; i < 250; i++) {
+      for (let i = 0; i < 750; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
@@ -713,7 +714,7 @@ describe('BillingLimitService - Critical Enforcement', () => {
       const workflowCheck = await BillingLimitService.checkLimit(projectId, EmailSourceType.WORKFLOW);
       expect(workflowCheck.allowed).toBe(true);
       expect(workflowCheck.warning).toBe(true);
-      expect(workflowCheck.usage).toBe(800);
+      expect(workflowCheck.usage).toBe(2400);
       expect(workflowCheck.percentage).toBeGreaterThanOrEqual(80);
       expect(workflowCheck.message).toMatch(/warning/i);
     });
@@ -732,22 +733,22 @@ describe('BillingLimitService - Critical Enforcement', () => {
         },
       });
 
-      // Create 900 transactional, 50 campaigns, 49 workflows (999 total - under limit)
-      for (let i = 0; i < 900; i++) {
+      // Create 2700 transactional, 150 campaigns, 149 workflows (2999 total - under limit)
+      for (let i = 0; i < 2700; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.TRANSACTIONAL,
         });
       }
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 150; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.CAMPAIGN,
         });
       }
-      for (let i = 0; i < 49; i++) {
+      for (let i = 0; i < 149; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
@@ -760,9 +761,9 @@ describe('BillingLimitService - Critical Enforcement', () => {
       // Should still allow one more email of any type
       const workflowCheck = await BillingLimitService.checkLimit(projectId, EmailSourceType.WORKFLOW);
       expect(workflowCheck.allowed).toBe(true);
-      expect(workflowCheck.usage).toBe(999);
+      expect(workflowCheck.usage).toBe(2999);
 
-      // Send the 1000th email (should succeed)
+      // Send the 3000th email (should succeed)
       await EmailService.sendWorkflowEmail({
         projectId,
         contactId: contact.id,
@@ -776,7 +777,7 @@ describe('BillingLimitService - Critical Enforcement', () => {
       // Now all types should be blocked
       const campaignCheck = await BillingLimitService.checkLimit(projectId, EmailSourceType.CAMPAIGN);
       expect(campaignCheck.allowed).toBe(false);
-      expect(campaignCheck.usage).toBe(1000);
+      expect(campaignCheck.usage).toBe(3000);
     });
 
     it('should distinguish free tier from paid tier with per-category limits', async () => {
@@ -832,21 +833,21 @@ describe('BillingLimitService - Critical Enforcement', () => {
       });
 
       // Create various emails
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 300; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.WORKFLOW,
         });
       }
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 600; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
           sourceType: EmailSourceType.CAMPAIGN,
         });
       }
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 450; i++) {
         await factories.createEmail({
           projectId,
           contactId: contact.id,
@@ -858,16 +859,16 @@ describe('BillingLimitService - Critical Enforcement', () => {
 
       const limits = await BillingLimitService.getLimitsAndUsage(projectId);
 
-      // All categories should show the same total usage (450) and limit (1000)
-      expect(limits.workflows.limit).toBe(1000);
-      expect(limits.workflows.usage).toBe(450);
+      // All categories should show the same total usage (1350) and limit (3000)
+      expect(limits.workflows.limit).toBe(3000);
+      expect(limits.workflows.usage).toBe(1350);
       expect(limits.workflows.percentage).toBe(45);
 
-      expect(limits.campaigns.limit).toBe(1000);
-      expect(limits.campaigns.usage).toBe(450);
+      expect(limits.campaigns.limit).toBe(3000);
+      expect(limits.campaigns.usage).toBe(1350);
 
-      expect(limits.transactional.limit).toBe(1000);
-      expect(limits.transactional.usage).toBe(450);
+      expect(limits.transactional.limit).toBe(3000);
+      expect(limits.transactional.usage).toBe(1350);
     });
   });
 });

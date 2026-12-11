@@ -1,4 +1,4 @@
-import {DASHBOARD_URI, LANDING_URI, NODE_ENV, WIKI_URI} from './constants.js';
+import {ADMIN_URI, DASHBOARD_URI, LANDING_URI, NODE_ENV, WIKI_URI} from './constants.js';
 
 /**
  * Origins allowed to make credentialed requests to the API.
@@ -6,8 +6,8 @@ import {DASHBOARD_URI, LANDING_URI, NODE_ENV, WIKI_URI} from './constants.js';
  */
 export const ALLOWED_ORIGINS: (string | RegExp)[] =
   NODE_ENV === 'development'
-    ? [/.*\.localhost:1000/, 'http://localhost:3000', 'http://localhost:4000']
-    : [DASHBOARD_URI, LANDING_URI, WIKI_URI];
+    ? [/.*\.localhost:1000/, 'http://localhost:3000', 'http://localhost:4000', 'http://localhost:3100', 'http://127.0.0.1:3100']
+    : [DASHBOARD_URI, LANDING_URI, WIKI_URI, ...(ADMIN_URI ? [ADMIN_URI] : [])];
 
 /**
  * Check whether an Origin header value is in the allow-list

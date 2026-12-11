@@ -9,6 +9,7 @@ import {prisma} from '../database/prisma.js';
 import {redis} from '../database/redis.js';
 import {Keys} from './keys.js';
 import {MembershipService} from './MembershipService.js';
+import {AdminAuditService} from './AdminAuditService.js';
 import {NtfyService} from './NtfyService.js';
 import {QueueService} from './QueueService.js';
 import {getAwsAccountId} from './SESService.js';
@@ -763,6 +764,15 @@ export class SecurityService {
         where: {id: projectId},
         data: {disabled: true, disabledReason: 'EMAIL_REPUTATION'},
       });
+      await AdminAuditService.systemAction({
+        action: 'project.disable',
+        targetType: 'project',
+        targetId: projectId,
+        projectId,
+        before: {disabled: false},
+        after: {disabled: true, disabledReason: 'EMAIL_REPUTATION'},
+        reason: status.violations.join('; ').slice(0, 500),
+      });
 
       // Log critical security event
       signale.error(
@@ -1063,6 +1073,15 @@ ${strippedBody.substring(0, 2000)}`,
       await prisma.project.update({
         where: {id: projectId},
         data: {disabled: true, disabledReason: 'PHISHING_DETECTED'},
+      });
+      await AdminAuditService.systemAction({
+        action: 'project.disable',
+        targetType: 'project',
+        targetId: projectId,
+        projectId,
+        before: {disabled: false},
+        after: {disabled: true, disabledReason: 'PHISHING_DETECTED'},
+        reason: `Phishing detected (confidence ${confidence}): ${reason ?? 'no detail'}`.slice(0, 500),
       });
 
       const violation = `A policy violation was detected. Please contact support for more details.`;

@@ -3,7 +3,6 @@ import {NextSeo} from 'next-seo';
 import React from 'react';
 
 import {
-  ComposeStackFragment,
   FAQSection,
   FeatureCTA,
   FeatureHero,
@@ -11,6 +10,7 @@ import {
   FeatureSection,
   Footer,
   Navbar,
+  ManagedFragment,
   OneProductFragment,
   OpenSourceSnippet,
   RepositoryFragment,
@@ -20,10 +20,9 @@ import {GuideTable} from '../components/guides';
 import {WIKI_URI} from '../lib/constants';
 
 /**
- * For "open source email marketing" and "self-hosted transactional email"
- * searches. The reader is comparing open-source projects, so the page says
- * plainly how Plunk differs from the others, then offers the managed cloud as
- * the easier way to run the same code.
+ * For "open source email marketing" searches. The reader is comparing
+ * open-source projects, so the page says plainly how Plunk differs from the
+ * others, and that we run it for you.
  *
  * Facts about the other projects are kept to language, license, focus and
  * whether an official hosted service exists, checked October 2026.
@@ -40,9 +39,9 @@ const claims: Claim[] = [
     fragment: <RepositoryFragment />,
   },
   {
-    title: 'One Docker Compose file',
-    copy: 'Self-hosting starts Plunk, PostgreSQL, Redis and MinIO, and sends through your own Amazon SES account.',
-    fragment: <ComposeStackFragment />,
+    title: 'Run for you',
+    copy: 'We operate the servers, the sending IPs and their warmup, so you get open-source code without the upkeep.',
+    fragment: <ManagedFragment />,
   },
 ];
 
@@ -56,7 +55,7 @@ const extras: ChecklistItem[] = [
 ];
 
 const projects: React.ReactNode[][] = [
-  ['Plunk', 'Transactional email, campaigns and workflows', 'TypeScript', 'AGPL-3.0', 'Yes, in the EU'],
+  ['Plunk', 'Transactional email, campaigns and workflows', 'TypeScript', 'AGPL-3.0', 'Yes'],
   ['listmonk', 'Newsletters and mailing lists', 'Go', 'AGPL-3.0', 'No'],
   ['Mautic', 'Marketing automation suite', 'PHP', 'GPL-3.0', 'Through third parties'],
   ['phpList', 'Newsletter management', 'PHP', 'AGPL-3.0', 'Yes'],
@@ -70,19 +69,9 @@ const faqs: FAQ[] = [
       'Yes. The whole platform is published on GitHub under the GNU AGPL-3.0: the API, the dashboard, the SMTP server, the workers and the documentation. You can read it, run it and change it.',
   },
   {
-    question: 'What do I need to self-host Plunk?',
+    question: 'Do I need to run any servers?',
     answer:
-      'A server with Docker and Docker Compose, an Amazon SES account for sending, and a domain with subdomains for the API, dashboard and docs. The Compose file starts PostgreSQL, Redis and MinIO alongside Plunk.',
-  },
-  {
-    question: 'Is self-hosting free?',
-    answer:
-      'The software has no license fee. You pay for your server and for Amazon SES, which charges from $0.10 per 1,000 emails. You also take on updates, backups and deliverability monitoring.',
-  },
-  {
-    question: 'Should I self-host or use Plunk Cloud?',
-    answer:
-      'Self-host if you must keep all data on your own infrastructure. Otherwise Plunk Cloud runs the same platform for you, hosted in Germany, at $0.001 per email with unlimited contacts, or on a free plan with 1,000 emails a month.',
+      'No. We run the platform, the sending infrastructure and IP warmup for you, at $0.25 per 1,000 emails with unlimited contacts, or on a free plan with 3,000 emails a month.',
   },
   {
     question: 'How is Plunk different from listmonk or Mautic?',
@@ -96,12 +85,12 @@ export default function OpenSourceEmailPlatform() {
     <>
       <NextSeo
         title="Open-Source Email Marketing & Transactional Platform | Plunk"
-        description="Open-source email software for transactional email, campaigns and workflows. Self-host it with Docker, or use the managed EU cloud at $0.001 per email."
+        description="Open-source email software for transactional email, campaigns and workflows. Fully managed, at $0.25 per 1,000 emails with unlimited contacts."
         canonical="https://www.useplunk.com/open-source-email-platform"
         openGraph={{
           title: 'Open-Source Email Marketing & Transactional Platform | Plunk',
           description:
-            'Open-source email software for transactional email, campaigns and workflows. Self-host it with Docker, or use the managed EU cloud at $0.001 per email.',
+            'Open-source email software for transactional email, campaigns and workflows. Fully managed, at $0.25 per 1,000 emails with unlimited contacts.',
           url: 'https://www.useplunk.com/open-source-email-platform',
           images: [
             {
@@ -126,10 +115,10 @@ export default function OpenSourceEmailPlatform() {
             </>
           }
           subtitle={
-            'Transactional email, marketing campaigns and workflows in one AGPL-3.0 codebase. Run it on your own servers, or let us run it for you in the EU.'
+            'Transactional email, marketing campaigns and workflows in one AGPL-3.0 codebase. Open source, and fully managed for you.'
           }
-          docsHref={`${WIKI_URI}/self-hosting/introduction`}
-          docsLabel={'Self-hosting guide'}
+          docsHref={WIKI_URI}
+          docsLabel={'Read the docs'}
           artifact={<OpenSourceSnippet />}
         />
 
@@ -159,7 +148,7 @@ export default function OpenSourceEmailPlatform() {
 
         <FAQSection faqs={faqs} schemaId={'faq-open-source'} />
 
-        <FeatureCTA title={'Run the same code, without running servers.'} />
+        <FeatureCTA title={'Open source, without the upkeep.'} />
       </main>
 
       <Footer />

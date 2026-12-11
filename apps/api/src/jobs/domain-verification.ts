@@ -1,6 +1,6 @@
 /**
  * Background Job: Domain Verification Checker
- * Checks domain verification status with AWS SES
+ * Checks domain verification. Kumo uses DNS. SES keeps the AWS identity poll.
  *
  * This is processed by BullMQ workers (see domain-verification-processor.ts)
  * Scheduled to run every 5 minutes via repeatable jobs
@@ -10,18 +10,49 @@ import React from 'react';
 import signale from 'signale';
 import {DomainUnverifiedEmail, DomainVerifiedEmail, sendPlatformEmail} from '@plunk/email';
 
-import {DASHBOARD_URI, LANDING_URI} from '../app/constants.js';
+import {DASHBOARD_URI, LANDING_URI, MAIL_TRANSPORT} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {redis} from '../database/redis.js';
+import {DomainService} from '../services/DomainService.js';
 import {MembershipService} from '../services/MembershipService.js';
 import {disableFeedbackForwarding, getIdentities, verifyDomain} from '../services/SESService.js';
 import {Keys} from '../services/keys.js';
+
+/**
+ * DNS check for every domain. Does not call SES.
+ */
+async function checkKumoDomainVerifications() {
+  try {
+    const domains = await prisma.domain.findMany({
+      select: {id: true, domain: true},
+    });
+    signale.info(`[DOMAIN-VERIFICATION] Found ${domains.length} domains to check`);
+
+    for (const domain of domains) {
+      try {
+        await DomainService.checkVerification(domain.id);
+      } catch (error) {
+        signale.error(`[DOMAIN-VERIFICATION] Failed to check ${domain.domain}:`, error);
+      }
+    }
+
+    signale.success('[DOMAIN-VERIFICATION] Domain verification check completed');
+  } catch (error) {
+    signale.error('[DOMAIN-VERIFICATION] Error checking domain verifications:', error);
+    throw error;
+  }
+}
 
 /**
  * Check verification status for all domains in the database
  */
 export async function checkDomainVerifications() {
   signale.info('[DOMAIN-VERIFICATION] Starting domain verification check...');
+
+  if (MAIL_TRANSPORT === 'kumo') {
+    await checkKumoDomainVerifications();
+    return;
+  }
 
   try {
     const count = await prisma.domain.count();

@@ -75,7 +75,10 @@ export function bodyHasListManagementLink(html: string, contactId: string): bool
  */
 export function senderOneClickUrl(html: string): string | undefined {
   const tag = html.match(/<a\b[^>]*\bdata-plunk-one-click\b[^>]*>/i)?.[0];
-  const href = tag?.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim().replace(/&amp;/gi, '&');
+  const href = tag
+    ?.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2]
+    ?.trim()
+    .replace(/&amp;/gi, '&');
 
   return href && /^https:\/\/[^\s<>]+$/i.test(href) ? href : undefined;
 }
@@ -139,6 +142,13 @@ export interface BuildEmailHeadersParams {
    */
   sourceEmailId?: string;
   /**
+   * A signed `mailto:` address that unsubscribes the contact when mailed (see
+   * {@link kumoUnsubscribeMailto}). Listed after the HTTPS URL in List-Unsubscribe,
+   * for clients that only offer unsubscribe by email. Only the Kumo transport sets
+   * it: the address lives on the MAIL FROM subdomain, whose MX is our mail server.
+   */
+  unsubscribeMailto?: string;
+  /**
    * Caller-supplied headers (internal `X-Plunk-*` routing keys already stripped).
    * These override any default header with the same name — see {@link mergeHeaders}.
    */
@@ -161,6 +171,9 @@ export interface BuildEmailHeadersParams {
  *   so it covers marketing mail *and* every campaign broadcast, transactional ones
  *   included.
  *
+ * The `mailto:` entry ({@link BuildEmailHeadersParams.unsubscribeMailto}) rides along
+ * with Plunk's URL only; a headless sender's own URL is left alone.
+ *
  * The returned record is the complete set of extra headers for the message;
  * {@link sendRawEmail} serializes it verbatim.
  */
@@ -171,6 +184,7 @@ export function buildEmailHeaders({
   senderUnsubscribeUrl,
   unsubscribeId,
   sourceEmailId,
+  unsubscribeMailto,
   customHeaders,
 }: BuildEmailHeadersParams): Record<string, string> {
   const defaults: Record<string, string> = {};
@@ -196,8 +210,8 @@ export function buildEmailHeaders({
     defaults['List-Unsubscribe'] = `<${senderUnsubscribeUrl}>`;
     defaults['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
   } else if ((isMarketing || hasListManagementLink) && unsubscribeId) {
-    defaults['List-Unsubscribe'] =
-      `<${withSourceEmail(`${API_URI}/unsubscribe/${unsubscribeId}`, sourceEmailId)}>`;
+    const oneClick = `<${withSourceEmail(`${API_URI}/unsubscribe/${unsubscribeId}`, sourceEmailId)}>`;
+    defaults['List-Unsubscribe'] = unsubscribeMailto ? `${oneClick}, <${unsubscribeMailto}>` : oneClick;
     defaults['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
   }
 

@@ -33,6 +33,7 @@ COPY apps/api/package.json ./apps/api/
 COPY apps/mcp/package.json ./apps/mcp/
 COPY apps/smtp/package.json ./apps/smtp/
 COPY apps/web/package.json ./apps/web/
+COPY apps/admin/package.json ./apps/admin/
 COPY apps/landing/package.json ./apps/landing/
 COPY apps/wiki/package.json ./apps/wiki/
 COPY packages/db/package.json ./packages/db/
@@ -209,6 +210,13 @@ RUN NEXT_PUBLIC_DASHBOARD_URI=${DASHBOARD_URI} yarn workspace web sitemap
 # Generate URL replacement manifest for web (build-time optimization)
 RUN generate-url-manifest.sh web /app/apps/web
 
+# Step 4b: Copy and build Admin portal (served separately; API URL is baked at build time)
+COPY apps/admin ./apps/admin
+RUN --mount=type=cache,target=/app/.turbo,sharing=locked \
+    API_URI=${API_URI} \
+    NEXT_PUBLIC_API_URI=${API_URI} \
+    yarn turbo build --filter=admin
+
 # Step 5: Copy and build Landing page
 COPY apps/landing ./apps/landing
 RUN --mount=type=cache,target=/app/.turbo,sharing=locked \
@@ -232,9 +240,11 @@ COPY . .
 # Ensure directories exist (create empty ones if build didn't generate them)
 RUN mkdir -p \
     apps/web/public \
+    apps/admin/public \
     apps/landing/public \
     apps/wiki/public \
     apps/web/.next/standalone \
+    apps/admin/.next/standalone \
     apps/landing/.next/standalone \
     apps/wiki/.next/standalone
 
@@ -308,6 +318,9 @@ COPY --from=builder --chown=plunk:nodejs /app/apps/smtp/package.json ./apps/smtp
 # to copy node_modules for these apps - they're completely self-contained
 
 # Web app - standalone build with static assets
+COPY --from=builder --chown=plunk:nodejs /app/apps/admin/.next/standalone ./apps/admin/.next/standalone
+COPY --from=builder --chown=plunk:nodejs /app/apps/admin/public ./apps/admin/.next/standalone/apps/admin/public
+COPY --from=builder --chown=plunk:nodejs /app/apps/admin/.next/static ./apps/admin/.next/standalone/apps/admin/.next/static
 COPY --from=builder --chown=plunk:nodejs /app/apps/web/.next/standalone ./apps/web/.next/standalone
 COPY --from=builder --chown=plunk:nodejs /app/apps/web/public ./apps/web/.next/standalone/apps/web/public
 COPY --from=builder --chown=plunk:nodejs /app/apps/web/.next/static ./apps/web/.next/standalone/apps/web/.next/static

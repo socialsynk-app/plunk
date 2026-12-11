@@ -2,7 +2,7 @@
 
 > Plunk is an open-source, all-in-one email platform for developers. It unifies marketing, transactional, and broadcast email behind a single API — built to handle millions of contacts with workflows, segments, templates, and deliverability tooling out of the box.
 
-Plunk can be used as a hosted service at useplunk.com or self-hosted via Docker. Source code lives at https://github.com/useplunk/plunk.
+Plunk is a hosted service at useplunk.com. It is open source; the code lives at https://github.com/useplunk/plunk.
 
 Pages listed below with a `.md` suffix serve a Markdown version (also available by requesting the same URL with `Accept: text/markdown`). Other pages are HTML only.
 
@@ -14,8 +14,7 @@ For full product documentation, see the docs site: https://docs.useplunk.com/llm
 - [Pricing](https://www.useplunk.com/pricing.md): Plans, included volume, and overage pricing
 - [Made by humans](https://www.useplunk.com/made-by-humans): The team and story behind Plunk
 - [EU hosting and GDPR](https://www.useplunk.com/eu): Where data is stored, sub-processors, and the DPA
-- [Open-source email platform](https://www.useplunk.com/open-source-email-platform): License, self-hosting with Docker, and how Plunk compares to other open-source email tools
-- [Amazon SES dashboard](https://www.useplunk.com/aws-ses): Plunk as the dashboard and platform on top of Amazon SES
+- [Open-source email platform](https://www.useplunk.com/open-source-email-platform): License, what is in the repository, and how Plunk compares to other open-source email tools
 
 ## Features
 
@@ -85,7 +84,7 @@ For full product documentation, see the docs site: https://docs.useplunk.com/llm
 
 ## Optional
 
-- [Documentation](https://docs.useplunk.com): Product, API, and self-hosting docs
+- [Documentation](https://docs.useplunk.com): Product and API docs
 - [Discord community](https://www.useplunk.com/discord)
 - [Privacy policy](https://www.useplunk.com/privacy)
 - [Terms of service](https://www.useplunk.com/terms)

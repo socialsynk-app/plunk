@@ -80,17 +80,41 @@ describe('buildEmailHeaders', () => {
       expect(headers).toEqual({
         'List-Unsubscribe': `<${API_URI}/unsubscribe/contact-123>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        Precedence: 'bulk',
+        'Precedence': 'bulk',
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
       });
+    });
+
+    it('lists a mailto after the one-click URL when one is given', () => {
+      const headers = buildEmailHeaders({
+        emailClass: 'marketing',
+        unsubscribeId: 'contact-123',
+        unsubscribeMailto: 'mailto:unsub+abc.def@plunk.sender.test',
+      });
+
+      expect(headers['List-Unsubscribe']).toBe(
+        `<${API_URI}/unsubscribe/contact-123>, <mailto:unsub+abc.def@plunk.sender.test>`,
+      );
+      expect(headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    });
+
+    it("leaves a headless sender's own URL alone, without a mailto", () => {
+      const headers = buildEmailHeaders({
+        emailClass: 'headless',
+        senderUnsubscribeUrl: 'https://sender.test/out',
+        unsubscribeId: 'contact-123',
+        unsubscribeMailto: 'mailto:unsub+abc.def@plunk.sender.test',
+      });
+
+      expect(headers['List-Unsubscribe']).toBe('<https://sender.test/out>');
     });
 
     it('omits the List-Unsubscribe pair when there is no unsubscribe id, keeping the suppression headers', () => {
       const headers = buildEmailHeaders({emailClass: 'marketing'});
 
       expect(headers).toEqual({
-        Precedence: 'bulk',
+        'Precedence': 'bulk',
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
       });
@@ -127,7 +151,7 @@ describe('buildEmailHeaders', () => {
       });
 
       expect(headers).toEqual({
-        Precedence: 'bulk',
+        'Precedence': 'bulk',
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
       });
@@ -138,7 +162,7 @@ describe('buildEmailHeaders', () => {
       const headers = buildEmailHeaders({emailClass: 'headless', isCampaign: true});
 
       expect(headers).toEqual({
-        Precedence: 'bulk',
+        'Precedence': 'bulk',
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
       });
@@ -155,7 +179,7 @@ describe('buildEmailHeaders', () => {
       expect(headers).toEqual({
         'List-Unsubscribe': `<${API_URI}/unsubscribe/contact-123>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        Precedence: 'bulk',
+        'Precedence': 'bulk',
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
       });
@@ -206,7 +230,7 @@ describe('buildEmailHeaders', () => {
       expect(headers).toEqual({
         'List-Unsubscribe': `<${API_URI}/unsubscribe/contact-123>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        Precedence: 'bulk',
+        'Precedence': 'bulk',
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
       });
@@ -369,19 +393,34 @@ describe('buildEmailHeaders with a sender one-click URL', () => {
   const url = 'https://example.com/u/c-1';
 
   it('points a headless send at the sender URL', () => {
-    const headers = buildEmailHeaders({emailClass: 'headless', isCampaign: true, senderUnsubscribeUrl: url, unsubscribeId: 'c-1'});
+    const headers = buildEmailHeaders({
+      emailClass: 'headless',
+      isCampaign: true,
+      senderUnsubscribeUrl: url,
+      unsubscribeId: 'c-1',
+    });
     expect(headers['List-Unsubscribe']).toBe(`<${url}>`);
     expect(headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
     expect(headers.Precedence).toBe('bulk');
   });
 
   it('takes precedence over a Plunk list-management link in a headless body', () => {
-    const headers = buildEmailHeaders({emailClass: 'headless', hasListManagementLink: true, senderUnsubscribeUrl: url, unsubscribeId: 'c-1'});
+    const headers = buildEmailHeaders({
+      emailClass: 'headless',
+      hasListManagementLink: true,
+      senderUnsubscribeUrl: url,
+      unsubscribeId: 'c-1',
+    });
     expect(headers['List-Unsubscribe']).toBe(`<${url}>`);
   });
 
-  it('keeps Plunk\'s URL for a marketing send with a marked link', () => {
-    const headers = buildEmailHeaders({emailClass: 'marketing', senderUnsubscribeUrl: url, unsubscribeId: 'c-1', sourceEmailId: 'e-1'});
+  it("keeps Plunk's URL for a marketing send with a marked link", () => {
+    const headers = buildEmailHeaders({
+      emailClass: 'marketing',
+      senderUnsubscribeUrl: url,
+      unsubscribeId: 'c-1',
+      sourceEmailId: 'e-1',
+    });
     expect(headers['List-Unsubscribe']).toBe(`<${API_URI}/unsubscribe/c-1?e=e-1>`);
     expect(headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
   });

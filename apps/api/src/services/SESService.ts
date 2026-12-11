@@ -66,7 +66,7 @@ export const getAwsAccountId = (): Promise<string> => {
   return awsAccountId;
 };
 
-interface SendRawEmailParams {
+export interface SendRawEmailParams {
   from: {
     name: string;
     email: string;
@@ -112,17 +112,19 @@ function breakLongLines(input: string, maxLineLength: number): string {
 }
 
 /**
- * Send a raw email via AWS SES with full MIME formatting
+ * Build the RFC 5322 message both transports send.
+ *
+ * Line endings stay bare LF. SES accepts that, and the MIME tests assert those bytes.
+ * The Kumo transport converts to CRLF after this returns.
  */
-export async function sendRawEmail({
+export function assembleRawMessage({
   from,
   to,
   content,
   reply,
   headers,
   attachments,
-  tracking = true,
-}: SendRawEmailParams): Promise<{messageId: string}> {
+}: SendRawEmailParams): {rawMessage: string; destinations: string[]} {
   // Generate unique boundaries for multipart messages
   const altBoundary = `----=_AltPart_${Math.random().toString(36).substring(2)}`;
   const mixedBoundary = attachments?.some(a => (a.disposition ?? 'attachment') === 'attachment')
@@ -238,21 +240,30 @@ ${breakLongLines(attachment.content, 76)}`;
     rawMessage += `\n--${mixedBoundary}--`;
   }
 
-  // Determine which configuration set to use
+  return {rawMessage, destinations};
+}
+
+/**
+ * Send a raw email via AWS SES with full MIME formatting
+ */
+export async function sendRawEmail(params: SendRawEmailParams): Promise<{messageId: string}> {
+  const {rawMessage, destinations} = assembleRawMessage(params);
+
   // Only use NO_TRACKING if tracking toggle is enabled AND tracking is disabled
   const configurationSetName =
-    TRACKING_TOGGLE_ENABLED && !tracking ? SES_CONFIGURATION_SET_NO_TRACKING : SES_CONFIGURATION_SET;
+    TRACKING_TOGGLE_ENABLED && params.tracking === false
+      ? SES_CONFIGURATION_SET_NO_TRACKING
+      : SES_CONFIGURATION_SET;
 
-  // Send via SES
+  // The address alone: the display name travels in the From header above, and Source
+  // only names the sending identity and where bounces go.
   const response = await ses.sendRawEmail({
     Destinations: destinations,
     ConfigurationSetName: configurationSetName,
     RawMessage: {
       Data: new TextEncoder().encode(rawMessage),
     },
-    // The address alone: the display name travels in the From header above, and Source
-    // only names the sending identity and where bounces go.
-    Source: from.email,
+    Source: params.from.email,
   });
 
   if (!response.MessageId) {

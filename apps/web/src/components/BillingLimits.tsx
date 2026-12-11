@@ -28,7 +28,7 @@ import {type BillingLimitsData, type CategoryLimit, useBillingLimits} from '../l
 import {network} from '../lib/network';
 
 // Price per email in the smallest currency unit (e.g., cents for USD/EUR)
-const PRICE_PER_EMAIL = 0.1; // 0.001 USD/EUR = 0.1 cents
+const PRICE_PER_EMAIL = 0.025; // 0.00025 USD/EUR = 0.025 cents ($0.25 per 1,000)
 
 /**
  * Calculate the monetary cost for a given number of emails
@@ -162,7 +162,7 @@ export function BillingLimits({projectId, tier, billingEnabled}: BillingLimitsPr
         <CardDescription>
           {tier === 'paid'
             ? 'Set monthly limits for each email category. Limits reset on the 1st of each month.'
-            : 'Free tier projects have a total limit of 1,000 emails per month across all categories.'}
+            : 'Free tier projects have a total limit of 3,000 emails per month across all categories.'}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -173,7 +173,7 @@ export function BillingLimits({projectId, tier, billingEnabled}: BillingLimitsPr
               <AlertCircle className="h-4 w-4" />
               <div className="ml-2">
                 <p className="text-sm">
-                  You&apos;re on the free tier with 1,000 emails per month. Upgrade to a paid subscription for unlimited
+                  You&apos;re on the free tier with 3,000 emails per month. Upgrade to a paid subscription for unlimited
                   emails or custom limits.
                 </p>
               </div>

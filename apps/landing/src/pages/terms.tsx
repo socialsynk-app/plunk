@@ -28,8 +28,8 @@ export default function TermsOfService() {
               <h1 className="text-4xl font-bold text-neutral-900">Terms of Service</h1>
               <p className="mt-2 text-ui text-neutral-600">Last Updated: October 11, 2026</p>
               <p className="mt-4 text-base leading-relaxed text-neutral-700">
-                Welcome to Plunk, the open-source email automation platform. These Terms of Service govern your use of
-                Plunk's hosted service and self-hosted software.
+                Welcome to Plunk, the email automation platform. These Terms of Service govern your use of Plunk's
+                hosted service.
               </p>
             </div>
 
@@ -103,13 +103,8 @@ export default function TermsOfService() {
                   </a>
                 </li>
                 <li>
-                  <a href="#self-hosted" className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900">
-                    14. Self-Hosted Deployments
-                  </a>
-                </li>
-                <li>
                   <a href="#contact" className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900">
-                    15. Contact Information
+                    14. Contact Information
                   </a>
                 </li>
               </ol>
@@ -127,7 +122,6 @@ export default function TermsOfService() {
                 <p className="mb-4 leading-relaxed text-neutral-700">These Terms apply to:</p>
                 <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
                   <li>Hosted service at useplunk.com (SaaS)</li>
-                  <li>Self-hosted deployments (governed by AGPL v3 License + these Terms)</li>
                   <li>All APIs, dashboards, and email infrastructure</li>
                 </ul>
               </section>
@@ -145,14 +139,10 @@ export default function TermsOfService() {
                   <li>Track email performance and analytics</li>
                 </ul>
 
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Service Models</h3>
+                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Hosted Service</h3>
                 <p className="mb-4 leading-relaxed text-neutral-700">
                   <strong className="font-semibold text-neutral-900">Hosted SaaS:</strong> We manage infrastructure,
                   updates, and scaling. Available at useplunk.com.
-                </p>
-                <p className="mb-4 leading-relaxed text-neutral-700">
-                  <strong className="font-semibold text-neutral-900">Self-Hosted:</strong> You deploy and manage your
-                  own instance. Software available under AGPL v3 License at github.com/useplunk/plunk.
                 </p>
 
                 <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Email Delivery</h3>
@@ -318,14 +308,13 @@ export default function TermsOfService() {
               {/* Section 6 */}
               <section id="billing" className="mb-12">
                 <h2 className="mb-4 text-2xl font-bold text-neutral-900">6. Billing & Payments</h2>
-                <p className="mb-4 text-ui italic text-neutral-600">(SaaS Only - Not applicable to self-hosted)</p>
 
                 <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Pay-As-You-Go Model</h3>
                 <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
                   <li>Usage-based billing calculated after usage</li>
                   <li>Charges based on emails sent (transactional, campaigns, workflows)</li>
                   <li>No monthly subscriptions (usage billing only)</li>
-                  <li>Free tier available (1,000 emails/month total across all email types)</li>
+                  <li>Free tier available (3,000 emails/month total across all email types, no daily cap)</li>
                 </ul>
 
                 <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Payment Processing</h3>
@@ -409,13 +398,6 @@ export default function TermsOfService() {
                   <li>Export email templates and workflows</li>
                   <li>Export analytics and event data</li>
                 </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Self-Hosted</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>You are the data controller for your instance</li>
-                  <li>You are responsible for GDPR compliance</li>
-                  <li>You control data retention and deletion policies</li>
-                </ul>
               </section>
 
               {/* Section 8 */}
@@ -434,7 +416,6 @@ export default function TermsOfService() {
                 <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
                   <li>"Plunk" name and logo are trademarks</li>
                   <li>Requires permission for commercial use beyond software usage</li>
-                  <li>Attribution required for self-hosted deployments</li>
                   <li>"Powered by Plunk" badge (removable with subscription)</li>
                 </ul>
 
@@ -612,43 +593,8 @@ export default function TermsOfService() {
               </section>
 
               {/* Section 14 */}
-              <section id="self-hosted" className="mb-12">
-                <h2 className="mb-4 text-2xl font-bold text-neutral-900">14. Self-Hosted Deployments</h2>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">AGPL v3 License Governs</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>Self-hosted software use governed by AGPL v3 License</li>
-                  <li>Available at github.com/useplunk/plunk/LICENSE</li>
-                  <li>These Terms supplement (not replace) AGPL v3 License</li>
-                </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Your Responsibilities</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>Infrastructure management and scaling</li>
-                  <li>Security updates and patching</li>
-                  <li>Database backups and disaster recovery</li>
-                  <li>Compliance with anti-spam laws (Sections 4 & 5 still apply)</li>
-                  <li>Email delivery infrastructure account and quota management</li>
-                </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">No Support</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>Community support only (GitHub Discussions)</li>
-                  <li>No SLA or uptime guarantees</li>
-                  <li>Paid support may be available on request</li>
-                </ul>
-
-                <h3 className="mb-3 mt-6 text-xl font-semibold text-neutral-900">Compliance</h3>
-                <ul className="mb-4 ml-6 list-disc space-y-2 text-neutral-700">
-                  <li>You must comply with Section 4 (Acceptable Use) and Section 5 (Email Compliance)</li>
-                  <li>You are the data controller and responsible for GDPR compliance</li>
-                  <li>You must create your own Privacy Policy for your users</li>
-                </ul>
-              </section>
-
-              {/* Section 15 */}
               <section id="contact" className="mb-12">
-                <h2 className="mb-4 text-2xl font-bold text-neutral-900">15. Contact Information</h2>
+                <h2 className="mb-4 text-2xl font-bold text-neutral-900">14. Contact Information</h2>
                 <p className="mb-4 leading-relaxed text-neutral-700">Questions or concerns about these Terms?</p>
 
                 <div className="mb-6 rounded-lg border border-neutral-200 bg-neutral-50 p-6">

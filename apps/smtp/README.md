@@ -39,7 +39,7 @@ The SMTP server acts as a relay:
 | `CERT_PATH`       | `/certs`                | Path to certificate files                                                      |
 | `ACME_JSON_PATH`  | `/certs/acme.json`      | Path to Traefik acme.json file                                                 |
 
-See `.env.self-host.example` in the repository root for full configuration options.
+See `.env.production.example` in the repository root for full configuration options.
 
 ## Development
 
@@ -147,7 +147,7 @@ docker run -d \
 ```
 
 Mount the directory holding `privkey.pem` and `fullchain.pem`, not the files: a single-file mount keeps the old file
-when a renewal replaces it. For certbot, copy the files there from a deploy hook (see the self-hosting docs), since
+when a renewal replaces it. For certbot, copy the files there from a deploy hook (see `docs/ops/docker.mdx`), since
 certbot's `live/` files are symlinks into directories only root can read.
 
 **Option 3: Without TLS (Development Only)**

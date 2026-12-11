@@ -85,6 +85,7 @@ const BILLING_PAUSE_COPY: Record<string, string> = {
 };
 
 const buildTabs = (options: {billingEnabled: boolean; smtpEnabled: boolean}): Tab[] => {
+  // billingEnabled here means the tab is shown: Stripe billing, or manual invoicing.
   const {billingEnabled, smtpEnabled} = options;
   const allTabs: Tab[] = [
     {id: 'general', label: 'General', icon: SettingsIcon},
@@ -125,6 +126,7 @@ export default function Settings() {
   const {securityMetrics, isLoading: isLoadingSecurityMetrics} = useProjectSecurity(activeProject?.id);
 
   const billingEnabled = config?.features.billing.enabled ?? false;
+  const manualBilling = config?.features.billing.mode === 'manual';
   const billingPause = activeProject?.disabled ? BILLING_PAUSE_COPY[activeProject.disabledReason ?? ''] : undefined;
   const smtpEnabled = config?.features.smtp.enabled ?? false;
   const trackingToggleEnabled = config?.features.email.trackingToggleEnabled ?? false;
@@ -391,7 +393,7 @@ export default function Settings() {
           {/* Tabs */}
           <Tabs value={currentTab} onValueChange={handleTabChange} className="max-w-4xl">
             <TabsList>
-              {buildTabs({billingEnabled, smtpEnabled}).map(tab => {
+              {buildTabs({billingEnabled: billingEnabled || manualBilling, smtpEnabled}).map(tab => {
                 const Icon = tab.icon;
                 return (
                   <TabsTrigger key={tab.id} value={tab.id} className="flex items-center gap-2" title={tab.label}>
@@ -669,7 +671,22 @@ export default function Settings() {
                         )}
                       </AnimatePresence>
 
-                      {activeProject.subscription ? (
+                      {manualBilling ? (
+                        // Manual billing: no checkout or portal, invoices are issued by the operator
+                        <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-lg">
+                          <div className="flex items-center gap-2 text-neutral-800 mb-2">
+                            <CreditCard className="h-5 w-5" />
+                            <span className="font-medium">
+                              {activeProject.plan === 'PAID' ? 'Paid plan' : 'Free plan'}
+                            </span>
+                          </div>
+                          <p className="text-sm text-neutral-600">
+                            {activeProject.plan === 'PAID'
+                              ? 'This project is billed by invoice each month. Invoices are emailed to the project owner.'
+                              : 'This project is on the free plan. To move to a paid plan, which is billed by invoice, contact support.'}
+                          </p>
+                        </div>
+                      ) : activeProject.subscription ? (
                         // Has subscription - show billing portal button
                         <div className="space-y-4">
                           {billingPause ? (
@@ -778,19 +795,21 @@ export default function Settings() {
                 {/* Billing Limits */}
                 <BillingLimits
                   projectId={activeProject.id}
-                  tier={activeProject.subscription ? 'paid' : 'free'}
-                  billingEnabled={billingEnabled}
+                  tier={(manualBilling ? activeProject.plan === 'PAID' : !!activeProject.subscription) ? 'paid' : 'free'}
+                  billingEnabled={billingEnabled || manualBilling}
                 />
 
                 {/* Current Month Consumption */}
                 <BillingConsumption projectId={activeProject.id} hasSubscription={!!activeProject.subscription} />
 
                 {/* Past Invoices */}
-                <BillingInvoices
-                  projectId={activeProject.id}
-                  hasSubscription={!!activeProject.subscription}
-                  onManageBilling={handleManageBilling}
-                />
+                {!manualBilling && (
+                  <BillingInvoices
+                    projectId={activeProject.id}
+                    hasSubscription={!!activeProject.subscription}
+                    onManageBilling={handleManageBilling}
+                  />
+                )}
               </div>
             </TabsContent>
 

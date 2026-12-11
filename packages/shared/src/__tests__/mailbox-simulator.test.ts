@@ -16,6 +16,13 @@ describe('isMailboxSimulatorAddress', () => {
     }
   });
 
+  it('recognises the Kumo simulator domain', () => {
+    expect(isMailboxSimulatorAddress('success@simulator.kumo.invalid')).toBe(true);
+    expect(isMailboxSimulatorAddress('bounce@simulator.kumo.invalid')).toBe(true);
+    expect(isMailboxSimulatorAddress('complaint@Simulator.Kumo.Invalid')).toBe(true);
+    expect(isMailboxSimulatorAddress('bounce@simulator.kumo.invalid.example.org')).toBe(false);
+  });
+
   it('recognises labelled addresses', () => {
     // The documented way to tell several simulated bounces apart.
     expect(isMailboxSimulatorAddress('bounce+test@simulator.amazonses.com')).toBe(true);

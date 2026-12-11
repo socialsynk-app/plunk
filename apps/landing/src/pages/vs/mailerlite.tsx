@@ -2,18 +2,18 @@ import React from 'react';
 
 import {ComparisonPage} from '../../components';
 import type {Comparison} from '../../components';
+import {BRAND} from '../../lib/brand';
 
 const comparison: Comparison = {
   slug: 'mailerlite',
   name: 'MailerLite',
   seo: {
-    title: 'MailerLite Alternative: Open-Source & Self-Hostable | Plunk',
+    title: `MailerLite Alternative: Open-Source & Pay Per Email | ${BRAND}`,
     description:
-      'The truly developer-first MailerLite alternative. Open-source, self-hostable, pay per email not per subscriber. Modern API, full transparency.',
-    ogTitle: 'MailerLite Alternative: Open-Source & Self-Hostable | Plunk',
-    ogDescription:
-      'The truly developer-first MailerLite alternative. Open-source, self-hostable, pay per email not per subscriber.',
-    ogImageTitle: 'MailerLite Alternative: Open-Source & Self-Hostable',
+      'The truly developer-first MailerLite alternative. Open-source, pay per email not per subscriber. Modern API, full transparency.',
+    ogTitle: `MailerLite Alternative: Open-Source & Pay Per Email | ${BRAND}`,
+    ogDescription: 'The truly developer-first MailerLite alternative. Open-source, pay per email not per subscriber.',
+    ogImageTitle: 'MailerLite Alternative: Open-Source & Pay Per Email',
   },
   headline: (
     <>
@@ -22,18 +22,17 @@ const comparison: Comparison = {
       that bills per email
     </>
   ),
-  summary:
-    'MailerLite is a marketing platform priced by how many subscribers you store. Plunk charges for the emails you send instead, so contacts are free, and it is open source with the option to self-host.',
+  summary: `MailerLite is a marketing platform priced by how many subscribers you store. ${BRAND} charges for the emails you send instead, so contacts are free, and it is open source.`,
   differences: [
     {
       kind: 'pricing',
       title: 'Pay per email, not per subscriber',
-      copy: 'MailerLite plans grow with your subscriber count. Plunk only bills emails sent, so a large list you email now and then stays cheap.',
+      copy: `MailerLite plans grow with your subscriber count. ${BRAND} only bills emails sent, so a large list you email now and then stays cheap.`,
     },
     {
       kind: 'ownership',
       title: 'Open source, and yours to host',
-      copy: 'Plunk is AGPL-3.0 and runs on your own servers with Docker, or on our cloud. MailerLite is proprietary and cloud-only.',
+      copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. MailerLite is proprietary.`,
     },
     {
       kind: 'setup',
@@ -44,7 +43,7 @@ const comparison: Comparison = {
   choosePlunk: [
     'You have a large list and do not want to pay for every subscriber',
     'You keep email templates in code and send through an API',
-    'You want open source, with the option to self-host',
+    'You want open-source code you can read and audit',
   ],
   chooseThem: [
     'You want an advanced drag-and-drop builder for your marketers',
@@ -54,8 +53,7 @@ const comparison: Comparison = {
   table: [
     {feature: 'Pricing model', plunk: 'Pay per email', competitor: 'Pay per subscriber'},
     {feature: 'Open source', plunk: true, competitor: false},
-    {feature: 'Self-hostable', plunk: true, competitor: false},
-    {feature: 'Free tier', plunk: '1,000 emails/month', competitor: '250 subscribers'},
+    {feature: 'Free tier', plunk: '3,000 emails/month', competitor: '250 subscribers'},
     {feature: 'Transactional emails', plunk: true, competitor: 'Separate product (MailerSend)'},
     {feature: 'Marketing campaigns', plunk: true, competitor: true},
     {feature: 'Workflow automation', plunk: true, competitor: true},
@@ -64,29 +62,20 @@ const comparison: Comparison = {
   ],
   faqs: [
     {
-      question: 'What is the main difference between Plunk and MailerLite?',
-      answer:
-        "The main difference is that Plunk is open-source and self-hostable, while MailerLite is proprietary SaaS. Plunk uses pay-per-email pricing versus MailerLite's pay-per-subscriber model. Both are developer-friendly, but Plunk is API-first with full code transparency, while MailerLite focuses more on visual email builders with good API support.",
+      question: `What is the main difference between ${BRAND} and MailerLite?`,
+      answer: `The main difference is that ${BRAND} is open-source, while MailerLite is proprietary SaaS. ${BRAND} uses pay-per-email pricing versus MailerLite's pay-per-subscriber model. Both are developer-friendly, but ${BRAND} is API-first with full code transparency, while MailerLite focuses more on visual email builders with good API support.`,
     },
     {
-      question: 'Is Plunk more expensive than MailerLite?',
-      answer:
-        'It depends on your usage pattern. MailerLite charges based on subscriber count (paid plans start at $12/month), while Plunk charges per email sent. If you have a large subscriber list but send infrequently, Plunk is typically cheaper. If you email your entire list frequently, costs are similar. The key difference is predictability: Plunk only charges for actual usage.',
+      question: `Is ${BRAND} more expensive than MailerLite?`,
+      answer: `It depends on your usage pattern. MailerLite charges based on subscriber count (paid plans start at $12/month), while ${BRAND} charges per email sent. If you have a large subscriber list but send infrequently, ${BRAND} is typically cheaper. If you email your entire list frequently, costs are similar. The key difference is predictability: ${BRAND} only charges for actual usage.`,
     },
     {
-      question: 'Can I self-host Plunk unlike MailerLite?',
-      answer:
-        'Yes. Plunk is open-source (AGPL-3.0) and can be self-hosted using Docker. This gives you full control over your data, infrastructure costs, and compliance requirements. MailerLite is cloud-only with no self-hosting option. Self-hosting is ideal for privacy-sensitive use cases or cost optimization at scale.',
+      question: `Does ${BRAND} have a drag-and-drop builder like MailerLite?`,
+      answer: `${BRAND} has a visual editor and an HTML editor side by side, with contact fields and fallbacks. MailerLite excels at visual drag-and-drop building for non-technical users. If you're a developer who prefers code-based templates, ${BRAND} is better. If you need rich visual builders for marketers, MailerLite is better.`,
     },
     {
-      question: 'Does Plunk have a drag-and-drop builder like MailerLite?',
-      answer:
-        "Plunk has a visual editor and an HTML editor side by side, with contact fields and fallbacks. MailerLite excels at visual drag-and-drop building for non-technical users. If you're a developer who prefers code-based templates, Plunk is better. If you need rich visual builders for marketers, MailerLite is better.",
-    },
-    {
-      question: "How does Plunk's API compare to MailerLite?",
-      answer:
-        "Both have modern REST APIs, but Plunk's API is designed with developers as the primary user. Plunk prioritizes API-first workflows, making it easier to integrate email into your application. MailerLite has a good API but is built UI-first with API as secondary. For programmatic email sending and automation, Plunk offers a superior developer experience.",
+      question: `How does ${BRAND}'s API compare to MailerLite?`,
+      answer: `Both have modern REST APIs, but ${BRAND}'s API is designed with developers as the primary user. ${BRAND} prioritizes API-first workflows, making it easier to integrate email into your application. MailerLite has a good API but is built UI-first with API as secondary. For programmatic email sending and automation, ${BRAND} offers a superior developer experience.`,
     },
   ],
   cta: {title: 'Grow your list without growing your bill.'},

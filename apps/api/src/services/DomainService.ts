@@ -2,10 +2,27 @@ import React from 'react';
 import signale from 'signale';
 import {getDomain} from 'tldts';
 import {DomainUnverifiedEmail, DomainVerifiedEmail, sendPlatformEmail} from '@plunk/email';
-import {DASHBOARD_URI, LANDING_URI} from '../app/constants.js';
+import {
+  DASHBOARD_URI,
+  DKIM_PUBLIC_KEY,
+  DKIM_SELECTOR,
+  KUMO_BOUNCE_MX,
+  KUMO_EGRESS_IPS,
+  KUMO_SPF_INCLUDE,
+  LANDING_URI,
+  MAIL_FROM_SUBDOMAIN,
+  MAIL_TRANSPORT,
+} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {redis, wrapRedis} from '../database/redis.js';
-import {HttpException} from '../exceptions/index.js';
+import {ErrorCode, HttpException} from '../exceptions/index.js';
+import {
+  assertDkimPublicKey,
+  buildSpfRecord,
+  DnsTemporaryError,
+  domainDnsMatches,
+  lookupDomainDns,
+} from './domainDns.js';
 import {Keys} from './keys.js';
 import {MembershipService} from './MembershipService.js';
 import {NtfyService} from './NtfyService.js';
@@ -42,6 +59,10 @@ export class DomainService {
    * Add a new domain to a project and start verification
    */
   public static async addDomain(projectId: string, domain: string) {
+    if (MAIL_TRANSPORT === 'kumo') {
+      return this.addKumoDomain(projectId, domain);
+    }
+
     // Start verification process with AWS SES
     const dkimTokens = await verifyDomain(domain);
 
@@ -70,6 +91,10 @@ export class DomainService {
    * Check verification status for a domain
    */
   public static async checkVerification(domainId: string) {
+    if (MAIL_TRANSPORT === 'kumo') {
+      return this.checkKumoVerification(domainId);
+    }
+
     const domain = await prisma.domain.findUnique({where: {id: domainId}});
 
     if (!domain) {
@@ -300,26 +325,31 @@ export class DomainService {
 
     await prisma.domain.delete({where: {id: domainId}});
 
-    // Check if this domain is still attached to another project
-    const domainExistsElsewhere = await prisma.domain.findFirst({
-      where: {
-        domain: domainName,
-      },
-    });
-
-    // If domain is not used by any other project, remove it from AWS SES
-    if (!domainExistsElsewhere) {
-      try {
-        await deleteIdentity(domainName);
-        signale.info(`[DOMAIN] Removed AWS SES identity for ${domainName} (no longer used by any project)`);
-      } catch (error) {
-        // Log error but don't fail the domain removal if AWS cleanup fails
-        signale.error(`[DOMAIN] Failed to remove AWS SES identity for ${domainName}:`, error);
-      }
+    if (MAIL_TRANSPORT === 'kumo') {
+      // The row is gone. The one private key on the MTA is shared, so it stays.
+      signale.info(`[DOMAIN] Removed ${domainName}. The shared DKIM key stays on the MTA.`);
     } else {
-      signale.info(
-        `[DOMAIN] Keeping AWS SES identity for ${domainName} (still used by project ${domainExistsElsewhere.projectId})`,
-      );
+      // Check if this domain is still attached to another project
+      const domainExistsElsewhere = await prisma.domain.findFirst({
+        where: {
+          domain: domainName,
+        },
+      });
+
+      // If domain is not used by any other project, remove it from AWS SES
+      if (!domainExistsElsewhere) {
+        try {
+          await deleteIdentity(domainName);
+          signale.info(`[DOMAIN] Removed AWS SES identity for ${domainName} (no longer used by any project)`);
+        } catch (error) {
+          // Log error but don't fail the domain removal if AWS cleanup fails
+          signale.error(`[DOMAIN] Failed to remove AWS SES identity for ${domainName}:`, error);
+        }
+      } else {
+        signale.info(
+          `[DOMAIN] Keeping AWS SES identity for ${domainName} (still used by project ${domainExistsElsewhere.projectId})`,
+        );
+      }
     }
 
     // Send notification about domain removal
@@ -378,6 +408,15 @@ export class DomainService {
       );
     }
 
+    // An operator can switch a domain off; nothing may send from it until it is switched back on
+    if (domain.disabled) {
+      throw new HttpException(
+        403,
+        `Domain "${domainName}" has been disabled. Please contact support.`,
+        ErrorCode.FORBIDDEN,
+      );
+    }
+
     // Verify domain is verified
     if (!domain.verified) {
       throw new HttpException(
@@ -387,6 +426,157 @@ export class DomainService {
     }
 
     return domain;
+  }
+
+  /**
+   * Store the domain and nothing else. Kumo already holds the one private key.
+   * The dashboard shows that key's public TXT; no per-domain key is generated.
+   */
+  private static async addKumoDomain(projectId: string, domain: string) {
+    assertDkimPublicKey(DKIM_PUBLIC_KEY);
+
+    const newDomain = await prisma.domain.create({
+      data: {
+        projectId,
+        domain,
+        verified: false,
+      },
+      include: {
+        project: {
+          select: {name: true},
+        },
+      },
+    });
+
+    await NtfyService.notifyDomainAdded(domain, newDomain.project.name, projectId);
+
+    return newDomain;
+  }
+
+  /**
+   * Compare DNS with the shared public key, the MAIL FROM SPF, and the bounce MX.
+   * A temporary resolver failure leaves the current flag in place.
+   */
+  private static async checkKumoVerification(domainId: string) {
+    const domain = await prisma.domain.findUnique({
+      where: {id: domainId},
+      include: {
+        project: {
+          select: {name: true, id: true},
+        },
+      },
+    });
+
+    if (!domain) {
+      throw new Error('Domain not found');
+    }
+
+    let verified = domain.verified;
+    try {
+      const answers = await lookupDomainDns(domain.domain, DKIM_SELECTOR, MAIL_FROM_SUBDOMAIN);
+      verified = domainDnsMatches(answers, {
+        publicKey: DKIM_PUBLIC_KEY,
+        spf: buildSpfRecord(KUMO_SPF_INCLUDE, KUMO_EGRESS_IPS),
+        bounceMx: KUMO_BOUNCE_MX,
+      }).verified;
+    } catch (error) {
+      if (error instanceof DnsTemporaryError) {
+        signale.warn(`[DOMAIN-SERVICE] DNS lookup failed for ${domain.domain}; leaving verification unchanged`);
+        return {
+          domain: domain.domain,
+          tokens: null,
+          status: domain.verified ? 'Success' : 'Pending',
+          verified: domain.verified,
+        };
+      }
+      throw error;
+    }
+
+    if (verified !== domain.verified) {
+      await prisma.domain.update({
+        where: {id: domainId},
+        data: {verified},
+      });
+      await redis.del(Keys.Domain.id(domainId));
+      await redis.del(Keys.Domain.project(domain.projectId));
+
+      if (verified) {
+        await this.notifyVerified(domainId, domain.domain, domain.project);
+      } else {
+        await this.notifyUnverified(domainId, domain.domain, domain.project);
+      }
+    }
+
+    return {
+      domain: domain.domain,
+      tokens: null,
+      status: verified ? 'Success' : 'Pending',
+      verified,
+    };
+  }
+
+  private static async notifyVerified(domainId: string, domainName: string, project: {id: string; name: string}) {
+    try {
+      await NtfyService.notifyDomainVerified(domainName, project.name, project.id);
+    } catch (error) {
+      signale.error('[DOMAIN-SERVICE] Failed to notify domain verified:', error);
+    }
+
+    try {
+      const cacheKey = Keys.Domain.verifiedEmail(domainId);
+      const ttl = 604800;
+      const wasSet = await redis.set(cacheKey, '1', 'EX', ttl, 'NX');
+      if (wasSet) {
+        const members = await MembershipService.getMembers(project.id);
+        const emails = members.map(m => m.email);
+        if (emails.length > 0) {
+          const template = React.createElement(DomainVerifiedEmail, {
+            projectName: project.name,
+            projectId: project.id,
+            domain: domainName,
+            dashboardUrl: DASHBOARD_URI,
+            landingUrl: LANDING_URI,
+          });
+          await Promise.all(emails.map(email => sendPlatformEmail(email, 'Domain Verified Successfully', template)));
+        }
+      }
+    } catch (emailError) {
+      signale.error('[DOMAIN-EMAIL] Failed to send domain verified email:', emailError);
+    }
+  }
+
+  private static async notifyUnverified(domainId: string, domainName: string, project: {id: string; name: string}) {
+    try {
+      await NtfyService.notifyDomainVerificationFailed(domainName, project.name, project.id);
+    } catch (error) {
+      signale.error('[DOMAIN-SERVICE] Failed to notify domain verification failed:', error);
+    }
+
+    try {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const cacheKey = Keys.Domain.unverifiedEmail(domainId, year, month);
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const ttl = Math.floor((endOfMonth.getTime() - now.getTime()) / 1000);
+      const wasSet = await redis.set(cacheKey, '1', 'EX', ttl, 'NX');
+      if (wasSet) {
+        const members = await MembershipService.getMembers(project.id);
+        const emails = members.map(m => m.email);
+        if (emails.length > 0) {
+          const template = React.createElement(DomainUnverifiedEmail, {
+            projectName: project.name,
+            projectId: project.id,
+            domain: domainName,
+            dashboardUrl: DASHBOARD_URI,
+            landingUrl: LANDING_URI,
+          });
+          await Promise.all(emails.map(email => sendPlatformEmail(email, 'Domain Verification Failed', template)));
+        }
+      }
+    } catch (emailError) {
+      signale.error('[DOMAIN-EMAIL] Failed to send domain unverified email:', emailError);
+    }
   }
 
   /**
