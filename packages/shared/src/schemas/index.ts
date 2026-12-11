@@ -3,12 +3,15 @@ import type {FilterCondition, FilterGroup} from '@plunk/types';
 import {CONTACT_SUBSCRIPTION_STATUSES, SNOOZE_DURATIONS} from '@plunk/types';
 import {z} from 'zod';
 
+import {API_KEY_RESOURCES, API_KEY_ROLL_WINDOWS} from '../api-key-permissions.js';
+import type {ApiKeyPermissions} from '../api-key-permissions.js';
 import {
   MAX_SCHEDULE_DAYS,
   MAX_THROTTLE_WINDOW_SECONDS,
   MIN_THROTTLE_WINDOW_SECONDS,
   parseDuration,
 } from '../delivery.js';
+import {normalizeDomain} from '../domain.js';
 
 const literalSchema = z.union([z.string(), z.number(), z.boolean(), z.null(), z.date()]);
 type Literal = z.infer<typeof literalSchema>;
@@ -48,14 +51,23 @@ export const UtilitySchemas = {
   }),
 } as const;
 
+/**
+ * A second-factor answer: a 6-digit authenticator code or a recovery code (xxxxx-xxxxx). The API
+ * tells them apart by shape, so one field accepts both.
+ */
+const mfaCode = z.string().trim().min(6, 'Enter the code from your authenticator app').max(32, 'That code is too long');
+
 export const AuthenticationSchemas = {
   login: z.object({
     email,
     password: z.string().min(6),
+    // Cloudflare Turnstile token; only checked when the instance has Turnstile configured
+    captchaToken: z.string().optional(),
   }),
   signup: z.object({
     email,
     password: z.string().min(6),
+    captchaToken: z.string().optional(),
   }),
   verifyEmail: z.object({
     token: z.string().length(64, 'Invalid verification token'),
@@ -67,12 +79,31 @@ export const AuthenticationSchemas = {
     token: z.string().length(64, 'Invalid reset token'),
     newPassword: z.string().min(6, 'Password must be at least 6 characters'),
   }),
+  loginMfa: z.object({
+    challenge: z.string().length(64, 'Your sign-in expired. Log in again.'),
+    code: mfaCode,
+  }),
 } as const;
 
 export const UserSchemas = {
   changePassword: z.object({
     currentPassword: z.string().min(1, 'Enter your current password'),
     newPassword: z.string().min(6, 'Password must be at least 6 characters'),
+  }),
+  mfaTotpStart: z.object({
+    password: z.string().min(1, 'Enter your password'),
+  }),
+  /** Confirms a new authenticator app with its first code. */
+  mfaTotpVerify: z.object({
+    code: z
+      .string()
+      .transform(value => value.replace(/\s/g, ''))
+      .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your app')),
+  }),
+  /** Re-authentication for turning 2FA off or replacing recovery codes. */
+  mfaConfirm: z.object({
+    password: z.string().min(1, 'Enter your password'),
+    code: mfaCode,
   }),
 } as const;
 
@@ -228,14 +259,10 @@ export const TemplateSchemas = {
     replyTo: email.nullish(),
     type: z.nativeEnum(TemplateType).optional(),
   }),
-  // Bulk operation payload for POST /templates/bulk-update.
-  //
-  // Currently the only supported operation is `delete: true` (bulk delete).
-  // The schema is intentionally kept open-ended so future tag-related fields
-  // (e.g. `addTags?: string[]`, `removeTags?: string[]`) can stack onto the
-  // same endpoint once a `Template.tags` column exists — without changing the
-  // request shape callers already depend on. Keep this as the single source of
-  // truth for what bulk operations the endpoint accepts.
+  // Bulk operation payload for POST /templates/bulk-update. The only supported
+  // operation is `delete: true`; the object shape lets further operations stack onto
+  // the same endpoint without changing the request callers already depend on. Keep
+  // this as the single source of truth for what the endpoint accepts.
   bulkUpdate: z.object({
     ids: z.array(uuid).min(1).max(1000),
     delete: z.boolean().optional(),
@@ -304,12 +331,8 @@ export const WorkflowSchemas = {
     contactId: uuid,
     context: jsonSchema.optional(),
   }),
-  // Bulk operation payload for POST /workflows/bulk-update.
-  //
-  // Currently the only supported operation is `delete: true` (bulk delete).
-  // Mirrors `TemplateSchemas.bulkUpdate` and is intentionally kept open-ended so
-  // future bulk operations (e.g. enable/disable) can stack onto the same
-  // endpoint without changing the request shape callers already depend on.
+  // Bulk operation payload for POST /workflows/bulk-update. The only supported
+  // operation is `delete: true`; mirrors `TemplateSchemas.bulkUpdate`.
   bulkUpdate: z.object({
     ids: z.array(uuid).min(1).max(1000),
     delete: z.boolean().optional(),
@@ -326,7 +349,6 @@ export const WorkflowStepConfigSchemas = {
       })
       .refine(
         data => {
-          // If type is CUSTOM, customEmail must be provided
           if (data.type === 'CUSTOM') {
             return !!data.customEmail;
           }
@@ -345,7 +367,6 @@ export const WorkflowStepConfigSchemas = {
     })
     .refine(
       data => {
-        // Max 365 days
         const maxMinutes = 365 * 24 * 60;
         const maxHours = 365 * 24;
         const maxDays = 365;
@@ -434,11 +455,10 @@ export const DomainSchemas = {
     projectId: uuid,
     domain: z
       .string()
-      .min(3)
-      .max(253)
+      .transform(normalizeDomain)
+      .pipe(z.string().min(3).max(253))
       .refine(
         value => {
-          // Basic domain validation regex
           const domainRegex = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/i;
           return domainRegex.test(value);
         },
@@ -625,15 +645,13 @@ export const ActionSchemas = {
       to: z.union([
         email, // Simple email string (backward compatible)
         z.object({
-          // Object with name and email
           name: z.string().optional(),
           email: email,
         }),
         z.array(
           z.union([
-            email, // Array of email strings
+            email,
             z.object({
-              // Array of objects with name and email
               name: z.string().optional(),
               email: email,
             }),
@@ -650,7 +668,6 @@ export const ActionSchemas = {
           [
             email, // Simple email string (backward compatible)
             z.object({
-              // Object with name and email
               name: z.string().regex(/^[^\r\n]*$/, 'Name contains invalid characters').optional(),
               email: email,
             }),
@@ -681,7 +698,12 @@ export const ActionSchemas = {
           z.object({
             filename: z.string().min(1).max(255).regex(/^[^\r\n"]+$/, 'Filename contains invalid characters'),
             content: z.string().min(1), // Base64 encoded file content
-            contentType: z.string().min(1).max(255),
+            // Goes verbatim into the part's Content-Type header, so a line break would inject headers
+            contentType: z
+              .string()
+              .min(1)
+              .max(255)
+              .regex(/^[^\x00-\x1f\x7f]+$/, 'Content type contains invalid characters'),
             contentId: z
               .string()
               .min(1)
@@ -700,7 +722,6 @@ export const ActionSchemas = {
       delivery: DeliverySchemas.delivery.optional(),
     })
     .superRefine((data, ctx) => {
-      // Validate that either template or subject+body are provided
       if (!data.template && !(data.subject && data.body)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -720,7 +741,6 @@ export const ActionSchemas = {
         });
       }
 
-      // Validate total attachment size
       if (data.attachments && data.attachments.length > 0) {
         const maxSizeMb = Number(process.env['MAX_ATTACHMENT_SIZE_MB'] ?? 10);
         const maxBase64Length = Math.floor((maxSizeMb * 1024 * 1024 * 4) / 3);
@@ -755,5 +775,78 @@ export const MembershipSchemas = {
   }),
   updateRole: z.object({
     role: z.enum(['ADMIN', 'MEMBER']),
+  }),
+} as const;
+
+const apiKeyName = z
+  .string()
+  .trim()
+  .min(1, 'Give the key a name')
+  .max(64, 'Use at most 64 characters')
+  .refine(val => !invisibleCharRegex.test(val), {message: 'Name contains invisible or formatting characters'});
+
+const apiKeyPermissions = z
+  .record(z.string(), z.enum(['read', 'write']))
+  .superRefine((value, ctx) => {
+    for (const [resource, level] of Object.entries(value)) {
+      const known = API_KEY_RESOURCES.find(r => r.id === resource);
+      if (!known) {
+        ctx.addIssue({code: z.ZodIssueCode.custom, message: `Unknown resource: ${resource}`});
+      } else if (!(known.levels as readonly string[]).includes(level)) {
+        ctx.addIssue({code: z.ZodIssueCode.custom, message: `${known.label} can only be set to read`});
+      }
+    }
+  })
+  .transform(value => value as ApiKeyPermissions);
+
+// An empty list would mean "no domain allowed"; refusing it keeps "all domains" an explicit null.
+const apiKeyDomainIds = z.array(uuid).min(1, 'Choose at least one domain').max(100);
+
+const requirePermissionsWhenCustom = (
+  value: {fullAccess?: boolean; permissions?: ApiKeyPermissions},
+  ctx: z.RefinementCtx,
+) => {
+  if (value.fullAccess === false && (!value.permissions || Object.keys(value.permissions).length === 0)) {
+    ctx.addIssue({code: z.ZodIssueCode.custom, path: ['permissions'], message: 'Give the key access to at least one resource'});
+  }
+};
+
+export const ApiKeySchemas = {
+  keyParams: z.object({
+    id: uuid,
+    keyId: uuid,
+  }),
+  list: z.object({
+    status: z.enum(['active', 'revoked']).default('active'),
+  }),
+  create: z
+    .object({
+      name: apiKeyName,
+      fullAccess: z.boolean().default(true),
+      permissions: apiKeyPermissions.optional(),
+      domainIds: apiKeyDomainIds.nullish(),
+      expiresAt: z.coerce
+        .date()
+        .refine(date => date.getTime() > Date.now(), {message: 'The expiry date must be in the future'})
+        .nullish(),
+    })
+    .superRefine(requirePermissionsWhenCustom),
+  update: z
+    .object({
+      name: apiKeyName.optional(),
+      fullAccess: z.boolean().optional(),
+      permissions: apiKeyPermissions.optional(),
+      // null lifts the domain limit; omit it to keep the current one
+      domainIds: apiKeyDomainIds.nullable().optional(),
+    })
+    .superRefine(requirePermissionsWhenCustom),
+  roll: z.object({
+    oldKeyExpiresIn: z.enum(API_KEY_ROLL_WINDOWS).default('24h'),
+  }),
+  revoke: z.object({
+    reason: z.string().trim().max(200, 'Use at most 200 characters').optional(),
+  }),
+  stepUp: z.object({
+    code: mfaCode,
   }),
 } as const;

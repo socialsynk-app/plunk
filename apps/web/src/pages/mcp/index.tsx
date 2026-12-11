@@ -1,7 +1,7 @@
-import {Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Switch} from '@plunk/ui';
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@plunk/ui';
 import {ExternalLink} from 'lucide-react';
 import {NextSeo} from 'next-seo';
-import {useState} from 'react';
+import Link from 'next/link';
 
 import {DashboardLayout} from '../../components/DashboardLayout';
 import {CodeTabs} from '../../components/onboarding/CodeTabs';
@@ -20,10 +20,9 @@ const CAPABILITIES: {title: string; body: string}[] = [
 
 export default function McpPage() {
   const {activeProject} = useActiveProject();
-  const [includeKey, setIncludeKey] = useState(false);
 
-  // The snippets carry the real key only when asked to, so the page is safe to screen-share by default.
-  const secret = includeKey && activeProject?.secret ? activeProject.secret : 'sk_your_secret_key';
+  // Secret keys are shown once, when they are created, so the snippet stays a placeholder.
+  const secret = 'sk_your_secret_key';
 
   const snippets = [
     {
@@ -71,22 +70,24 @@ export default function McpPage() {
             <CardHeader>
               <CardTitle>Connect an agent</CardTitle>
               <CardDescription>
-                The MCP server runs on your machine and talks to this project with its secret key.
+                The MCP server runs on your machine and talks to this project with a secret API key.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Switch id="include-key" checked={includeKey} onCheckedChange={setIncludeKey} />
-                <Label htmlFor="include-key" className="text-sm text-neutral-700">
-                  Fill in this project’s secret key
-                </Label>
-              </div>
+              <p className="text-sm text-neutral-700">
+                Create a key in{' '}
+                <Link href="/settings?tab=general#api-keys" className="font-medium text-neutral-900 underline">
+                  Settings → General → API keys
+                </Link>
+                , then paste it in place of <span className="font-mono">sk_your_secret_key</span>. The key is shown
+                only once.
+              </p>
               <div className="overflow-hidden rounded-lg border border-neutral-200">
                 <CodeTabs snippets={snippets} />
               </div>
               <p className="text-xs text-neutral-500">
-                Anyone with the secret key can send mail as this project. Before any send the agent asks you to
-                confirm. Use read-only if the agent should only look.
+                Anyone with the key can send mail as this project. Before any send the agent asks you to confirm. Use
+                read-only if the agent should only look.
               </p>
             </CardContent>
           </Card>
@@ -105,7 +106,7 @@ export default function McpPage() {
                 ))}
               </dl>
               <a
-                href={`${WIKI_URI}/guides/mcp-server`}
+                href={`${WIKI_URI}/mcp-server`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-900 hover:underline"

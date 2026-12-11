@@ -100,7 +100,7 @@ Every interaction flows into a single contact record — transactional, campaign
 | SendGrid | $2.00 |
 | Mailchimp | $4.00 |
 
-*Based on plans matching Plunk at 10,000 emails per month.*
+*Based on plans matching Plunk at 10,000 emails per month. Other providers' prices are as published in USD.*
 
 [Full pricing details](/pricing)
 
@@ -341,13 +341,13 @@ Plunk provides SMTP credentials so you can send emails from any application or f
 
 Connect Plunk to Claude, Cursor, and any Model Context Protocol client. Forty-five tools for transactional email, contacts, segments, campaigns, and workflows.
 
-[Get started free](https://next-app.useplunk.com/auth/signup) | [Documentation](https://docs.useplunk.com/guides/mcp-server)
+[Get started free](https://next-app.useplunk.com/auth/signup) | [Documentation](https://docs.useplunk.com/mcp-server)
 
 ---
 
 ## Setup
 
-The server is published as \`@plunk/mcp\`. You need a secret key (\`sk_…\`) from Settings → API Keys.
+The server is published as \`@plunk/mcp\`. You need a secret key (\`sk_plunk_…\`). Create one in Settings → General → API keys, with only the permissions the agent needs.
 
 \`\`\`bash
 claude mcp add plunk --env PLUNK_API_KEY=sk_your_key -- npx -y @plunk/mcp
@@ -381,9 +381,9 @@ Workflows are created disabled. The agent adds steps (emails, delays, yes/no and
 
 - **Sends ask you first.** Sending a campaign, or an email to more than one recipient, prompts you and shows the recipient count. Enabling a workflow that sends email asks too. The confirmation comes from you through your MCP client, not from the model.
 - **Read-only mode is structural.** With \`PLUNK_READ_ONLY=true\` the mutating tools are never registered, so they cannot be invoked at all.
-- **Account actions are out of reach.** Billing, project deletion, and key rotation require a dashboard session, so no tool can touch them.
+- **Account actions are out of reach.** Billing, project deletion, team members and API keys require a dashboard session, so no tool can touch them.
 
-[Back to features](/features) | [Pricing](/pricing) | [Documentation](https://docs.useplunk.com/guides/mcp-server)
+[Back to features](/features) | [Pricing](/pricing) | [Documentation](https://docs.useplunk.com/mcp-server)
 `,
   'changelog': changelogMarkdown(),
 };

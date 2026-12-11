@@ -19,9 +19,6 @@ import {
   htmlToPlainText,
 } from '../utils/mime.js';
 
-/**
- * AWS SES Client
- */
 export const ses = new SES({
   apiVersion: '2010-12-01',
   region: AWS_SES_REGION,
@@ -94,7 +91,17 @@ export interface SendRawEmailParams {
       }[]
     | null;
   tracking?: boolean;
+  /**
+   * Tags the message with its project. SES echoes message tags back in `mail.tags` on every
+   * event notification, so a bounce or complaint can still be charged to the project after
+   * the email row is gone -- deleting contacts or resetting a project cascades their emails.
+   * Only metered sends pass this: a bounce carrying the tag is counted against the project.
+   */
+  projectId?: string;
 }
+
+/** Message tag that carries the sending project; read back by the SES event webhook. */
+export const SES_PROJECT_TAG = 'plunk-project';
 
 /**
  * Break base64 content into fixed-width lines to comply with RFC 5322's line limit.
@@ -125,6 +132,14 @@ export function assembleRawMessage({
   headers,
   attachments,
 }: SendRawEmailParams): {rawMessage: string; destinations: string[]} {
+  // The API schema already refuses these, but attachments are stored and sent later by the
+  // worker, so rows written before that check (or by another caller) are checked here too.
+  for (const attachment of attachments ?? []) {
+    if ([attachment.filename, attachment.contentType, attachment.contentId ?? ''].some(v => /[\r\n]/.test(v))) {
+      throw new Error('Attachment header fields cannot contain line breaks');
+    }
+  }
+
   // Generate unique boundaries for multipart messages
   const altBoundary = `----=_AltPart_${Math.random().toString(36).substring(2)}`;
   const mixedBoundary = attachments?.some(a => (a.disposition ?? 'attachment') === 'attachment')
@@ -134,7 +149,6 @@ export function assembleRawMessage({
     ? `----=_RelatedPart_${Math.random().toString(36).substring(2)}`
     : null;
 
-  // Format To header with names if provided
   const toHeader = to
     .map(recipient => (typeof recipient === 'string' ? recipient : formatMailbox(recipient.name, recipient.email)))
     .join(',\n ');
@@ -142,7 +156,6 @@ export function assembleRawMessage({
   // Extract just email addresses for Destinations (SES requirement)
   const destinations = to.map(recipient => (typeof recipient === 'string' ? recipient : recipient.email));
 
-  // Determine root content type
   let rootContentType = `multipart/alternative; boundary="${altBoundary}"`;
   if (mixedBoundary) {
     rootContentType = `multipart/mixed; boundary="${mixedBoundary}"`;
@@ -157,7 +170,6 @@ export function assembleRawMessage({
   const extraHeaderLines = headers ? Object.entries(headers).map(([key, value]) => `${key}: ${value}`) : [];
   const extraHeaders = extraHeaderLines.length > 0 ? `\n${extraHeaderLines.join('\n')}` : '';
 
-  // Build raw MIME message
   let rawMessage = `From: ${formatMailbox(from.name, from.email)}
 To: ${toHeader}
 Reply-To: ${reply || from.email}
@@ -167,7 +179,6 @@ Content-Type: ${rootContentType}${extraHeaders}
 
 `;
 
-  // building the body
   if (mixedBoundary) {
     rawMessage += `--${mixedBoundary}\n`;
     if (relatedBoundary) {
@@ -264,6 +275,7 @@ export async function sendRawEmail(params: SendRawEmailParams): Promise<{message
       Data: new TextEncoder().encode(rawMessage),
     },
     Source: params.from.email,
+    ...(params.projectId && {Tags: [{Name: SES_PROJECT_TAG, Value: params.projectId}]}),
   });
 
   if (!response.MessageId) {
@@ -291,7 +303,6 @@ export const getIdentities = async (domains: string[]): Promise<{domain: string;
  * Verify a domain and get DKIM tokens for DNS configuration
  */
 export const verifyDomain = async (domain: string): Promise<string[]> => {
-  // Verify DKIM for the domain
   const DKIM = await ses.verifyDomainDkim({Domain: domain});
 
   // Set custom MAIL FROM domain. The subdomain defaults to `plunk` and can be
@@ -306,9 +317,6 @@ export const verifyDomain = async (domain: string): Promise<string[]> => {
   return DKIM.DkimTokens ?? [];
 };
 
-/**
- * Get DKIM verification attributes for a domain
- */
 export const getDomainVerificationAttributes = async (domain: string) => {
   const attributes = await ses.getIdentityDkimAttributes({
     Identities: [domain],
@@ -341,6 +349,33 @@ export const getDomainVerificationAttributes = async (domain: string) => {
 };
 
 /**
+ * DKIM and custom MAIL FROM status for up to 100 domains in two SES calls. A domain SES doesn't
+ * know is absent from the result.
+ */
+export const getDomainAuthentication = async (
+  domains: string[],
+): Promise<Map<string, {dkim: string; mailFrom: string | null}>> => {
+  const result = new Map<string, {dkim: string; mailFrom: string | null}>();
+  if (domains.length === 0) return result;
+
+  const [dkim, mailFrom] = await Promise.all([
+    ses.getIdentityDkimAttributes({Identities: domains}),
+    ses.getIdentityMailFromDomainAttributes({Identities: domains}),
+  ]);
+
+  for (const [domain, attributes] of Object.entries(dkim.DkimAttributes ?? {})) {
+    const mailFromAttributes = mailFrom.MailFromDomainAttributes?.[domain];
+    result.set(domain, {
+      dkim: attributes.DkimVerificationStatus ?? 'NotStarted',
+      // A MAIL FROM domain that was never set has no status at all.
+      mailFrom: mailFromAttributes?.MailFromDomain ? (mailFromAttributes.MailFromDomainStatus ?? 'Pending') : null,
+    });
+  }
+
+  return result;
+};
+
+/**
  * Disable bounce/complaint forwarding for a verified domain
  */
 export const disableFeedbackForwarding = async (domain: string): Promise<void> => {
@@ -350,9 +385,6 @@ export const disableFeedbackForwarding = async (domain: string): Promise<void> =
   });
 };
 
-/**
- * Delete a verified domain identity from AWS SES
- */
 export const deleteIdentity = async (domain: string): Promise<void> => {
   await ses.deleteIdentity({Identity: domain});
 };

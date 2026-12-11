@@ -24,13 +24,7 @@ const FOREIGN_TOPIC = 'arn:aws:sns:eu-north-1:999999999999:plunk-ses-events';
 
 /**
  * The SES event webhook, which is the only path that records delivery, opens, clicks, bounces
- * and complaints.
- *
- * It had no test coverage at all, while a second implementation of the same logic
- * (`EmailService.handleWebhookEvent`) had a thorough suite and no caller. That is how a campaign
- * came to report `delivered 0 · opened 0 · clicked 0 · bounced 0` across 3,086 recipients whose
- * email rows carried every one of those events: the tested code was not the running code. These
- * tests are aimed at the handler Express actually invokes.
+ * and complaints. These tests are aimed at the handler Express actually invokes.
  */
 describe('Webhooks - SES event notifications', () => {
   const prisma = getPrismaClient();
@@ -253,10 +247,9 @@ describe('Webhooks - SES event notifications', () => {
 
   describe('campaign counters', () => {
     /**
-     * The regression this suite exists for. Almost every open and click lands after the campaign
-     * has finalized, and `finalizeIfDone` returns early once the campaign is SENT -- so if the
-     * webhook does not mark the campaign, nothing ever recounts it and the stats endpoint reports
-     * zeros over email rows full of events.
+     * Almost every open and click lands after the campaign has finalized, and `finalizeIfDone`
+     * returns early once the campaign is SENT -- so if the webhook does not mark the campaign,
+     * nothing ever recounts it and the stats endpoint reports zeros over email rows full of events.
      */
     it('reconciles a finalized campaign after the sweep', async () => {
       const campaign = await factories.createCampaign({projectId, name: 'Finalized', status: 'SENT'});
@@ -308,9 +301,8 @@ describe('Webhooks - SES event notifications', () => {
   });
 
   /**
-   * A valid signature only proves AWS delivered a message. Anyone can create a topic in their
-   * own AWS account, subscribe this webhook to it and publish SES-shaped events, which AWS then
-   * signs. Only topics in the account Plunk sends from may be trusted.
+   * A valid signature only proves AWS delivered a message, not which account published it.
+   * Only topics in the account Plunk sends from may be trusted.
    */
   describe('SNS topic origin', () => {
     afterEach(() => {
@@ -440,12 +432,85 @@ describe('Webhooks - SES event notifications', () => {
     });
   });
   /**
+   * Deleting contacts or resetting a project cascades their emails, so a bounce or complaint
+   * can arrive for a row that is gone. The project travels on the SES message tag, and the
+   * event is still charged to it without the row.
+   */
+  describe('events for deleted emails', () => {
+    let enforce: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      enforce = vi.spyOn(SecurityService, 'checkAndEnforceSecurityLimits');
+    });
+
+    afterEach(() => {
+      enforce.mockRestore();
+    });
+
+    const tagged = (
+      eventType: string,
+      messageId: string,
+      extra: Record<string, unknown> = {},
+      destination = ['reader@example.com'],
+    ) => ({
+      eventType,
+      mail: {
+        messageId,
+        timestamp: new Date().toISOString(),
+        destination,
+        tags: {'plunk-project': [projectId]},
+      },
+      ...extra,
+    });
+
+    async function countedBounces() {
+      await SecurityService.invalidateCache(projectId);
+      const status = await SecurityService.getSecurityStatus(projectId);
+      return {bounces: status.twentyFourHour.bounces, complaints: status.twentyFourHour.complaints};
+    }
+
+    it('charges a permanent bounce to the project on the message tag', async () => {
+      const captured = await post(tagged('Bounce', `ses-gone-${projectId}`, {bounce: {bounceType: 'Permanent'}}));
+
+      expect(captured.status).toBe(200);
+      expect(enforce).toHaveBeenCalledWith(projectId, 'bounce');
+      expect(await countedBounces()).toEqual({bounces: 1, complaints: 0});
+    });
+
+    it('counts a redelivered complaint once', async () => {
+      const event = tagged('Complaint', `ses-gone-${projectId}`, {complaint: {}});
+
+      await post(event);
+      await post(event);
+
+      expect(enforce).toHaveBeenCalledTimes(1);
+      expect(await countedBounces()).toEqual({bounces: 0, complaints: 1});
+    });
+
+    it('does not count what the row path would not count', async () => {
+      await post(tagged('Bounce', `ses-transient-${projectId}`, {bounce: {bounceType: 'Transient'}}));
+      await post(
+        tagged('Complaint', `ses-suppressed-${projectId}`, {
+          complaint: {complaintSubType: 'OnAccountSuppressionList'},
+        }),
+      );
+      await post(
+        tagged('Bounce', `ses-simulated-${projectId}`, {bounce: {bounceType: 'Permanent'}}, [
+          'bounce@simulator.amazonses.com',
+        ]),
+      );
+
+      expect(enforce).not.toHaveBeenCalled();
+      expect(await countedBounces()).toEqual({bounces: 0, complaints: 0});
+    });
+  });
+
+  /**
    * Mail addressed to `@simulator.amazonses.com` is how AWS documents rehearsing bounce and
    * complaint handling. It never leaves AWS, and AWS keeps it out of its own bounce rates,
-   * complaint rates, quotas and reputation metrics -- so Plunk treating a simulated bounce
-   * as a reputation event meant a sender testing their integration could warn or disable
-   * their own project. The event itself is still fully processed; only the enforcement and
-   * the operator alert are skipped.
+   * complaint rates, quotas and reputation metrics, so a sender testing their integration must
+   * not be able to warn or disable their own project. The event itself is still fully
+   * processed; only the enforcement and the operator alert are skipped.
    */
   describe('SES mailbox simulator', () => {
     // These tests spy on the two services the handler is supposed to *not* call, and the
@@ -517,8 +582,7 @@ describe('Webhooks - SES event notifications', () => {
    * hours or days later. Reputation enforcement reads the rates by counting `bouncedAt` and
    * `complainedAt` rows, so a second copy of an old event leaves every number unchanged --
    * running the check on it could only re-disable a project over history it had already been
-   * judged against. That is what re-disabled a manually re-enabled project whose complaint
-   * count had not moved.
+   * judged against.
    */
   describe('duplicate SNS deliveries', () => {
     afterEach(() => {
@@ -594,6 +658,119 @@ describe('Webhooks - SES event notifications', () => {
       await post(notification('Bounce', 'ses-transient-bounce', {bounce: {bounceType: 'Transient'}}));
 
       expect(enforce).not.toHaveBeenCalled();
+    });
+  });
+
+  /**
+   * All projects share one SES account. An address on its suppression list makes SES drop every
+   * later send to it and answer with a Bounce or Complaint subtyped `OnAccountSuppressionList`.
+   * The recipient did nothing, so these must not read as new complaints.
+   */
+
+  describe('SES account suppression list', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('does not count a suppression-list complaint, but unsubscribes and explains it', async () => {
+      const enforce = vi.spyOn(SecurityService, 'checkAndEnforceSecurityLimits').mockResolvedValue();
+      const notify = vi.spyOn(NtfyService, 'notifyEmailComplaint').mockResolvedValue(undefined);
+      const email = await sentEmail('ses-suppressed-complaint');
+
+      const captured = await post(
+        notification('Complaint', 'ses-suppressed-complaint', {
+          complaint: {complaintSubType: 'OnAccountSuppressionList', complainedRecipients: []},
+        }),
+      );
+      expect(captured.status).toBe(200);
+
+      const updated = await prisma.email.findUnique({where: {id: email.id}});
+      expect(updated?.status).toBe(EmailStatus.SENT);
+      expect(updated?.complainedAt).toBeNull();
+
+      const contact = await prisma.contact.findUnique({where: {id: contactId}});
+      expect(contact?.subscribed).toBe(false);
+
+      const event = await prisma.event.findFirst({where: {emailId: email.id, name: 'email.complaint'}});
+      expect(event?.data).toMatchObject({complaintSubType: 'OnAccountSuppressionList', suppressedByProvider: true});
+
+      expect(enforce).not.toHaveBeenCalled();
+      expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('does not count a suppression-list bounce toward the bounce rate', async () => {
+      const enforce = vi.spyOn(SecurityService, 'checkAndEnforceSecurityLimits').mockResolvedValue();
+      const notify = vi.spyOn(NtfyService, 'notifyEmailBounce').mockResolvedValue(undefined);
+      const email = await sentEmail('ses-suppressed-bounce');
+
+      await post(
+        notification('Bounce', 'ses-suppressed-bounce', {
+          bounce: {bounceType: 'Permanent', bounceSubType: 'OnAccountSuppressionList'},
+        }),
+      );
+
+      const updated = await prisma.email.findUnique({where: {id: email.id}});
+      expect(updated?.status).toBe(EmailStatus.SENT);
+      expect(updated?.bouncedAt).toBeNull();
+
+      const contact = await prisma.contact.findUnique({where: {id: contactId}});
+      expect(contact?.subscribed).toBe(false);
+
+      const event = await prisma.event.findFirst({where: {emailId: email.id, name: 'email.bounce'}});
+      expect(event?.data).toMatchObject({bounceSubType: 'OnAccountSuppressionList', suppressedByProvider: true});
+
+      expect(enforce).not.toHaveBeenCalled();
+      expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('still counts a real complaint and keeps what the provider reported', async () => {
+      const enforce = vi.spyOn(SecurityService, 'checkAndEnforceSecurityLimits').mockResolvedValue();
+      const email = await sentEmail('ses-real-complaint');
+
+      await post(
+        notification('Complaint', 'ses-real-complaint', {
+          complaint: {
+            complaintSubType: null,
+            complaintFeedbackType: 'abuse',
+            userAgent: 'Microsoft Junk Mail Reporting Program',
+            feedbackId: 'feedback-1',
+            arrivalDate: '2026-11-07T10:00:00.000Z',
+          },
+        }),
+      );
+
+      const updated = await prisma.email.findUnique({where: {id: email.id}});
+      expect(updated?.status).toBe(EmailStatus.COMPLAINED);
+      expect(updated?.complainedAt).not.toBeNull();
+
+      const event = await prisma.event.findFirst({where: {emailId: email.id, name: 'email.complaint'}});
+      expect(event?.data).toMatchObject({
+        complaintSubType: null,
+        complaintFeedbackType: 'abuse',
+        userAgent: 'Microsoft Junk Mail Reporting Program',
+        feedbackId: 'feedback-1',
+        arrivalDate: '2026-11-07T10:00:00.000Z',
+      });
+      expect(event?.data).not.toHaveProperty('suppressedByProvider');
+
+      expect(enforce).toHaveBeenCalledWith(projectId, 'complaint');
+    });
+
+    it("keeps the receiving server's diagnostic on a hard bounce", async () => {
+      const email = await sentEmail('ses-diagnostic-bounce');
+
+      await post(
+        notification('Bounce', 'ses-diagnostic-bounce', {
+          bounce: {
+            bounceType: 'Permanent',
+            bounceSubType: 'General',
+            bouncedRecipients: [{emailAddress: 'x@example.test', diagnosticCode: 'smtp; 550 5.1.1 user unknown'}],
+          },
+        }),
+      );
+
+      const event = await prisma.event.findFirst({where: {emailId: email.id, name: 'email.bounce'}});
+      expect(event?.data).toMatchObject({bounceSubType: 'General', diagnosticCode: 'smtp; 550 5.1.1 user unknown'});
     });
   });
 

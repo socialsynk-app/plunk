@@ -1,8 +1,4 @@
 /**
- * Authentication and authorization types
- */
-
-/**
  * Authentication response data attached to Express Response.locals
  * Contains authentication context for the current request
  */
@@ -13,20 +9,32 @@ export interface AuthResponse {
 	/** User ID (only present for JWT authentication) */
 	userId?: string;
 
-	/** Project ID associated with this request */
 	projectId: string;
+
+	/** The secret key that authenticated the request. Absent for dashboard sessions and the public key. */
+	apiKeyId?: string;
+
+	/** What that secret key may do. Absent for dashboard sessions and the public key. */
+	permissions?: ApiKeyGrant;
+
+	/** Verified sending domains the key is limited to; null when it may send from any. */
+	domainRestriction?: ApiKeyDomainRestriction | null;
 }
 
-/**
- * Type guard to check if auth is JWT-based
- */
+export interface ApiKeyGrant {
+	fullAccess: boolean;
+	/** resource -> level; see API_KEY_RESOURCES in @plunk/shared */
+	permissions: Partial<Record<string, 'read' | 'write'>>;
+}
+
+export interface ApiKeyDomainRestriction {
+	domainIds: string[];
+}
+
 export function isJwtAuth(auth: AuthResponse): auth is AuthResponse & {userId: string} {
 	return auth.type === 'jwt' && !!auth.userId;
 }
 
-/**
- * Type guard to check if auth is API key-based
- */
 export function isApiKeyAuth(auth: AuthResponse): auth is AuthResponse & {userId: undefined} {
 	return auth.type === 'apiKey';
 }

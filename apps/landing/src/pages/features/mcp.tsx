@@ -214,13 +214,12 @@ export default function MCPFeature() {
           subtitle={
             'Forty-five tools for email, contacts, segments, campaigns and workflows. Sends still ask you first.'
           }
-          docsHref={`${WIKI_URI}/guides/mcp-server`}
+          docsHref={`${WIKI_URI}/mcp-server`}
           docsLabel={'MCP docs'}
           artifact={<AgentSnippet copy={exchange} />}
         />
 
-        {/* Capabilities and the read/write split, as one table. These were two
-            sections that listed the same tools twice. */}
+        {/* Capabilities and the read/write split, as one table. */}
         <FeatureSection
           title={'What your agent can do'}
           intro={
@@ -232,7 +231,7 @@ export default function MCPFeature() {
 
         <FeatureSection
           title={'Connected in a minute'}
-          intro={'Grab a secret key from Settings, API Keys, then point your client at @plunk/mcp.'}
+          intro={'Create a secret key in Settings, then point your client at @plunk/mcp.'}
         >
           <div className={'flex flex-wrap gap-2'}>
             {clients.map(client => {
@@ -262,7 +261,7 @@ export default function MCPFeature() {
 
         <FeatureHighlights
           title={'Guardrails'}
-          intro={'A secret key opens the whole project, so the server adds its own limits on top.'}
+          intro={'Give the agent a key with only the permissions it needs. The server adds its own limits on top.'}
           claims={guardrails}
           extras={guardrailExtras}
         />
@@ -271,7 +270,7 @@ export default function MCPFeature() {
 
         <FeatureCTA
           title={'Let your agent run your email.'}
-          secondary={{href: `${WIKI_URI}/guides/mcp-server`, label: 'Read the docs', external: true}}
+          secondary={{href: `${WIKI_URI}/mcp-server`, label: 'Read the docs', external: true}}
         />
 
         <MoreFeatures current={'/features/mcp'} />

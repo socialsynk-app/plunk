@@ -1,12 +1,13 @@
 import crypto from 'crypto';
 
-import {EmailStatus} from '@plunk/db';
+import {EmailSourceType, EmailStatus} from '@plunk/db';
 import {ProjectDisabledEmail, sendPlatformEmail} from '@plunk/email';
 import React from 'react';
 import signale from 'signale';
 
 import {prisma} from '../database/prisma.js';
 import {redis} from '../database/redis.js';
+import {extractVisibleEmailText, truncateForAnalysis} from '../utils/emailContent.js';
 import {Keys} from './keys.js';
 import {MembershipService} from './MembershipService.js';
 import {AdminAuditService} from './AdminAuditService.js';
@@ -53,7 +54,7 @@ const SECURITY_THRESHOLDS = {
   MIN_COMPLAINTS_FOR_CRITICAL: 5,
   MIN_COMPLAINTS_FOR_WARNING: 3,
 
-  // === Absolute count ceilings (new projects only) ===
+  // Absolute count ceilings, new projects only.
   // These trigger regardless of rate — catches new accounts blasting emails
   // before their bounce rate has caught up. Established projects rely on
   // rate-based checks only, since high absolute counts at high volume
@@ -72,19 +73,18 @@ const SECURITY_THRESHOLDS = {
 } as const;
 
 /**
- * Redis-based tracking for phishing detections per project
- * Tracks timestamp and confidence of recent phishing detections
- * Uses sorted sets for efficient time-based filtering
+ * Characters of visible email text sent to the LLM. Applies to text that has already
+ * been stripped of markup, so nearly every real email fits; longer ones keep both their
+ * start and their end (see truncateForAnalysis).
  */
+const PHISHING_BODY_MAX_LENGTH = 4000;
+
 interface PhishingDetection {
   timestamp: number;
   confidence: number;
   subject: string;
 }
 
-/**
- * Track a phishing detection for cumulative analysis using Redis
- */
 async function trackPhishingDetection(projectId: string, confidence: number, subject: string): Promise<void> {
   const now = Date.now();
   const key = `phishing:detections:${projectId}`;
@@ -94,7 +94,6 @@ async function trackPhishingDetection(projectId: string, confidence: number, sub
   const detection: PhishingDetection = {timestamp: now, confidence, subject};
   await redis.zadd(key, now, JSON.stringify(detection));
 
-  // Remove detections outside the time window
   const cutoff = now - PHISHING_CUMULATIVE_WINDOW_MS;
   await redis.zremrangebyscore(key, '-inf', cutoff);
 
@@ -102,15 +101,11 @@ async function trackPhishingDetection(projectId: string, confidence: number, sub
   await redis.expire(key, Math.ceil(PHISHING_CUMULATIVE_WINDOW_MS / 1000));
 }
 
-/**
- * Get count of recent phishing detections for a project from Redis
- */
 async function getRecentPhishingCount(projectId: string): Promise<number> {
   const now = Date.now();
   const cutoff = now - PHISHING_CUMULATIVE_WINDOW_MS;
   const key = `phishing:detections:${projectId}`;
 
-  // Count detections within the time window
   const count = await redis.zcount(key, cutoff, '+inf');
   return count;
 }
@@ -135,6 +130,12 @@ interface RateData {
  * The two things a reputation threshold can measure, and the two events that move them.
  */
 type SecurityMetric = 'bounce' | 'complaint';
+
+interface CounterTotals {
+  sent: number;
+  bounces: number;
+  complaints: number;
+}
 
 interface SecurityStatus {
   projectId: string;
@@ -255,12 +256,8 @@ export class SecurityService {
     }
   }
 
-  /**
-   * Get security status for a project (with caching)
-   */
   public static async getSecurityStatus(projectId: string): Promise<SecurityStatus> {
     try {
-      // Try to get from cache first
       const cacheKey = Keys.Security.rates(projectId);
       const cached = await redis.get(cacheKey);
 
@@ -268,10 +265,8 @@ export class SecurityService {
         return JSON.parse(cached);
       }
 
-      // Calculate fresh data
       const status = await this.calculateSecurityStatus(projectId);
 
-      // Cache the result
       await redis.setex(cacheKey, this.CACHE_TTL, JSON.stringify(status));
 
       return status;
@@ -319,18 +314,15 @@ export class SecurityService {
    * over total sent, so a bounce cannot raise it (and every send only lowers it); the same
    * holds the other way round. A critical violation of the other metric was therefore
    * already there when its own last event arrived, and was judged then. Acting on it again
-   * here is what re-disabled projects on their next bounce after a manual re-enable.
+   * here would re-disable a project on its next bounce after a manual re-enable.
    */
   public static async checkAndEnforceSecurityLimits(projectId: string, trigger: SecurityMetric): Promise<void> {
     try {
-      // Invalidate cache to get fresh data
       await this.invalidateCache(projectId);
 
-      // Get current security status
       const status = await this.getSecurityStatus(projectId);
       const shouldDisable = status.criticalByMetric[trigger];
 
-      // If project should be disabled, disable it (only if auto-disable is enabled)
       if (shouldDisable && AUTO_PROJECT_DISABLE) {
         await this.disableProject(projectId, status);
       } else if (shouldDisable && !AUTO_PROJECT_DISABLE) {
@@ -360,7 +352,6 @@ export class SecurityService {
             );
           }
 
-          // Send notification about critical security violations
           await NtfyService.notifySecurityWarning(project.name, projectId, status.violations);
         }
       } else if (status.shouldDisable) {
@@ -370,17 +361,14 @@ export class SecurityService {
           status.violations,
         );
       } else if (status.warnings.length > 0) {
-        // Log warnings for monitoring
         signale.warn(`[SECURITY] Project ${projectId} has security warnings:`, status.warnings);
 
-        // Get project name for notification
         const project = await prisma.project.findUnique({
           where: {id: projectId},
           select: {name: true},
         });
 
         if (project) {
-          // Send notification about security warning
           await NtfyService.notifySecurityWarning(project.name, projectId, status.warnings);
         }
       }
@@ -414,9 +402,6 @@ export class SecurityService {
     return MembershipService.userHasDisabledProject(userId);
   }
 
-  /**
-   * Check if a specific project is disabled
-   */
   public static async isProjectDisabled(projectId: string): Promise<boolean> {
     const project = await prisma.project.findUnique({
       where: {id: projectId},
@@ -500,8 +485,120 @@ export class SecurityService {
   }
 
   /**
-   * Calculate bounce and complaint rates for a project
+   * Count a sent email towards the project's deletion-proof counters.
+   *
+   * Never throws: the message is already with SES, and failing here would retry the job
+   * and send it again. A lost increment only means the row counts decide.
    */
+  public static async recordSent(projectId: string): Promise<void> {
+    try {
+      await this.incrementCounter(projectId, 'sent');
+    } catch (error) {
+      signale.warn(`[SECURITY] Failed to record send for project ${projectId}:`, error);
+    }
+  }
+
+  /**
+   * Count a bounce or complaint towards the project's deletion-proof counters, once per SES
+   * message: SNS redelivers notifications, and the email row that would normally dedupe
+   * them may already be deleted.
+   *
+   * Returns whether this call counted it. On a Redis failure it answers true, so the caller
+   * still runs enforcement rather than skipping it.
+   */
+  public static async recordSuppression(projectId: string, metric: SecurityMetric, messageId: string): Promise<boolean> {
+    try {
+      const claimed = await redis.set(
+        Keys.Security.suppressionCounted(messageId, metric),
+        '1',
+        'EX',
+        this.COUNTER_TTL_SECONDS,
+        'NX',
+      );
+
+      if (claimed !== 'OK') {
+        return false;
+      }
+
+      await this.incrementCounter(projectId, metric === 'bounce' ? 'bounces' : 'complaints');
+      return true;
+    } catch (error) {
+      signale.warn(`[SECURITY] Failed to record ${metric} for project ${projectId}:`, error);
+      return true;
+    }
+  }
+
+  /** Hourly buckets for the 7-day window, kept a day longer so the oldest one is still there. */
+  private static readonly COUNTER_TTL_SECONDS = 8 * 24 * 60 * 60;
+  private static readonly COUNTER_FIELDS = ['sent', 'bounces', 'complaints'] as const;
+
+  private static async incrementCounter(
+    projectId: string,
+    field: (typeof SecurityService.COUNTER_FIELDS)[number],
+  ): Promise<void> {
+    const key = Keys.Security.counters(projectId, Math.floor(Date.now() / 3_600_000));
+    await redis.multi().hincrby(key, field, 1).expire(key, this.COUNTER_TTL_SECONDS).exec();
+  }
+
+  /**
+   * Sum the hourly counters over the last 24 hours and the last 7 days. One pipelined
+   * round trip of 168 HMGETs, and only on a cache miss of the security status.
+   *
+   * Answers zeros on a Redis failure, which leaves the row counts in charge.
+   */
+  private static async readCounters(projectId: string): Promise<{last24h: CounterTotals; last7d: CounterTotals}> {
+    const last24h: CounterTotals = {sent: 0, bounces: 0, complaints: 0};
+    const last7d: CounterTotals = {sent: 0, bounces: 0, complaints: 0};
+
+    try {
+      const currentHour = Math.floor(Date.now() / 3_600_000);
+      const pipeline = redis.pipeline();
+      for (let i = 0; i < 7 * 24; i++) {
+        pipeline.hmget(Keys.Security.counters(projectId, currentHour - i), ...this.COUNTER_FIELDS);
+      }
+      const results = (await pipeline.exec()) ?? [];
+
+      results.forEach(([error, values], i) => {
+        if (error) {
+          return;
+        }
+        const [sent = 0, bounces = 0, complaints = 0] = (values as (string | null)[]).map(v => Number(v ?? 0));
+        last7d.sent += sent;
+        last7d.bounces += bounces;
+        last7d.complaints += complaints;
+        if (i < 24) {
+          last24h.sent += sent;
+          last24h.bounces += bounces;
+          last24h.complaints += complaints;
+        }
+      });
+    } catch (error) {
+      signale.warn(`[SECURITY] Failed to read counters for project ${projectId}:`, error);
+      return {last24h: {sent: 0, bounces: 0, complaints: 0}, last7d: {sent: 0, bounces: 0, complaints: 0}};
+    }
+
+    return {last24h, last7d};
+  }
+
+  /**
+   * Take each figure as the larger of the row count and the counter. Per field rather than
+   * per window: rows written before the counters existed only show up on the row side, and
+   * deleted rows only on the counter side.
+   */
+  private static withCounterFloor(rows: RateData, counters: CounterTotals): RateData {
+    const total = Math.max(rows.total, counters.sent);
+    const bounces = Math.max(rows.bounces, counters.bounces);
+    const complaints = Math.max(rows.complaints, counters.complaints);
+
+    return {
+      total,
+      bounces,
+      complaints,
+      bounceRate: total > 0 ? (bounces / total) * 100 : 0,
+      complaintRate: total > 0 ? (complaints / total) * 100 : 0,
+    };
+  }
+
   private static async calculateRates(projectId: string, startDate?: Date): Promise<RateData> {
     const where = {
       projectId,
@@ -517,6 +614,9 @@ export class SecurityService {
       // Nothing else changes for these emails -- the webhook fires, the activity feed
       // shows the bounce, the contact is still suppressed.
       simulated: false,
+      // Received (INBOUND) emails are stored in the same table but were not sent by the project:
+      // they never bounce or draw complaints, so counting them would dilute both rates.
+      sourceType: {not: EmailSourceType.INBOUND},
       // A scheduled email has not been sent and a cancelled one never will be. Counting them
       // would let a sender dilute a real bounce rate by scheduling mail it then cancels.
       status: {notIn: [EmailStatus.SCHEDULED, EmailStatus.CANCELLED]},
@@ -527,7 +627,6 @@ export class SecurityService {
       }),
     };
 
-    // Get counts in parallel for performance
     const [total, bounces, complaints] = await Promise.all([
       prisma.email.count({where}),
       prisma.email.count({
@@ -564,7 +663,6 @@ export class SecurityService {
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    // Get project age to determine if stricter new-project thresholds apply
     const project = await prisma.project.findUnique({
       where: {id: projectId},
       select: {createdAt: true},
@@ -573,23 +671,24 @@ export class SecurityService {
     const projectAgeDays = project ? (now.getTime() - project.createdAt.getTime()) / (1000 * 60 * 60 * 24) : Infinity;
     const isNewProject = projectAgeDays < SECURITY_THRESHOLDS.NEW_PROJECT_AGE_DAYS;
 
-    // Get 24-hour, 7-day and all-time rates in parallel
-    const [twentyFourHour, sevenDay, allTime] = await Promise.all([
+    const [rows24h, rows7d, rowsAllTime, counters] = await Promise.all([
       this.calculateRates(projectId, oneDayAgo),
       this.calculateRates(projectId, sevenDaysAgo),
       this.calculateRates(projectId),
+      this.readCounters(projectId),
     ]);
+
+    // Row counts drop when emails are deleted; the counters are a floor under them.
+    const twentyFourHour = this.withCounterFloor(rows24h, counters.last24h);
+    const sevenDay = this.withCounterFloor(rows7d, counters.last7d);
+    const allTime = this.withCounterFloor(rowsAllTime, counters.last7d);
 
     const violations: string[] = [];
     const warnings: string[] = [];
     const criticalByMetric: Record<SecurityMetric, boolean> = {bounce: false, complaint: false};
 
-    // === Absolute count ceiling checks (new projects only, rate-independent) ===
-    // Catches new accounts blasting emails before their bounce rate catches up.
-    // Established projects skip these — high absolute counts at high volume
-    // (e.g. 100 bounces out of 10K) don't indicate abuse; rate checks handle them.
+    // Absolute count ceilings: new projects only, regardless of rate (see SECURITY_THRESHOLDS)
     if (isNewProject) {
-      // 24-hour bounce ceilings
       if (twentyFourHour.bounces >= SECURITY_THRESHOLDS.NEW_PROJECT_BOUNCE_24H_CEILING_CRITICAL) {
         violations.push(
           `24-hour bounce count (new project) (${twentyFourHour.bounces} bounces) exceeds critical ceiling (${SECURITY_THRESHOLDS.NEW_PROJECT_BOUNCE_24H_CEILING_CRITICAL})`,
@@ -601,7 +700,6 @@ export class SecurityService {
         );
       }
 
-      // 7-day bounce ceilings
       if (sevenDay.bounces >= SECURITY_THRESHOLDS.NEW_PROJECT_BOUNCE_7DAY_CEILING_CRITICAL) {
         violations.push(
           `7-day bounce count (new project) (${sevenDay.bounces} bounces) exceeds critical ceiling (${SECURITY_THRESHOLDS.NEW_PROJECT_BOUNCE_7DAY_CEILING_CRITICAL})`,
@@ -613,7 +711,6 @@ export class SecurityService {
         );
       }
 
-      // 24-hour complaint ceilings
       if (twentyFourHour.complaints >= SECURITY_THRESHOLDS.NEW_PROJECT_COMPLAINT_24H_CEILING_CRITICAL) {
         violations.push(
           `24-hour complaint count (new project) (${twentyFourHour.complaints} complaints) exceeds critical ceiling (${SECURITY_THRESHOLDS.NEW_PROJECT_COMPLAINT_24H_CEILING_CRITICAL})`,
@@ -625,7 +722,6 @@ export class SecurityService {
         );
       }
 
-      // 7-day complaint ceilings
       if (sevenDay.complaints >= SECURITY_THRESHOLDS.NEW_PROJECT_COMPLAINT_7DAY_CEILING_CRITICAL) {
         violations.push(
           `7-day complaint count (new project) (${sevenDay.complaints} complaints) exceeds critical ceiling (${SECURITY_THRESHOLDS.NEW_PROJECT_COMPLAINT_7DAY_CEILING_CRITICAL})`,
@@ -638,12 +734,10 @@ export class SecurityService {
       }
     }
 
-    // === Rate-based checks (existing logic) ===
-    // Only enforce if minimum emails threshold is met
+    // Rate-based checks, enforced only past a minimum volume
     const hasMinimumVolumeAllTime = allTime.total >= SECURITY_THRESHOLDS.MIN_EMAILS_FOR_ENFORCEMENT;
     const hasMinimumVolume7Day = sevenDay.total >= SECURITY_THRESHOLDS.MIN_EMAILS_FOR_ENFORCEMENT;
 
-    // Check 7-day bounce rate (only if 7-day volume is sufficient)
     if (hasMinimumVolume7Day) {
       if (
         sevenDay.bounceRate >= SECURITY_THRESHOLDS.BOUNCE_7DAY_CRITICAL &&
@@ -663,7 +757,6 @@ export class SecurityService {
       }
     }
 
-    // Check 7-day complaint rate (only if 7-day volume is sufficient)
     if (hasMinimumVolume7Day) {
       if (
         sevenDay.complaintRate >= SECURITY_THRESHOLDS.COMPLAINT_7DAY_CRITICAL &&
@@ -683,7 +776,6 @@ export class SecurityService {
       }
     }
 
-    // Check all-time rates (only if all-time volume is sufficient)
     if (hasMinimumVolumeAllTime) {
       if (
         allTime.bounceRate >= SECURITY_THRESHOLDS.BOUNCE_ALLTIME_CRITICAL &&
@@ -734,9 +826,6 @@ export class SecurityService {
     };
   }
 
-  /**
-   * Disable a project due to security violations
-   */
   private static async disableProject(projectId: string, status: SecurityStatus): Promise<void> {
     try {
       // Check if already disabled to avoid duplicate logs
@@ -751,7 +840,6 @@ export class SecurityService {
       }
 
       if (project.disabled) {
-        // Already disabled, just log the current violations
         signale.warn(
           `[SECURITY] Project ${projectId} (${project.name}) already disabled. Current violations:`,
           status.violations,
@@ -759,7 +847,6 @@ export class SecurityService {
         return;
       }
 
-      // Disable the project
       await prisma.project.update({
         where: {id: projectId},
         data: {disabled: true, disabledReason: 'EMAIL_REPUTATION'},
@@ -774,7 +861,6 @@ export class SecurityService {
         reason: status.violations.join('; ').slice(0, 500),
       });
 
-      // Log critical security event
       signale.error(
         `[SECURITY] Project ${projectId} (${project.name}) has been automatically disabled due to security violations:`,
         status.violations,
@@ -786,7 +872,6 @@ export class SecurityService {
         `[SECURITY] All-time stats: ${status.allTime.bounces} bounces, ${status.allTime.complaints} complaints out of ${status.allTime.total} emails`,
       );
 
-      // Cancel all pending jobs for this project
       try {
         await QueueService.cancelAllProjectJobs(projectId);
         signale.info(`[SECURITY] Cancelled all pending jobs for project ${projectId}`);
@@ -794,10 +879,8 @@ export class SecurityService {
         signale.error(`[SECURITY] Failed to cancel pending jobs for project ${projectId}:`, error);
       }
 
-      // Send urgent notification about project suspension
       await NtfyService.notifyProjectDisabledForSecurity(project.name, projectId, status.violations);
 
-      // Send email notification to project members
       try {
         const members = await MembershipService.getMembers(projectId);
         const emails = members.map(m => m.email);
@@ -832,7 +915,6 @@ export class SecurityService {
   /**
    * Check email content for phishing or dangerous content using LLM
    * Uses sampling to reduce costs - only checks a percentage of emails
-   * @returns { isPhishing: boolean, confidence: number, shouldDisable: boolean }
    */
   public static async checkPhishingContent(
     projectId: string,
@@ -841,33 +923,28 @@ export class SecurityService {
     subject: string,
     body: string,
   ): Promise<{isPhishing: boolean; confidence: number; shouldDisable: boolean}> {
-    // Default safe response
     const safeResponse = {isPhishing: false, confidence: 0, shouldDisable: false};
 
     try {
-      // Check if phishing detection is enabled
       if (!PHISHING_DETECTION_ENABLED) {
         return safeResponse;
       }
 
-      // Sample-based checking - only check a percentage of emails
       if (Math.random() > PHISHING_DETECTION_SAMPLE_RATE) {
         return safeResponse;
       }
 
       signale.info(`[PHISHING] Checking email for project ${projectId} (sampled)`);
 
-      // Strip HTML tags for content analysis (basic HTML removal)
-      const strippedBody = body
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      // Reduce the HTML to what the recipient actually reads. Layout, CSS and hidden
+      // elements say nothing about phishing and would push the real message out of the window.
+      const {text: visibleText, hiddenTextLength} = extractVisibleEmailText(body);
+      const analysedBody = truncateForAnalysis(visibleText, PHISHING_BODY_MAX_LENGTH);
 
       // Extract URLs from the original HTML body for domain analysis
       const urlMatches = body.match(/https?:\/\/[^\s"'<>]+/g) ?? [];
       const uniqueUrls = [...new Set(urlMatches.map(u => u.replace(/[.,;)]+$/, '')))].slice(0, 20);
 
-      // Extract sender domain for context
       const senderDomain = (fromEmail.split('@')[1] ?? fromEmail).toLowerCase();
 
       // Check whether this domain is verified by the project. A verified
@@ -899,7 +976,6 @@ export class SecurityService {
         return safeResponse;
       }
 
-      // Call OpenRouter API
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -923,15 +999,19 @@ export class SecurityService {
 Criteria for phishing/dangerous content:
 - Credential theft attempts (fake login pages, password requests)
 - Financial scams (fake invoices, lottery scams, advance-fee fraud)
+- Unsolicited refunds, prizes, or money owed to the recipient that must be claimed or confirmed by replying, calling, or providing details. These need no links: the reply is the hook, and it is followed up with requests for bank or personal details
 - Malicious links or attachments references
 - Impersonation of banks, government, or well-known companies
 - Urgent threats or fear-based manipulation
 - Suspicious cryptocurrency or investment schemes
 - Requests for sensitive personal information
+- Large amounts of hidden text (reported separately), a known technique for evading content filters
 
 IMPORTANT - Use sender and project context when evaluating:
 - The sender project name and domain are provided, along with whether the domain has been verified (DKIM/DNS) by this project.
-- A VERIFIED sender domain means the sender proved ownership of the domain via DNS records. This is strong evidence of legitimacy.
+- A VERIFIED sender domain only proves the sender controls that domain. It does NOT prove who the sender is: anyone can register and verify a lookalike domain (e.g. "mybank-secure.com", "paypal-support.net"). Verification never outweighs scam content.
+- The project name is chosen freely by the sender, and the unsubscribe footer is added by the sending platform to every email. Neither is evidence of legitimacy, and a project name that matches a lookalike domain is not either.
+- A domain that resembles a known company, insurer, bank, government agency or service (brand name plus extra words, hyphens, country codes or typos) without being its official domain IS impersonation, even when verified.
 - If the verified sender domain is an institutional domain (e.g. .gov, .gov.uk, .gouv.fr, .gc.ca, .mil, .edu, .ac.*), treat the email as legitimate institutional communication. Government, military, and accredited education domains cannot be obtained by phishers — do NOT flag these as impersonation of government/banks/etc. just because the content mentions official topics, taxes, benefits, court notices, etc.
 - Impersonation rules only apply when the sender domain does NOT match the brand being referenced. A verified bank domain sending a banking email is not impersonating itself.
 - Links to the sender's own domain(s) are expected and NOT suspicious.
@@ -950,11 +1030,12 @@ Sender domain: ${senderDomain}
 Sender domain verified (DKIM/DNS confirmed by project): ${isDomainVerified ? 'yes' : 'no'}
 Sender domain is an institutional TLD (gov/mil/edu/ac/etc.): ${isInstitutionalDomain ? 'yes' : 'no'}
 ${uniqueUrls.length > 0 ? `URLs found in email: ${uniqueUrls.join(', ')}` : ''}
+${hiddenTextLength > 0 ? `Hidden text removed (invisible to the recipient): ${hiddenTextLength} characters` : ''}
 
 Subject: ${subject}
 
-Body:
-${strippedBody.substring(0, 2000)}`,
+Body (visible text only, layout and styling removed):
+${analysedBody || '(no visible text)'}`,
             },
           ],
           temperature: 0.1,
@@ -993,10 +1074,8 @@ ${strippedBody.substring(0, 2000)}`,
           `[PHISHING] Detected phishing content for project ${projectId} - Confidence: ${confidence}% - Reason: ${result.reason}`,
         );
 
-        // Track this detection for cumulative analysis
         await trackPhishingDetection(projectId, confidence, subject);
 
-        // Get count of recent detections
         const recentCount = await getRecentPhishingCount(projectId);
         signale.info(
           `[PHISHING] Project ${projectId} has ${recentCount} phishing detection(s) in the last ${PHISHING_CUMULATIVE_WINDOW_MS / 1000 / 60} minutes`,
@@ -1005,10 +1084,6 @@ ${strippedBody.substring(0, 2000)}`,
         signale.success(`[PHISHING] Passed phishing check for project: ${projectId}`);
       }
 
-      // Determine if project should be disabled
-      // Disable if EITHER:
-      // 1. Single detection with high confidence (>= threshold)
-      // 2. Multiple detections within time window (>= cumulative threshold)
       const meetsConfidenceThreshold = isPhishing && confidence >= PHISHING_CONFIDENCE_THRESHOLD;
       const recentCount = await getRecentPhishingCount(projectId);
       const meetsCumulativeThreshold = isPhishing && recentCount >= PHISHING_CUMULATIVE_THRESHOLD;
@@ -1026,7 +1101,6 @@ ${strippedBody.substring(0, 2000)}`,
           );
         }
 
-        // Clear history after disabling
         await clearPhishingHistory(projectId);
       }
 
@@ -1043,9 +1117,6 @@ ${strippedBody.substring(0, 2000)}`,
     }
   }
 
-  /**
-   * Disable a project due to phishing detection
-   */
   public static async disableProjectForPhishing(
     projectId: string,
     subject: string,
@@ -1069,7 +1140,6 @@ ${strippedBody.substring(0, 2000)}`,
         return;
       }
 
-      // Disable the project
       await prisma.project.update({
         where: {id: projectId},
         data: {disabled: true, disabledReason: 'PHISHING_DETECTED'},
@@ -1086,13 +1156,11 @@ ${strippedBody.substring(0, 2000)}`,
 
       const violation = `A policy violation was detected. Please contact support for more details.`;
 
-      // Log critical security event
       signale.error(
         `[PHISHING] Project ${projectId} (${project.name}) has been automatically disabled due to phishing detection:`,
         violation,
       );
 
-      // Cancel all pending jobs for this project
       try {
         await QueueService.cancelAllProjectJobs(projectId);
         signale.info(`[PHISHING] Cancelled all pending jobs for project ${projectId}`);
@@ -1100,15 +1168,13 @@ ${strippedBody.substring(0, 2000)}`,
         signale.error(`[PHISHING] Failed to cancel pending jobs for project ${projectId}:`, error);
       }
 
-      // Send urgent notification about project suspension
       await NtfyService.notifyProjectDisabledForSecurity(project.name, projectId, [violation]);
 
-      // Send email notification to project members
       try {
         const members = await MembershipService.getMembers(projectId);
         const emails = members.map(m => m.email);
         if (emails.length > 0) {
-          // Deliberately vague: never tell the sender their content was flagged as phishing
+          // Names the rule and offers a human review (Terms 5.3, DSA Art. 17), without saying how detection works
           const template = React.createElement(ProjectDisabledEmail, {
             projectName: project.name,
             projectId,

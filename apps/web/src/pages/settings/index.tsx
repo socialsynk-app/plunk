@@ -7,7 +7,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   ConfirmDialog,
@@ -30,14 +29,11 @@ import {
   TabsList,
   TabsTrigger,
 } from '@plunk/ui';
-import {AnimatePresence, motion} from 'framer-motion';
 import {NextSeo} from 'next-seo';
 import {
-  AlertTriangle,
   CreditCard,
   Database,
   Globe,
-  KeyRound,
   Mail,
   RotateCcw,
   Settings as SettingsIcon,
@@ -48,14 +44,11 @@ import type {z} from 'zod';
 import {useRouter} from 'next/router';
 import {DashboardLayout} from '../../components/DashboardLayout';
 import {DomainsSettings} from '../../components/DomainsSettings';
-import {BillingLimits} from '../../components/BillingLimits';
-import {BillingConsumption} from '../../components/BillingConsumption';
-import {BillingInvoices} from '../../components/BillingInvoices';
-import {UnpaidInvoiceBanner} from '../../components/UnpaidInvoiceBanner';
-import {ApiKeyDisplay} from '../../components/ApiKeyDisplay';
+import {ApiKeysSection} from '../../components/ApiKeysSection';
 import {SmtpSettings} from '../../components/SmtpSettings';
 import {DataManagementSettings} from '../../components/DataManagementSettings';
 import {TeamSettings} from '../../components/TeamSettings';
+import {BillingSettings} from '../../components/BillingSettings';
 import {SecuritySettings} from '../../components/SecuritySettings';
 import {useActiveProject} from '../../lib/contexts/ActiveProjectProvider';
 import {network} from '../../lib/network';
@@ -64,6 +57,7 @@ import {useConfig} from '../../lib/hooks/useConfig';
 import {useUser} from '../../lib/hooks/useUser';
 import {useProjectSecurity} from '../../lib/hooks/useProjectSecurity';
 import useSWR from 'swr';
+import {StatusMessage} from '../../components/StatusMessage';
 
 type TabId = 'general' | 'billing' | 'domains' | 'smtp' | 'data' | 'team' | 'security';
 
@@ -101,20 +95,17 @@ const buildTabs = (options: {billingEnabled: boolean; smtpEnabled: boolean}): Ta
 
 export default function Settings() {
   const router = useRouter();
-  const {activeProject, setActiveProject, updateActiveProject} = useActiveProject();
+  const {activeProject, updateActiveProject} = useActiveProject();
   const {mutate: projectsMutate} = useProjects();
   const {data: config} = useConfig();
   const {data: user} = useUser();
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  type SettingsDialog = {type: 'none'} | {type: 'regenerate'} | {type: 'delete'} | {type: 'reset'};
+  type SettingsDialog = {type: 'none'} | {type: 'delete'} | {type: 'reset'};
   const [dialog, setDialog] = useState<SettingsDialog>({type: 'none'});
   const [isLoadingBilling, setIsLoadingBilling] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState<string>('auto');
-  const [showCurrencySelector, setShowCurrencySelector] = useState(false);
 
-  // Fetch current user's membership for the active project
   const {data: membershipData} = useSWR<{
     success: boolean;
     data: Array<{userId: string; email: string; role: 'OWNER' | 'ADMIN' | 'MEMBER'}>;
@@ -128,6 +119,11 @@ export default function Settings() {
   const billingEnabled = config?.features.billing.enabled ?? false;
   const manualBilling = config?.features.billing.mode === 'manual';
   const billingPause = activeProject?.disabled ? BILLING_PAUSE_COPY[activeProject.disabledReason ?? ''] : undefined;
+  // A subscription on an outdated price; starting checkout again replaces it.
+  const {data: billingUpdate} = useSWR<{required: boolean}>(
+    billingEnabled && activeProject?.subscription ? `/users/@me/projects/${activeProject.id}/billing-update` : null,
+    {revalidateOnFocus: false},
+  );
   const smtpEnabled = config?.features.smtp.enabled ?? false;
   const trackingToggleEnabled = config?.features.email.trackingToggleEnabled ?? false;
   const smtpConfig = smtpEnabled
@@ -139,17 +135,14 @@ export default function Settings() {
       }
     : {enabled: false as const};
 
-  // Get current tab from URL or default to 'general'
   const currentTab = (router.query.tab as TabId) || 'general';
 
-  // Set default tab in URL if none is present
   useEffect(() => {
     if (!router.query.tab && router.isReady) {
       router.replace('/settings?tab=general', undefined, {shallow: true});
     }
   }, [router]);
 
-  // Handler to change tabs and update URL
   const handleTabChange = (newTab: string) => {
     router.push(`/settings?tab=${newTab}`, undefined, {shallow: true});
   };
@@ -162,7 +155,6 @@ export default function Settings() {
       // Use setTimeout to defer state update, avoiding synchronous setState in effect
       const timer = setTimeout(() => {
         setSuccessMessage('Subscription active. Billing details may take a minute to appear.');
-        // Clear message and URL after 5 seconds
         setTimeout(() => {
           setSuccessMessage(null);
           router.replace('/settings?tab=billing', undefined, {shallow: true});
@@ -173,7 +165,6 @@ export default function Settings() {
       // Use setTimeout to defer state update, avoiding synchronous setState in effect
       const timer = setTimeout(() => {
         setErrorMessage('Checkout was canceled. You can try again anytime.');
-        // Clear message and URL after 5 seconds
         setTimeout(() => {
           setErrorMessage(null);
           router.replace('/settings?tab=billing', undefined, {shallow: true});
@@ -192,7 +183,6 @@ export default function Settings() {
     },
   });
 
-  // Update form when active project changes
   useEffect(() => {
     if (activeProject) {
       form.reset({
@@ -219,52 +209,17 @@ export default function Settings() {
       // Update the active project in context without invalidating the full SWR cache
       updateActiveProject(updatedProject);
 
-      // Refresh projects list
       await projectsMutate();
 
       setSuccessMessage('Project settings updated');
 
-      // Clear success message after 3 seconds
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Couldn’t save your project settings. Try again.');
     }
   };
 
-  const handleRegenerateKeys = async () => {
-    if (!activeProject) return;
-
-    try {
-      setErrorMessage(null);
-      setSuccessMessage(null);
-
-      const updatedProject = await network.fetch<typeof activeProject>(
-        'POST',
-        `/users/@me/projects/${activeProject.id}/regenerate-keys`,
-      );
-
-      // Update the active project in context
-      setActiveProject(updatedProject);
-
-      // Refresh projects list
-      await projectsMutate();
-
-      setSuccessMessage('API keys regenerated');
-      setDialog({type: 'none'});
-
-      // Clear success message after 3 seconds
-      setTimeout(() => setSuccessMessage(null), 3000);
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Couldn’t regenerate your API keys. Try again.');
-      setDialog({type: 'none'});
-    }
-  };
-
-  const promptRegenerateKeys = () => {
-    setDialog({type: 'regenerate'});
-  };
-
-  const handleStartSubscription = async (currency: string = 'auto') => {
+  const handleStartSubscription = async () => {
     if (!activeProject) return;
     if (!billingEnabled) {
       setErrorMessage('Billing is disabled on this instance.');
@@ -275,15 +230,11 @@ export default function Settings() {
       setIsLoadingBilling(true);
       setErrorMessage(null);
 
-      // Build URL with optional currency parameter
-      const url =
-        currency === 'auto'
-          ? `/users/@me/projects/${activeProject.id}/checkout`
-          : `/users/@me/projects/${activeProject.id}/checkout?currency=${currency}`;
+      const response = await network.fetch<{url: string}>(
+        'POST',
+        `/users/@me/projects/${activeProject.id}/checkout`,
+      );
 
-      const response = await network.fetch<{url: string}>('POST', url);
-
-      // Redirect to Stripe checkout
       if (response.url) {
         window.location.href = response.url;
       }
@@ -309,7 +260,6 @@ export default function Settings() {
         `/users/@me/projects/${activeProject.id}/billing-portal`,
       );
 
-      // Redirect to Stripe billing portal
       if (response.url) {
         window.location.href = response.url;
       }
@@ -331,7 +281,6 @@ export default function Settings() {
       setSuccessMessage('Project reset. All campaigns, contacts, workflows, templates, and events are gone.');
       setDialog({type: 'none'});
 
-      // Refresh the page to reload data
       setTimeout(() => {
         window.location.reload();
       }, 1500);
@@ -353,10 +302,8 @@ export default function Settings() {
       setSuccessMessage('Project deleted. Redirecting…');
       setDialog({type: 'none'});
 
-      // Refresh projects list and redirect to dashboard
       await projectsMutate();
 
-      // Redirect to dashboard after a short delay
       setTimeout(() => {
         window.location.href = '/';
       }, 1500);
@@ -384,13 +331,11 @@ export default function Settings() {
       <NextSeo title="Settings" />
       <DashboardLayout>
         <div className="space-y-8">
-          {/* Header */}
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900">Settings</h1>
             <p className="text-neutral-500 mt-2">Settings for this project.</p>
           </div>
 
-          {/* Tabs */}
           <Tabs value={currentTab} onValueChange={handleTabChange} className="max-w-4xl">
             <TabsList>
               {buildTabs({billingEnabled: billingEnabled || manualBilling, smtpEnabled}).map(tab => {
@@ -404,416 +349,185 @@ export default function Settings() {
               })}
             </TabsList>
 
-            {/* General Tab */}
             <TabsContent value="general">
               <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Project settings</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+                <header className="px-6 pt-5 pb-1">
+                  <h2 className="text-base font-semibold tracking-tight text-neutral-900">Project</h2>
+                </header>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <div className="divide-y divide-neutral-100 px-6">
                       <FormField
                         control={form.control}
                         name="name"
                         render={({field}) => (
-                          <FormItem>
-                            <FormLabel>Project name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g., Acme" {...field} />
-                            </FormControl>
-                            <FormMessage />
+                          <FormItem className="grid gap-x-8 gap-y-1.5 space-y-0 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+                            <FormLabel className="text-sm font-medium text-neutral-900">Name</FormLabel>
+                            <div className="space-y-1.5">
+                              <FormControl>
+                                <Input placeholder="e.g., Acme" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </div>
                           </FormItem>
                         )}
                       />
 
-                      {/* Email Tracking Mode - only show if feature is available */}
                       {trackingToggleEnabled && (
                         <FormField
                           control={form.control}
                           name="tracking"
                           render={({field}) => (
-                            <FormItem>
-                              <FormLabel>Email tracking</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select tracking mode" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  <SelectItemWithDescription
-                                    value={TrackingMode.ENABLED}
-                                    title="Enabled"
-                                    description="Track opens and clicks for all emails"
-                                  />
-                                  <SelectItemWithDescription
-                                    value={TrackingMode.DISABLED}
-                                    title="Disabled"
-                                    description="No tracking for any emails"
-                                  />
-                                  <SelectItemWithDescription
-                                    value={TrackingMode.MARKETING_ONLY}
-                                    title="Marketing only"
-                                    description="Track only campaigns and workflow emails, not transactional"
-                                  />
-                                </SelectContent>
-                              </Select>
-                              <FormDescription>
-                                Control how email opens and clicks are tracked for this project.
-                              </FormDescription>
-                              <FormMessage />
+                            <FormItem className="grid gap-x-8 gap-y-1.5 space-y-0 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+                              <div>
+                                <FormLabel className="text-sm font-medium text-neutral-900">Email tracking</FormLabel>
+                                <FormDescription className="mt-0.5 text-xs">Opens and clicks.</FormDescription>
+                              </div>
+                              <div className="space-y-1.5">
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-9">
+                                      <SelectValue placeholder="Select tracking mode" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItemWithDescription
+                                      value={TrackingMode.ENABLED}
+                                      title="Enabled"
+                                      description="Track opens and clicks for all emails"
+                                    />
+                                    <SelectItemWithDescription
+                                      value={TrackingMode.DISABLED}
+                                      title="Disabled"
+                                      description="No tracking for any emails"
+                                    />
+                                    <SelectItemWithDescription
+                                      value={TrackingMode.MARKETING_ONLY}
+                                      title="Marketing only"
+                                      description="Track only campaigns and workflow emails, not transactional"
+                                    />
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </div>
                             </FormItem>
                           )}
                         />
                       )}
 
-                      {/* Language Selection */}
                       <FormField
                         control={form.control}
                         name="language"
                         render={({field}) => (
-                          <FormItem>
-                            <FormLabel>Customer language</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value || 'en'}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select language" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {SUPPORTED_LANGUAGES.map(lang => (
-                                  <SelectItem key={lang.code} value={lang.code}>
-                                    <div className="flex items-center gap-2">
-                                      <span>{lang.flag}</span>
-                                      <span>{lang.nativeName}</span>
-                                      <span className="text-neutral-500 text-xs">({lang.name})</span>
-                                    </div>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormDescription>
-                              Language for customer-facing pages (unsubscribe, preferences) and email footers.
-                            </FormDescription>
-                            <FormMessage />
+                          <FormItem className="grid gap-x-8 gap-y-1.5 space-y-0 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+                            <div>
+                              <FormLabel className="text-sm font-medium text-neutral-900">Customer language</FormLabel>
+                              <FormDescription className="mt-0.5 text-xs">
+                                Unsubscribe and preference pages, and email footers.
+                              </FormDescription>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Select onValueChange={field.onChange} defaultValue={field.value || 'en'}>
+                                <FormControl>
+                                  <SelectTrigger className="h-9">
+                                    <SelectValue placeholder="Select language" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {SUPPORTED_LANGUAGES.map(lang => (
+                                    <SelectItem key={lang.code} value={lang.code}>
+                                      <div className="flex items-center gap-2">
+                                        <span>{lang.flag}</span>
+                                        <span>{lang.nativeName}</span>
+                                        <span className="text-neutral-500 text-xs">({lang.name})</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </div>
                           </FormItem>
                         )}
                       />
-
-                      {/* Success/Error Messages */}
-                      <AnimatePresence mode="wait">
-                        {successMessage && (
-                          <motion.div
-                            initial={{opacity: 0, y: -10}}
-                            animate={{opacity: 1, y: 0}}
-                            exit={{opacity: 0}}
-                            className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800"
-                          >
-                            {successMessage}
-                          </motion.div>
-                        )}
-                        {errorMessage && (
-                          <motion.div
-                            initial={{opacity: 0, y: -10}}
-                            animate={{opacity: 1, y: 0}}
-                            exit={{opacity: 0}}
-                            className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800"
-                          >
-                            {errorMessage}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      <div className="flex justify-end">
-                        <Button type="submit" disabled={form.formState.isSubmitting}>
-                          {form.formState.isSubmitting ? 'Saving…' : 'Save Changes'}
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-
-              {/* API Keys - Separate Card */}
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle>API keys</CardTitle>
-                      <CardDescription>Use these keys to integrate with the Plunk API</CardDescription>
                     </div>
-                    <Button type="button" variant="outline" size="sm" onClick={promptRegenerateKeys}>
-                      Regenerate keys
+
+                    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-6 py-3">
+                      <div className="mr-auto min-w-0 [&>*]:my-0">
+                        <StatusMessage success={successMessage} error={errorMessage} />
+                      </div>
+                      <Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>
+                        {form.formState.isSubmitting ? 'Saving…' : 'Save changes'}
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </section>
+
+              <ApiKeysSection
+                project={activeProject}
+                canManage={currentUserRole === 'OWNER' || currentUserRole === 'ADMIN'}
+                onProjectChange={project => {
+                  updateActiveProject(project);
+                  void projectsMutate();
+                }}
+              />
+
+              <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+                <header className="px-6 pt-5 pb-1">
+                  <h2 className="text-base font-semibold tracking-tight text-red-700">Danger zone</h2>
+                </header>
+                <div className="divide-y divide-neutral-100 px-6">
+                  <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-medium text-neutral-900">Reset project data</h3>
+                      <p className="mt-0.5 text-sm text-pretty text-neutral-500">
+                        Deletes campaigns, contacts, workflows, templates and events. API keys, domains and billing
+                        stay.
+                      </p>
+                    </div>
+                    <Button type="button" variant="outline" onClick={() => setDialog({type: 'reset'})} className="shrink-0">
+                      Reset data
                     </Button>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ApiKeyDisplay
-                    label="Public key"
-                    value={activeProject.public}
-                    description="Use this key for client-side integrations"
-                  />
-                  <ApiKeyDisplay
-                    label="Secret key"
-                    value={activeProject.secret}
-                    description="Keep this key secure and never expose it publicly"
-                    isSecret
-                  />
-                </CardContent>
-              </Card>
 
-              {/* Danger Zone - Separate Card */}
-              <Card className="border-red-200">
-                <CardHeader className="border-b border-red-100 bg-red-50">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white rounded-lg shadow-sm border border-red-200">
-                      <AlertTriangle className="h-5 w-5 text-red-600" />
+                  <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-medium text-neutral-900">Delete project</h3>
+                      <p className="mt-0.5 text-sm text-pretty text-neutral-500">
+                        Permanently deletes this project and everything in it. This can&rsquo;t be undone.
+                        {activeProject?.subscription && ' Your subscription will be canceled.'}
+                      </p>
                     </div>
-                    <div>
-                      <CardTitle className="text-lg text-red-900">Danger zone</CardTitle>
-                      <CardDescription className="text-red-700">
-                        Irreversible actions that affect your project data
-                      </CardDescription>
-                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setDialog({type: 'delete'})}
+                      className="shrink-0 text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                    >
+                      Delete project
+                    </Button>
                   </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="divide-y divide-neutral-100">
-                    {/* Reset Project */}
-                    <div className="flex items-start justify-between gap-4 px-6 py-5">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <Database className="h-4 w-4 text-amber-700" />
-                          <h4 className="font-semibold text-neutral-900">Reset project data</h4>
-                        </div>
-                        <p className="text-sm text-neutral-600 mb-3">
-                          Clear all campaigns, contacts, workflows, templates, and events.
-                        </p>
-                        <div className="flex items-start gap-2 text-xs text-neutral-500">
-                          <span className="font-medium">Preserved:</span>
-                          <span>API keys, domains, billing information</span>
-                        </div>
-                      </div>
-                      <Button type="button" variant="outline" onClick={() => setDialog({type: 'reset'})} className="shrink-0">
-                        Reset data
-                      </Button>
-                    </div>
-
-                    {/* Delete Project */}
-                    <div className="flex items-start justify-between gap-4 px-6 py-5 bg-red-50/40">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <AlertTriangle className="h-4 w-4 text-red-600" />
-                          <h4 className="font-semibold text-red-900">Delete project</h4>
-                        </div>
-                        <p className="text-sm text-red-800 mb-3">
-                          Permanently delete this project and all associated data. This action{' '}
-                          <strong>cannot be undone</strong>.
-                          {activeProject?.subscription && ' Your subscription will be canceled.'}
-                        </p>
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="px-2 py-1 bg-red-100 text-red-700 rounded font-medium">
-                            Permanent deletion
-                          </span>
-                          <span className="text-red-600">All data will be lost</span>
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => setDialog({type: 'delete'})}
-                        className="shrink-0"
-                      >
-                        Delete project
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                </div>
+              </section>
               </div>
             </TabsContent>
 
-            {/* Billing Tab */}
             <TabsContent value="billing">
-              <div className="space-y-6">
-                {/* Unpaid Invoice Banner */}
-                <UnpaidInvoiceBanner projectId={activeProject.id} hasSubscription={!!activeProject.subscription} />
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Billing</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-6">
-                      {/* Success/Error Messages */}
-                      <AnimatePresence mode="wait">
-                        {successMessage && (
-                          <motion.div
-                            initial={{opacity: 0, y: -10}}
-                            animate={{opacity: 1, y: 0}}
-                            exit={{opacity: 0}}
-                            className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800"
-                          >
-                            {successMessage}
-                          </motion.div>
-                        )}
-                        {errorMessage && (
-                          <motion.div
-                            initial={{opacity: 0, y: -10}}
-                            animate={{opacity: 1, y: 0}}
-                            exit={{opacity: 0}}
-                            className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800"
-                          >
-                            {errorMessage}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      {manualBilling ? (
-                        // Manual billing: no checkout or portal, invoices are issued by the operator
-                        <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-lg">
-                          <div className="flex items-center gap-2 text-neutral-800 mb-2">
-                            <CreditCard className="h-5 w-5" />
-                            <span className="font-medium">
-                              {activeProject.plan === 'PAID' ? 'Paid plan' : 'Free plan'}
-                            </span>
-                          </div>
-                          <p className="text-sm text-neutral-600">
-                            {activeProject.plan === 'PAID'
-                              ? 'This project is billed by invoice each month. Invoices are emailed to the project owner.'
-                              : 'This project is on the free plan. To move to a paid plan, which is billed by invoice, contact support.'}
-                          </p>
-                        </div>
-                      ) : activeProject.subscription ? (
-                        // Has subscription - show billing portal button
-                        <div className="space-y-4">
-                          {billingPause ? (
-                            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                              <div className="flex items-center gap-2 text-amber-900 mb-2">
-                                <CreditCard className="h-5 w-5" />
-                                <span className="font-medium">Sending paused: update your card</span>
-                              </div>
-                              <p className="text-sm text-amber-800">{billingPause}</p>
-                            </div>
-                          ) : (
-                            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                              <div className="flex items-center gap-2 text-green-800 mb-2">
-                                <CreditCard className="h-5 w-5" />
-                                <span className="font-medium">Active subscription</span>
-                              </div>
-                              <p className="text-sm text-green-700">
-                                Your subscription is active. Manage your billing details, update payment methods, or
-                                cancel your subscription through the billing portal.
-                              </p>
-                            </div>
-                          )}
-
-                          <div className="flex justify-start">
-                            <Button onClick={handleManageBilling} disabled={isLoadingBilling}>
-                              {isLoadingBilling ? 'Loading…' : billingPause ? 'Update card' : 'Manage Billing'}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        // No subscription - show start subscription button
-                        <div className="space-y-4">
-                          <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-lg">
-                            <div className="flex items-center gap-2 text-neutral-800 mb-2">
-                              <CreditCard className="h-5 w-5" />
-                              <span className="font-medium">No active subscription</span>
-                            </div>
-                            <p className="text-sm text-neutral-600">
-                              Activation places one charge of 2.00 on your card, credited back in full to your usage.
-                            </p>
-                            <details className="group mt-2">
-                              <summary className="cursor-pointer text-xs text-neutral-500 hover:text-neutral-700 transition-colors list-none">
-                                Why the charge?
-                              </summary>
-                              <p className="mt-2 text-xs text-neutral-500">
-                                It runs right after checkout to confirm your card accepts automatic monthly billing.
-                                Prepaid, virtual, and single-use cards often accept a payment you approve yourself but
-                                refuse recurring charges later, so we check now rather than a month in.
-                              </p>
-                            </details>
-                          </div>
-
-                          <div className="flex flex-col gap-2">
-                            <div className="flex justify-start">
-                              <Button
-                                onClick={() => handleStartSubscription(selectedCurrency)}
-                                disabled={isLoadingBilling}
-                              >
-                                {isLoadingBilling ? 'Loading…' : 'Start Subscription'}
-                              </Button>
-                            </div>
-
-                            <div className="flex flex-col gap-2">
-                              <button
-                                type="button"
-                                onClick={() => setShowCurrencySelector(!showCurrencySelector)}
-                                className="text-xs text-neutral-500 hover:text-neutral-700 transition-colors w-fit"
-                              >
-                                {showCurrencySelector ? 'Hide currency options' : 'Select a different currency'}
-                              </button>
-
-                              <AnimatePresence>
-                                {showCurrencySelector && (
-                                  <motion.div
-                                    initial={{opacity: 0, height: 0}}
-                                    animate={{opacity: 1, height: 'auto'}}
-                                    exit={{opacity: 0, height: 0}}
-                                    transition={{duration: 0.2}}
-                                    className="overflow-hidden"
-                                  >
-                                    <div className="flex items-center gap-3 pt-1">
-                                      <label className="text-sm font-medium text-neutral-600">Currency:</label>
-                                      <Select value={selectedCurrency} onValueChange={setSelectedCurrency}>
-                                        <SelectTrigger className="w-[200px]">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          <SelectItem value="auto">Auto-detect</SelectItem>
-                                          <SelectItem value="usd">USD ($) - US Dollar</SelectItem>
-                                          <SelectItem value="eur">EUR (€) - Euro</SelectItem>
-                                          <SelectItem value="gbp">GBP (£) - British Pound</SelectItem>
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                  </motion.div>
-                                )}
-                              </AnimatePresence>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Billing Limits */}
-                <BillingLimits
-                  projectId={activeProject.id}
-                  tier={(manualBilling ? activeProject.plan === 'PAID' : !!activeProject.subscription) ? 'paid' : 'free'}
-                  billingEnabled={billingEnabled || manualBilling}
-                />
-
-                {/* Current Month Consumption */}
-                <BillingConsumption projectId={activeProject.id} hasSubscription={!!activeProject.subscription} />
-
-                {/* Past Invoices */}
-                {!manualBilling && (
-                  <BillingInvoices
-                    projectId={activeProject.id}
-                    hasSubscription={!!activeProject.subscription}
-                    onManageBilling={handleManageBilling}
-                  />
-                )}
-              </div>
+              <BillingSettings
+                projectId={activeProject.id}
+                manual={manualBilling}
+                subscribed={manualBilling ? activeProject.plan === 'PAID' : !!activeProject.subscription}
+                pausedReason={manualBilling ? undefined : billingPause}
+                updateRequired={!manualBilling && !!billingUpdate?.required}
+                busy={isLoadingBilling}
+                onStartSubscription={handleStartSubscription}
+                onManageBilling={handleManageBilling}
+                notice={<StatusMessage success={successMessage} error={errorMessage} />}
+              />
             </TabsContent>
 
-            {/* Team Tab */}
             <TabsContent value="team">
               <TeamSettings
                 projectId={activeProject.id}
@@ -822,14 +536,13 @@ export default function Settings() {
               />
             </TabsContent>
 
-            {/* Security Tab */}
             <TabsContent value="security">
               {securityMetrics ? (
-                <SecuritySettings metrics={securityMetrics} isLoading={isLoadingSecurityMetrics} />
+                <SecuritySettings projectId={activeProject.id} metrics={securityMetrics} />
               ) : (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Security overview</CardTitle>
+                    <CardTitle>Sending health</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-neutral-500">
@@ -840,34 +553,19 @@ export default function Settings() {
               )}
             </TabsContent>
 
-            {/* Domains Tab */}
             <TabsContent value="domains">
               <DomainsSettings projectId={activeProject.id} />
             </TabsContent>
 
-            {/* SMTP Tab */}
             <TabsContent value="smtp">
               <SmtpSettings smtpConfig={smtpConfig} />
             </TabsContent>
 
-            {/* Data Management Tab */}
             <TabsContent value="data">
               <DataManagementSettings />
             </TabsContent>
           </Tabs>
         </div>
-
-        <ConfirmDialog
-          open={dialog.type === 'regenerate'}
-          onOpenChange={open => !open && setDialog({type: 'none'})}
-          onConfirm={handleRegenerateKeys}
-          title="Regenerate API keys?"
-          description="Your current keys stop working immediately. Every integration using them fails until you swap in the new ones."
-          icon={KeyRound}
-          confirmText="Regenerate keys"
-          loadingText="Regenerating…"
-          variant="destructive"
-        />
 
         <ConfirmDialog
           open={dialog.type === 'reset'}

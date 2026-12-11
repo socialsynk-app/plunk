@@ -1,4 +1,5 @@
 import {EmailSourceType, EmailStatus} from '@plunk/db';
+import {normalizeDomain} from '@plunk/shared';
 import {simpleParser} from 'mailparser';
 import sanitizeHtml from 'sanitize-html';
 import signale from 'signale';
@@ -60,12 +61,11 @@ export class InboundEmailService {
     const htmlBody = message.raw ? await sanitizedHtmlFromRaw(message.raw) : undefined;
 
     for (const recipientEmail of message.recipients) {
-      const domain = recipientEmail.split('@')[1]?.toLowerCase();
-      if (!domain) {
+      const domain = normalizeDomain(recipientEmail.split('@')[1] ?? '');
+      if (domain.length === 0 || !recipientEmail.includes('@')) {
         signale.warn('[INBOUND] Invalid recipient email format:', recipientEmail);
         continue;
       }
-
       // A domain can be verified in more than one project when users are members of both.
       const domainRecords = await prisma.domain.findMany({
         where: {domain, verified: true},
@@ -105,6 +105,7 @@ export class InboundEmailService {
         });
 
         await BillingLimitService.incrementUsage(domainRecord.projectId, EmailSourceType.INBOUND);
+        await BillingLimitService.recordSent(domainRecord.projectId, EmailSourceType.INBOUND);
 
         if (domainRecord.project.customer) {
           await MeterService.recordEmailSent(domainRecord.project.customer, 1, `email_${inboundEmail.id}`);

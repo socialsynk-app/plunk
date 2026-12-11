@@ -3,6 +3,7 @@ import {EmailStatus} from '@plunk/db';
 
 import {prisma} from '../../database/prisma.js';
 import {redis} from '../../database/redis.js';
+import {ApiKeyService} from '../ApiKeyService.js';
 import {BillingLimitService} from '../BillingLimitService.js';
 import {Keys} from '../keys.js';
 import {SecurityService} from '../SecurityService.js';
@@ -151,11 +152,12 @@ export async function domainRows(
 }
 
 /** Drop every cache that could keep serving the old disabled/plan/limits state. */
-export async function invalidateProject(project: {id: string; public: string; secret: string}) {
+export async function invalidateProject(project: {id: string; public: string}) {
+  const keys = await prisma.apiKey.findMany({where: {projectId: project.id}, select: {hash: true}});
   await Promise.allSettled([
     redis.del(Keys.Project.id(project.id)),
     redis.del(Keys.Project.public(project.public)),
-    redis.del(Keys.Project.secret(project.secret)),
+    ApiKeyService.invalidate(keys.map(key => key.hash)),
     SecurityService.invalidateCache(project.id),
     BillingLimitService.invalidateCache(project.id),
   ]);

@@ -1,7 +1,16 @@
+import {Resolver} from 'node:dns/promises';
 import React from 'react';
 import signale from 'signale';
 import {getDomain} from 'tldts';
 import {DomainUnverifiedEmail, DomainVerifiedEmail, sendPlatformEmail} from '@plunk/email';
+import {normalizeDomain} from '@plunk/shared';
+import type {
+  ApiKeyDomainRestriction,
+  DmarcPolicy,
+  DomainAuthenticationResponse,
+  DomainCheckStatus,
+  DomainDmarc,
+} from '@plunk/types';
 import {
   DASHBOARD_URI,
   DKIM_PUBLIC_KEY,
@@ -14,7 +23,7 @@ import {
   MAIL_TRANSPORT,
 } from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
-import {redis, wrapRedis} from '../database/redis.js';
+import {redis, TEN_MINUTES_IN_SECONDS, wrapRedis} from '../database/redis.js';
 import {ErrorCode, HttpException} from '../exceptions/index.js';
 import {
   assertDkimPublicKey,
@@ -29,23 +38,121 @@ import {NtfyService} from './NtfyService.js';
 import {
   deleteIdentity,
   disableFeedbackForwarding,
+  getDomainAuthentication,
   getDomainVerificationAttributes,
   verifyDomain,
 } from './SESService.js';
 
+/** SES caps identity lookups at 100 per call. */
+const SES_IDENTITY_BATCH = 100;
+
+// A short timeout: a slow nameserver should cost one unknown DMARC, not a hanging settings page.
+const resolver = new Resolver({timeout: 2500, tries: 2});
+
+function sesStatus(status: string | null): DomainCheckStatus {
+  switch (status) {
+    case null:
+      return 'off';
+    case 'Success':
+      return 'pass';
+    case 'Failed':
+    case 'TemporaryFailure':
+      return 'fail';
+    default:
+      return 'pending';
+  }
+}
+
+/** The DMARC record at `_dmarc.<host>`: null when there is none, undefined when DNS didn't answer. */
+async function dmarcRecord(host: string): Promise<Record<string, string> | null | undefined> {
+  try {
+    const records = await resolver.resolveTxt(`_dmarc.${host}`);
+    const record = records.map(chunks => chunks.join('')).find(text => /^v=DMARC1\b/i.test(text.trim()));
+    if (!record) return null;
+    return Object.fromEntries(
+      record
+        .split(';')
+        .map(tag => tag.trim().split('='))
+        .filter(([key, value]) => key && value)
+        .map(([key, value]) => [key!.trim().toLowerCase(), value!.trim().toLowerCase()]),
+    );
+  } catch (error) {
+    const code = (error as {code?: string}).code;
+    return code === 'ENOTFOUND' || code === 'ENODATA' ? null : undefined;
+  }
+}
+
+function policy(value: string | undefined): DmarcPolicy | undefined {
+  return value === 'none' || value === 'quarantine' || value === 'reject' ? value : undefined;
+}
+
+/** A subdomain without its own record falls under the root domain's, with its `sp` policy when set (RFC 7489 §6.6.3). */
+async function lookupDmarc(domain: string, root: string): Promise<DomainDmarc> {
+  const own = await dmarcRecord(domain);
+  if (own === undefined) return {status: 'unknown'};
+  if (own) return {status: 'found', policy: policy(own.p)};
+  if (root === domain) return {status: 'missing'};
+
+  const inherited = await dmarcRecord(root);
+  if (inherited === undefined) return {status: 'unknown'};
+  if (!inherited) return {status: 'missing'};
+  return {status: 'found', policy: policy(inherited.sp) ?? policy(inherited.p), inheritedFrom: root};
+}
+
 export class DomainService {
-  /**
-   * Get a domain by ID
-   */
   public static async id(id: string) {
     return wrapRedis(Keys.Domain.id(id), async () => {
       return prisma.domain.findUnique({where: {id}});
     });
   }
 
-  /**
-   * Get all domains for a project
-   */
+  /** How each of a project's domains authenticates. Cached briefly: DNS changes take minutes to land anyway. */
+  public static async getAuthentication(projectId: string): Promise<DomainAuthenticationResponse> {
+    return wrapRedis(
+      Keys.Domain.authentication(projectId),
+      async () => {
+        const domains = await this.getProjectDomains(projectId);
+        if (MAIL_TRANSPORT === 'kumo') {
+          const entries = await Promise.all(
+            domains.map(async domain => {
+              return [
+                domain.id,
+                {
+                  dkim: domain.verified ? 'pass' : 'pending',
+                  mailFrom: domain.verified ? 'pass' : 'pending',
+                  dmarc: await lookupDmarc(domain.domain, this.rootDomain(domain.domain)),
+                },
+              ] as const;
+            }),
+          );
+          return Object.fromEntries(entries);
+        }
+
+        const ses = new Map<string, {dkim: string; mailFrom: string | null}>();
+        for (let i = 0; i < domains.length; i += SES_IDENTITY_BATCH) {
+          const batch = await getDomainAuthentication(domains.slice(i, i + SES_IDENTITY_BATCH).map(d => d.domain));
+          batch.forEach((value, key) => ses.set(key.toLowerCase(), value));
+        }
+
+        const entries = await Promise.all(
+          domains.map(async domain => {
+            const identity = ses.get(domain.domain.toLowerCase());
+            return [
+              domain.id,
+              {
+                dkim: identity ? sesStatus(identity.dkim) : 'off',
+                mailFrom: identity ? sesStatus(identity.mailFrom) : 'off',
+                dmarc: await lookupDmarc(domain.domain, this.rootDomain(domain.domain)),
+              },
+            ] as const;
+          }),
+        );
+        return Object.fromEntries(entries);
+      },
+      TEN_MINUTES_IN_SECONDS,
+    );
+  }
+
   public static async getProjectDomains(projectId: string) {
     return wrapRedis(Keys.Domain.project(projectId), async () => {
       return prisma.domain.findMany({
@@ -58,15 +165,14 @@ export class DomainService {
   /**
    * Add a new domain to a project and start verification
    */
-  public static async addDomain(projectId: string, domain: string) {
+  public static async addDomain(projectId: string, rawDomain: string) {
+    const domain = normalizeDomain(rawDomain);
     if (MAIL_TRANSPORT === 'kumo') {
       return this.addKumoDomain(projectId, domain);
     }
 
-    // Start verification process with AWS SES
     const dkimTokens = await verifyDomain(domain);
 
-    // Create domain record
     const newDomain = await prisma.domain.create({
       data: {
         projectId,
@@ -81,24 +187,20 @@ export class DomainService {
       },
     });
 
-    // Send notification about domain added
     await NtfyService.notifyDomainAdded(domain, newDomain.project.name, projectId);
 
     return newDomain;
   }
 
-  /**
-   * Check verification status for a domain
-   */
   public static async checkVerification(domainId: string) {
-    if (MAIL_TRANSPORT === 'kumo') {
-      return this.checkKumoVerification(domainId);
-    }
-
     const domain = await prisma.domain.findUnique({where: {id: domainId}});
 
     if (!domain) {
       throw new Error('Domain not found');
+    }
+
+    if (MAIL_TRANSPORT === 'kumo') {
+      return this.checkKumoVerification(domainId);
     }
 
     const attributes = await getDomainVerificationAttributes(domain.domain);
@@ -152,7 +254,6 @@ export class DomainService {
         },
       });
 
-      // Disable feedback forwarding for verified domain
       try {
         await disableFeedbackForwarding(domain.domain);
         signale.info(`[DOMAIN-SERVICE] Disabled feedback forwarding for ${domain.domain}`);
@@ -160,16 +261,13 @@ export class DomainService {
         signale.error(`[DOMAIN-SERVICE] Error disabling feedback forwarding for ${domain.domain}:`, error);
       }
 
-      // Send notification about domain verified
       await NtfyService.notifyDomainVerified(domain.domain, updatedDomain.project.name, updatedDomain.project.id);
 
-      // Send email notification about domain verified
       try {
         // Use SETNX to atomically check and set the flag (prevents race conditions)
         const cacheKey = Keys.Domain.verifiedEmail(domainId);
         const ttl = 604800; // 7 days
 
-        // SETNX returns 1 if key was set (didn't exist), 0 if key already existed
         const wasSet = await redis.set(cacheKey, '1', 'EX', ttl, 'NX');
         if (wasSet) {
           const members = await MembershipService.getMembers(updatedDomain.project.id);
@@ -199,14 +297,12 @@ export class DomainService {
         },
       });
 
-      // Send notification about domain verification failed
       await NtfyService.notifyDomainVerificationFailed(
         domain.domain,
         updatedDomain.project.name,
         updatedDomain.project.id,
       );
 
-      // Send email notification about domain verification failed
       try {
         // Use SETNX to atomically check and set the flag (prevents race conditions)
         const now = new Date();
@@ -216,7 +312,6 @@ export class DomainService {
         const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
         const ttl = Math.floor((endOfMonth.getTime() - now.getTime()) / 1000);
 
-        // SETNX returns 1 if key was set (didn't exist), 0 if key already existed
         const wasSet = await redis.set(cacheKey, '1', 'EX', ttl, 'NX');
         if (wasSet) {
           const members = await MembershipService.getMembers(updatedDomain.project.id);
@@ -245,9 +340,6 @@ export class DomainService {
     };
   }
 
-  /**
-   * Remove a domain from a project
-   */
   public static async removeDomain(domainId: string) {
     const domain = await prisma.domain.findUnique({
       where: {id: domainId},
@@ -262,10 +354,8 @@ export class DomainService {
       throw new Error('Domain not found');
     }
 
-    // Extract domain name for checking usage
     const domainName = domain.domain;
 
-    // Check if domain is used in any templates
     const templatesUsingDomain = await prisma.template.count({
       where: {
         projectId: domain.projectId,
@@ -303,7 +393,6 @@ export class DomainService {
       );
     }
 
-    // Check if domain is used in any active campaigns
     const campaignsUsingDomain = await prisma.campaign.count({
       where: {
         projectId: domain.projectId,
@@ -328,39 +417,37 @@ export class DomainService {
     if (MAIL_TRANSPORT === 'kumo') {
       // The row is gone. The one private key on the MTA is shared, so it stays.
       signale.info(`[DOMAIN] Removed ${domainName}. The shared DKIM key stays on the MTA.`);
-    } else {
-      // Check if this domain is still attached to another project
-      const domainExistsElsewhere = await prisma.domain.findFirst({
-        where: {
-          domain: domainName,
-        },
-      });
-
-      // If domain is not used by any other project, remove it from AWS SES
-      if (!domainExistsElsewhere) {
-        try {
-          await deleteIdentity(domainName);
-          signale.info(`[DOMAIN] Removed AWS SES identity for ${domainName} (no longer used by any project)`);
-        } catch (error) {
-          // Log error but don't fail the domain removal if AWS cleanup fails
-          signale.error(`[DOMAIN] Failed to remove AWS SES identity for ${domainName}:`, error);
-        }
-      } else {
-        signale.info(
-          `[DOMAIN] Keeping AWS SES identity for ${domainName} (still used by project ${domainExistsElsewhere.projectId})`,
-        );
-      }
+      await NtfyService.notifyDomainRemoved(domainName, domain.project.name, domain.project.id);
+      return true;
     }
 
-    // Send notification about domain removal
+    // Check if this domain is still attached to another project
+    const domainExistsElsewhere = await prisma.domain.findFirst({
+      where: {
+        domain: domainName,
+      },
+    });
+
+    // If domain is not used by any other project, remove it from AWS SES
+    if (!domainExistsElsewhere) {
+      try {
+        await deleteIdentity(domainName);
+        signale.info(`[DOMAIN] Removed AWS SES identity for ${domainName} (no longer used by any project)`);
+      } catch (error) {
+        // Log error but don't fail the domain removal if AWS cleanup fails
+        signale.error(`[DOMAIN] Failed to remove AWS SES identity for ${domainName}:`, error);
+      }
+    } else {
+      signale.info(
+        `[DOMAIN] Keeping AWS SES identity for ${domainName} (still used by project ${domainExistsElsewhere.projectId})`,
+      );
+    }
+
     await NtfyService.notifyDomainRemoved(domainName, domain.project.name, domain.project.id);
 
     return true;
   }
 
-  /**
-   * Get verified domains for a project
-   */
   public static async getVerifiedDomains(projectId: string) {
     return prisma.domain.findMany({
       where: {
@@ -371,44 +458,39 @@ export class DomainService {
   }
 
   /**
-   * Verify that an email domain belongs to the specified project and is verified
+   * Verify that an email domain belongs to the specified project and is verified, and, for an API key
+   * with a sending-domain limit, that the key may send from it.
    * @param email Full email address (e.g., "hello@example.com")
    * @param projectId Project ID to verify ownership
+   * @param restriction The calling key's domain limit (`res.locals.auth.domainRestriction`); null or
+   *   undefined when there is none (dashboard sessions, unrestricted keys)
    * @returns The verified domain object
-   * @throws HttpException if domain not found, not owned by project, or not verified
+   * @throws HttpException if domain not found in the project, not verified, or not allowed for the key
    */
-  public static async verifyEmailDomain(email: string, projectId: string) {
-    // Extract domain from email
+  public static async verifyEmailDomain(
+    email: string,
+    projectId: string,
+    restriction?: ApiKeyDomainRestriction | null,
+  ) {
     const emailParts = email.split('@');
     if (emailParts.length !== 2) {
       throw new HttpException(400, 'Invalid email format');
     }
 
-    const domainName = emailParts[1];
+    const domainName = normalizeDomain(emailParts[1]!);
 
-    // Find domain in database
-    const domain = await prisma.domain.findFirst({
-      where: {
-        domain: domainName,
-      },
+    // Scoped to the project: another project may have registered the same domain name.
+    const domain = await prisma.domain.findUnique({
+      where: {projectId_domain: {projectId, domain: domainName}},
     });
 
     if (!domain) {
       throw new HttpException(
         403,
-        `Domain "${domainName}" is not registered. Please add and verify this domain in your project settings.`,
+        `Domain "${domainName}" is not registered in this project. Please add and verify this domain in your project settings.`,
       );
     }
 
-    // Verify domain belongs to the project
-    if (domain.projectId !== projectId) {
-      throw new HttpException(
-        403,
-        `Domain "${domainName}" belongs to a different project. You cannot use this domain.`,
-      );
-    }
-
-    // An operator can switch a domain off; nothing may send from it until it is switched back on
     if (domain.disabled) {
       throw new HttpException(
         403,
@@ -417,7 +499,6 @@ export class DomainService {
       );
     }
 
-    // Verify domain is verified
     if (!domain.verified) {
       throw new HttpException(
         403,
@@ -425,7 +506,58 @@ export class DomainService {
       );
     }
 
+    if (restriction) {
+      await this.assertKeyMaySendFrom(domain.id, projectId, restriction);
+    }
+
     return domain;
+  }
+
+  /**
+   * Refuses a domain outside an API key's sending-domain limit. An empty limit (its last domain
+   * was deleted) refuses everything rather than opening the key up.
+   */
+  public static async assertKeyMaySendFrom(
+    domainId: string,
+    projectId: string,
+    restriction: ApiKeyDomainRestriction,
+  ): Promise<void> {
+    if (restriction.domainIds.includes(domainId)) {
+      return;
+    }
+
+    const allowed = restriction.domainIds.length
+      ? await prisma.domain.findMany({
+          where: {id: {in: restriction.domainIds}, projectId},
+          select: {domain: true},
+          orderBy: {domain: 'asc'},
+        })
+      : [];
+
+    const message = allowed.length
+      ? `This API key can only send from: ${allowed.map(d => d.domain).join(', ')}.`
+      : 'This API key cannot send from any domain: the domains it was limited to have been removed.';
+
+    throw new HttpException(403, message, ErrorCode.API_KEY_DOMAIN_NOT_ALLOWED);
+  }
+
+  /**
+   * For an API key with a sending-domain limit, checks every sender address an action would copy or
+   * send from (duplicates, enabling a workflow, starting an execution). Does nothing without a
+   * limit, so these actions behave as before for dashboard sessions and unrestricted keys.
+   */
+  public static async verifySenders(
+    senders: Iterable<string | null | undefined>,
+    projectId: string,
+    restriction?: ApiKeyDomainRestriction | null,
+  ): Promise<void> {
+    if (!restriction) {
+      return;
+    }
+    const unique = new Set([...senders].filter((s): s is string => !!s));
+    for (const sender of unique) {
+      await this.verifyEmailDomain(sender, projectId, restriction);
+    }
   }
 
   /**
@@ -499,6 +631,7 @@ export class DomainService {
       });
       await redis.del(Keys.Domain.id(domainId));
       await redis.del(Keys.Domain.project(domain.projectId));
+      await redis.del(Keys.Domain.authentication(domain.projectId));
 
       if (verified) {
         await this.notifyVerified(domainId, domain.domain, domain.project);
@@ -592,8 +725,9 @@ export class DomainService {
    * Prevents subdomains from being added when the parent domain is flagged.
    */
   public static async checkSubdomainOfDisabledRoot(
-    domain: string,
+    rawDomain: string,
   ): Promise<{blocked: boolean; projectName?: string; projectId?: string}> {
+    const domain = normalizeDomain(rawDomain);
     const root = this.rootDomain(domain);
 
     // Only relevant when the submitted domain is actually a subdomain
@@ -628,9 +762,9 @@ export class DomainService {
    * @param userId User ID to check membership
    * @returns Object with exists flag and membership info
    */
-  public static async checkDomainOwnership(domain: string, userId?: string) {
+  public static async checkDomainOwnership(rawDomain: string, userId?: string) {
     const existingDomain = await prisma.domain.findFirst({
-      where: {domain},
+      where: {domain: normalizeDomain(rawDomain)},
       include: {
         project: {
           select: {

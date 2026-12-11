@@ -4,6 +4,7 @@ import type {Request, Response} from 'express';
 import {
   API_URI,
   BILLING_MODE,
+  AUTHENTIK_OAUTH_ENABLED,
   AWS_SES_REGION,
   DASHBOARD_URI,
   DISABLE_SIGNUPS,
@@ -26,6 +27,10 @@ import {
   SMTP_PORT_SUBMISSION,
   STRIPE_ENABLED,
   TRACKING_TOGGLE_ENABLED,
+  TURNSTILE_ENABLED,
+  TURNSTILE_SITE_KEY,
+  SHOW_SPONSOR,
+  TWO_FACTOR_ENABLED,
   WIKI_URI,
 } from '../app/constants.js';
 import {buildSpfRecord, publicDkimRecord} from '../services/domainDns.js';
@@ -56,14 +61,24 @@ export class Config {
           s3Enabled: S3_ENABLED,
         },
         authProviders: {
+          authentik: AUTHENTIK_OAUTH_ENABLED,
           github: GITHUB_OAUTH_ENABLED,
           google: GOOGLE_OAUTH_ENABLED,
         },
         signup: {
           signupsDisabled: DISABLE_SIGNUPS,
         },
+        captcha: {
+          turnstileSiteKey: TURNSTILE_ENABLED ? TURNSTILE_SITE_KEY : null,
+        },
+        twoFactor: {
+          enabled: TWO_FACTOR_ENABLED,
+        },
         email: {
           trackingToggleEnabled: TRACKING_TOGGLE_ENABLED,
+        },
+        sponsor: {
+          enabled: SHOW_SPONSOR,
         },
         smtp: {
           enabled: SMTP_ENABLED,

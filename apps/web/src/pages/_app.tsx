@@ -1,5 +1,7 @@
 import '../styles/globals.css';
+import {MotionConfig} from 'framer-motion';
 import type {AppProps} from 'next/app';
+import {Inter} from 'next/font/google';
 import {useRouter} from 'next/router';
 import React, {useEffect} from 'react';
 import {Toaster} from 'sonner';
@@ -18,11 +20,14 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import advancedFormat from 'dayjs/plugin/advancedFormat';
 import Script from 'next/script';
 
-// Configure dayjs plugins globally
+// Self-hosted at build time by next/font, so visitors' browsers never contact Google.
+// Exposed as --font-inter on :root rather than a class, so portals (dialogs, toasts)
+// rendered outside the app tree get it too.
+const inter = Inter({subsets: ['latin'], display: 'swap'});
+
 dayjs.extend(relativeTime);
 dayjs.extend(advancedFormat);
 
-// Routes that don't require authentication
 const PUBLIC_ROUTES = [
   '/auth/login',
   '/auth/signup',
@@ -41,6 +46,11 @@ const NO_PROJECT_ROUTES = ['/projects/create', '/account'];
 function App({Component, pageProps}: AppProps) {
   return (
     <>
+      <style jsx global>{`
+        :root {
+          --font-inter: ${inter.style.fontFamily};
+        }
+      `}</style>
       <Component {...pageProps} />
     </>
   );
@@ -54,18 +64,15 @@ function AuthGuard({children}: {children: React.ReactNode}) {
   );
 
   useEffect(() => {
-    // If not loading, no user, and trying to access a protected route, redirect to login
     if (!isLoading && !user && !isPublicRoute) {
       void router.push('/auth/login');
     }
 
-    // If user is logged in and trying to access login/signup, redirect to home
     if (!isLoading && user && (router.pathname === '/auth/login' || router.pathname === '/auth/signup')) {
       void router.push('/');
     }
   }, [user, isLoading, router, isPublicRoute]);
 
-  // Show loading state while checking authentication (only for protected routes)
   if (isLoading && !isPublicRoute) {
     return <Loader message="Authenticating…" />;
   }
@@ -84,13 +91,11 @@ function ProjectGuard({children}: {children: React.ReactNode}) {
   const isNoProjectRoute = NO_PROJECT_ROUTES.includes(router.pathname);
 
   useEffect(() => {
-    // If not loading, user has no projects, and not already on project creation page
     if (!isLoading && projects && projects.length === 0 && !isNoProjectRoute) {
       void router.push('/projects/create');
     }
   }, [projects, isLoading, router, isNoProjectRoute]);
 
-  // Show loading state while checking projects (only for routes that need a project)
   if (isLoading && !isNoProjectRoute) {
     return <Loader message="Loading project…" />;
   }
@@ -103,10 +108,6 @@ function ProjectGuard({children}: {children: React.ReactNode}) {
   return <>{children}</>;
 }
 
-/**
- * Main app root component that houses all components
- * @param props Default nextjs props
- */
 export default function WithProviders(props: AppProps) {
   return (
     <NuqsAdapter>
@@ -125,9 +126,12 @@ export default function WithProviders(props: AppProps) {
           data-domains="next-app.useplunk.com"
         />
 
-        <ActiveProjectProvider>
-          <Root {...props} />
-        </ActiveProjectProvider>
+        {/* "user": framer-motion drops transform animations (keeps opacity) when the OS asks for reduced motion. */}
+        <MotionConfig reducedMotion="user">
+          <ActiveProjectProvider>
+            <Root {...props} />
+          </ActiveProjectProvider>
+        </MotionConfig>
       </SWRConfig>
     </NuqsAdapter>
   );

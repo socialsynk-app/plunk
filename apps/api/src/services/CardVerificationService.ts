@@ -69,6 +69,9 @@ const HARD_DECLINE_CODES = new Set([
 /** Disable reasons this service owns. It never overwrites, or lifts, a pause it did not set. */
 const VERIFICATION_REASONS: ProjectDisabledReason[] = ['CARD_VERIFICATION_FAILED', 'CARD_VERIFICATION_REQUIRED'];
 
+/** Disable reasons that mark a project's sender as abusive, so its card is refused elsewhere. */
+const ABUSE_REASONS: ProjectDisabledReason[] = ['EMAIL_REPUTATION', 'PHISHING_DETECTED', 'MANUAL'];
+
 export type CardVerificationOutcome =
   /** Card accepted a merchant-initiated charge. */
   | {status: 'verified'; paymentIntentId: string}
@@ -78,7 +81,10 @@ export type CardVerificationOutcome =
    * pauses until the customer updates the card.
    */
   | {status: 'requires_action'; paymentIntentId: string | null; reason: string}
-  /** Structural decline, a prepaid card, or a Radar block. Sending pauses until the card changes. */
+  /**
+   * Structural decline, a prepaid card, a Radar block, or a card already used by a project
+   * disabled for abuse. Sending pauses until the card changes.
+   */
   | {status: 'failed'; paymentIntentId: string | null; declineCode: string}
   /** No card we can test this way. Treated like requires_action: nothing was proven. */
   | {status: 'skipped'; reason: string};
@@ -136,6 +142,16 @@ export class CardVerificationService {
     // rule that blocks them also covering this charge.
     if (paymentMethod.card?.funding === 'prepaid') {
       return this.resolve(data, {status: 'failed', paymentIntentId: null, declineCode: 'prepaid_card'}, paymentMethod);
+    }
+
+    // Abusers spread one card over many throwaway accounts, and such cards end up on the Radar
+    // blocklist anyway. Refusing here stops the next account before it sends, without a charge.
+    if (await this.isCardOnAbusiveProject(paymentMethod.card?.fingerprint, projectId)) {
+      return this.resolve(
+        data,
+        {status: 'failed', paymentIntentId: null, declineCode: 'card_on_disabled_project'},
+        paymentMethod,
+      );
     }
 
     let outcome: CardVerificationOutcome;
@@ -290,6 +306,36 @@ export class CardVerificationService {
       paymentIntentId,
       reason: declineCode ?? stripeError.code ?? 'unknown decline',
     };
+  }
+
+  /**
+   * Whether another project verified this same physical card and was then disabled for abuse.
+   * Payment-related pauses don't count: they say the card didn't pay, not that its owner sends
+   * abuse.
+   */
+  private static async isCardOnAbusiveProject(
+    fingerprint: string | null | undefined,
+    projectId: string,
+  ): Promise<boolean> {
+    if (!fingerprint) {
+      return false;
+    }
+
+    const match = await prisma.project.findFirst({
+      where: {
+        id: {not: projectId},
+        cardVerificationFingerprint: fingerprint,
+        disabled: true,
+        disabledReason: {in: ABUSE_REASONS},
+      },
+      select: {id: true},
+    });
+
+    if (match) {
+      signale.warn(`[CARD-VERIFICATION] Project ${projectId} uses the card of disabled project ${match.id}`);
+    }
+
+    return !!match;
   }
 
   private static async wasBlockedByRadar(chargeId: string): Promise<boolean> {
@@ -517,7 +563,7 @@ export class CardVerificationService {
    * Credit back the verification charge, if it landed, plus any promo credit.
    *
    * Added as a balance transaction rather than by setting the balance, because verification
-   * now re-runs on every card change and must not wipe credit the customer already holds.
+   * re-runs on every card change and must not wipe credit the customer already holds.
    * Keyed by attempt, so a replayed job credits once.
    */
   private static async applyCredit(

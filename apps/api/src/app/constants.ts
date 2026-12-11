@@ -2,9 +2,8 @@ import dotenv from 'dotenv';
 dotenv.config({quiet: true});
 
 /**
- * Safely parse environment variables
- * @param key The key
- * @param defaultValue An optional default value if the environment variable does not exist
+ * Read an environment variable, falling back to `defaultValue` when it is unset or empty.
+ * Throws when there is no value and no default.
  */
 export function validateEnv<T extends string = string>(key: keyof NodeJS.ProcessEnv, defaultValue?: T): T {
   const value = process.env[key] as T | undefined;
@@ -141,6 +140,18 @@ export const GOOGLE_OAUTH_CLIENT = validateEnv('GOOGLE_OAUTH_CLIENT', '');
 export const GOOGLE_OAUTH_SECRET = validateEnv('GOOGLE_OAUTH_SECRET', '');
 export const GOOGLE_OAUTH_ENABLED = GOOGLE_OAUTH_CLIENT !== '' && GOOGLE_OAUTH_SECRET !== '';
 
+// AUTHENTIK_OAUTH_URL is the address of your Authentik, e.g. https://auth.example.com
+export const AUTHENTIK_OAUTH_URL = validateEnv('AUTHENTIK_OAUTH_URL', '');
+export const AUTHENTIK_OAUTH_CLIENT = validateEnv('AUTHENTIK_OAUTH_CLIENT', '');
+export const AUTHENTIK_OAUTH_SECRET = validateEnv('AUTHENTIK_OAUTH_SECRET', '');
+export const AUTHENTIK_OAUTH_ENABLED =
+  AUTHENTIK_OAUTH_URL !== '' && AUTHENTIK_OAUTH_CLIENT !== '' && AUTHENTIK_OAUTH_SECRET !== '';
+
+// Cloudflare Turnstile (optional - captcha on email/password login and signup)
+export const TURNSTILE_SITE_KEY = validateEnv('TURNSTILE_SITE_KEY', '');
+export const TURNSTILE_SECRET_KEY = validateEnv('TURNSTILE_SECRET_KEY', '');
+export const TURNSTILE_ENABLED = TURNSTILE_SITE_KEY !== '' && TURNSTILE_SECRET_KEY !== '';
+
 // Stripe (optional - if not set, billing features are disabled)
 export const STRIPE_SK = validateEnv('STRIPE_SK', '');
 export const STRIPE_WEBHOOK_SECRET = validateEnv('STRIPE_WEBHOOK_SECRET', '');
@@ -179,10 +190,13 @@ export const PLUNK_ENABLED = PLUNK_API_KEY !== '' && PLUNK_FROM_ADDRESS !== '';
 export const AUTO_PROJECT_DISABLE = validateEnv('AUTO_PROJECT_DISABLE', 'true') === 'true';
 
 // Self-hosting Configuration (optional)
-// Controls whether new user signups are allowed (default: false)
+// When true, new user signups are refused (default: false)
 export const DISABLE_SIGNUPS = process.env.DISABLE_SIGNUPS === 'true';
 // Controls whether email validation checks are performed on signup (default: false)
 export const VERIFY_EMAIL_ON_SIGNUP = process.env.VERIFY_EMAIL_ON_SIGNUP === 'true';
+// Controls whether the sponsor link is shown in the dashboard navigation (default: true).
+// Disable this on hosted instances where sponsorship prompts are not relevant.
+export const SHOW_SPONSOR = validateEnv('SHOW_SPONSOR', 'true') === 'true';
 
 // Attachment Limits (optional)
 // Maximum total attachment size in MB (default: 10). AWS SES supports up to 40 MB.
@@ -226,6 +240,28 @@ export const EMAIL_VERIFICATION_RATE_WINDOW = 3600; // 1 hour in seconds
 // Authenticated password change: bounds guesses at the current password
 export const PASSWORD_CHANGE_RATE_LIMIT = 5; // Max 5 attempts per window
 export const PASSWORD_CHANGE_RATE_WINDOW = 900; // 15 minutes in seconds
+
+// Two-factor authentication (optional)
+// TWO_FACTOR_ENABLED lets password users set up an authenticator app. Users who already set one up
+// are always asked for it at login, even if the flag is turned off later, so turning it off never
+// silently drops anyone's second factor.
+export const TWO_FACTOR_ENABLED = process.env.TWO_FACTOR_ENABLED === 'true';
+// 32 random bytes, base64-encoded (`openssl rand -base64 32`). Encrypts TOTP secrets and keys the
+// recovery-code hashes, so changing it invalidates every user's 2FA setup.
+export const TWO_FACTOR_ENCRYPTION_KEY = validateEnv('TWO_FACTOR_ENCRYPTION_KEY', '');
+
+if (
+  (TWO_FACTOR_ENABLED || TWO_FACTOR_ENCRYPTION_KEY !== '') &&
+  Buffer.from(TWO_FACTOR_ENCRYPTION_KEY, 'base64').length !== 32
+) {
+  throw new Error(
+    'TWO_FACTOR_ENCRYPTION_KEY must be 32 base64-encoded bytes when two-factor authentication is enabled. Generate one with `openssl rand -base64 32`.',
+  );
+}
+
+// Second-factor attempts per user, across login challenges and account settings
+export const TWO_FACTOR_ATTEMPT_LIMIT = 10;
+export const TWO_FACTOR_ATTEMPT_WINDOW = 900; // 15 minutes in seconds
 
 // Phishing Detection (optional)
 // OpenRouter API integration for content safety checks

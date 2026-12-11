@@ -1,12 +1,3 @@
 {
-  "pages": [
-    "index",
-    "---Docs---",
-    "concepts",
-    "guides",
-    "---Recipes---",
-    "recipes",
-    "---API Reference---",
-    "api-reference"
-  ]
+  "pages": ["(docs)", "recipes", "api-reference"]
 }

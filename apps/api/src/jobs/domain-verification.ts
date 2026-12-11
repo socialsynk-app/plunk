@@ -78,10 +78,8 @@ export async function checkDomainVerifications() {
         continue;
       }
 
-      // Get verification status from AWS SES
       const sesIdentities = await getIdentities(domains.map(d => d.domain));
 
-      // Update each domain based on SES status
       for (const sesIdentity of sesIdentities) {
         const dbDomain = domains.find(d => d.domain === sesIdentity.domain);
 
@@ -134,7 +132,6 @@ export async function checkDomainVerifications() {
           }
         }
 
-        // Update verification status in database
         await prisma.domain.update({
           where: {id: dbDomain.id},
           data: {verified: isVerified},
@@ -179,9 +176,8 @@ export async function checkDomainVerifications() {
             signale.error(`[DOMAIN-VERIFICATION] Error sending verified email: ${error}`);
           }
 
-          // Invalidate cache
           await redis.del(Keys.Domain.id(dbDomain.id));
-          await redis.del(Keys.Domain.project(dbDomain.projectId));
+          await redis.del(Keys.Domain.project(dbDomain.projectId), Keys.Domain.authentication(dbDomain.projectId));
         }
 
         // If domain was unverified, invalidate cache
@@ -221,7 +217,7 @@ export async function checkDomainVerifications() {
           }
 
           await redis.del(Keys.Domain.id(dbDomain.id));
-          await redis.del(Keys.Domain.project(dbDomain.projectId));
+          await redis.del(Keys.Domain.project(dbDomain.projectId), Keys.Domain.authentication(dbDomain.projectId));
         }
       }
     }

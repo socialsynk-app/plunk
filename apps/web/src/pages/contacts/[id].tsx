@@ -11,7 +11,6 @@ import {
   Switch,
 } from '@plunk/ui';
 import type {Contact} from '@plunk/db';
-import {AnimatePresence, motion} from 'framer-motion';
 import {ArrowLeft, Check, Copy, Database, ExternalLink, Save, Settings, Trash2} from 'lucide-react';
 import Link from 'next/link';
 import {NextSeo} from 'next-seo';
@@ -26,6 +25,7 @@ import {toast} from 'sonner';
 import useSWR from 'swr';
 import {ContactSchemas} from '@plunk/shared';
 import dayjs from 'dayjs';
+import {CopiedSwap} from '../../components/CopiedSwap';
 
 export default function ContactDetailPage() {
   const router = useRouter();
@@ -124,7 +124,6 @@ export default function ContactDetailPage() {
       <NextSeo title={contact.email} />
       <DashboardLayout>
         <div className="space-y-6">
-          {/* Header */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <Button asChild variant="outline" size="sm">
@@ -164,7 +163,6 @@ export default function ContactDetailPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Edit Form */}
             <div className="lg:col-span-2 space-y-6">
               <Card>
                 <CardHeader>
@@ -221,7 +219,6 @@ export default function ContactDetailPage() {
                 </CardContent>
               </Card>
 
-              {/* Activity Feed */}
               <Card>
                 <CardHeader>
                   <CardTitle>Activity</CardTitle>
@@ -233,7 +230,6 @@ export default function ContactDetailPage() {
               </Card>
             </div>
 
-            {/* Metadata Sidebar */}
             <div className="space-y-6">
               <Card>
                 <CardHeader>
@@ -252,29 +248,11 @@ export default function ContactDetailPage() {
                           className="flex-shrink-0 text-neutral-400 hover:text-neutral-700 transition-colors"
                           aria-label="Copy contact ID"
                         >
-                          <AnimatePresence mode="wait" initial={false}>
-                            {copiedId === 'contact-id' ? (
-                              <motion.span
-                                key="copied"
-                                initial={{opacity: 0, y: 4}}
-                                animate={{opacity: 1, y: 0}}
-                                exit={{opacity: 0, y: -4}}
-                                transition={{duration: 0.15}}
-                              >
-                                <Check className="h-3 w-3 text-green-600" />
-                              </motion.span>
-                            ) : (
-                              <motion.span
-                                key="idle"
-                                initial={{opacity: 0, y: 4}}
-                                animate={{opacity: 1, y: 0}}
-                                exit={{opacity: 0, y: -4}}
-                                transition={{duration: 0.15}}
-                              >
-                                <Copy className="h-3 w-3" />
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
+                          <CopiedSwap
+                            copied={copiedId === 'contact-id'}
+                            idle={<Copy className="h-3 w-3" />}
+                            done={<Check className="h-3 w-3 text-green-600" />}
+                          />
                         </button>
                       </div>
                     </div>
@@ -302,7 +280,6 @@ export default function ContactDetailPage() {
                 </CardContent>
               </Card>
 
-              {/* Public Links Card */}
               <Card>
                 <CardHeader>
                   <CardTitle>Public links</CardTitle>
@@ -332,29 +309,11 @@ export default function ContactDetailPage() {
                           )
                         }
                       >
-                        <AnimatePresence mode="wait" initial={false}>
-                          {copiedId === 'subscribe' ? (
-                            <motion.span
-                              key="copied"
-                              initial={{opacity: 0, y: 4}}
-                              animate={{opacity: 1, y: 0}}
-                              exit={{opacity: 0, y: -4}}
-                              transition={{duration: 0.15}}
-                            >
-                              <Check className="h-3 w-3 text-green-600" />
-                            </motion.span>
-                          ) : (
-                            <motion.span
-                              key="idle"
-                              initial={{opacity: 0, y: 4}}
-                              animate={{opacity: 1, y: 0}}
-                              exit={{opacity: 0, y: -4}}
-                              transition={{duration: 0.15}}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
+                        <CopiedSwap
+                          copied={copiedId === 'subscribe'}
+                          idle={<Copy className="h-3 w-3" />}
+                          done={<Check className="h-3 w-3 text-green-600" />}
+                        />
                       </Button>
                     </div>
                   </div>
@@ -383,29 +342,11 @@ export default function ContactDetailPage() {
                           )
                         }
                       >
-                        <AnimatePresence mode="wait" initial={false}>
-                          {copiedId === 'unsubscribe' ? (
-                            <motion.span
-                              key="copied"
-                              initial={{opacity: 0, y: 4}}
-                              animate={{opacity: 1, y: 0}}
-                              exit={{opacity: 0, y: -4}}
-                              transition={{duration: 0.15}}
-                            >
-                              <Check className="h-3 w-3 text-green-600" />
-                            </motion.span>
-                          ) : (
-                            <motion.span
-                              key="idle"
-                              initial={{opacity: 0, y: 4}}
-                              animate={{opacity: 1, y: 0}}
-                              exit={{opacity: 0, y: -4}}
-                              transition={{duration: 0.15}}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
+                        <CopiedSwap
+                          copied={copiedId === 'unsubscribe'}
+                          idle={<Copy className="h-3 w-3" />}
+                          done={<Check className="h-3 w-3 text-green-600" />}
+                        />
                       </Button>
                     </div>
                   </div>
@@ -434,29 +375,11 @@ export default function ContactDetailPage() {
                           )
                         }
                       >
-                        <AnimatePresence mode="wait" initial={false}>
-                          {copiedId === 'manage' ? (
-                            <motion.span
-                              key="copied"
-                              initial={{opacity: 0, y: 4}}
-                              animate={{opacity: 1, y: 0}}
-                              exit={{opacity: 0, y: -4}}
-                              transition={{duration: 0.15}}
-                            >
-                              <Check className="h-3 w-3 text-green-600" />
-                            </motion.span>
-                          ) : (
-                            <motion.span
-                              key="idle"
-                              initial={{opacity: 0, y: 4}}
-                              animate={{opacity: 1, y: 0}}
-                              exit={{opacity: 0, y: -4}}
-                              transition={{duration: 0.15}}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
+                        <CopiedSwap
+                          copied={copiedId === 'manage'}
+                          idle={<Copy className="h-3 w-3" />}
+                          done={<Check className="h-3 w-3 text-green-600" />}
+                        />
                       </Button>
                     </div>
                   </div>

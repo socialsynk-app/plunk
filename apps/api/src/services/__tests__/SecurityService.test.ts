@@ -38,7 +38,6 @@ describe('SecurityService', () => {
     const contact = await factories.createContact({projectId});
     contactId = contact.id;
 
-    // Clear redis cache
     await redis.flushdb();
   });
 
@@ -135,7 +134,6 @@ describe('SecurityService', () => {
 
     it('should NOT trigger on high absolute complaint count when rate is healthy', async () => {
       // 40,000 emails, 30 complaints = 0.075% (below critical: 0.15% 7-day, 0.12% all-time)
-      // Old absolute ceiling (25 complaints in 7d critical) would have tripped.
       await createEmails(40000, {complainedCount: 30});
 
       const status = await SecurityService.getSecurityStatus(projectId);
@@ -221,8 +219,8 @@ describe('SecurityService', () => {
 
   /**
    * Enforcement runs on each new bounce or complaint, but only the metric that event moved
-   * may disable. A project re-enabled with an old critical all-time complaint rate was
-   * re-disabled by its next bounce, which cannot have raised the complaint rate.
+   * may disable: a bounce cannot raise the complaint rate, so it must not re-disable a
+   * project over an old critical complaint rate.
    */
   describe('checkAndEnforceSecurityLimits gates on the triggering metric', () => {
     beforeEach(async () => {
@@ -322,12 +320,36 @@ describe('SecurityService', () => {
       expect(metrics.status).not.toHaveProperty('criticalByMetric');
     });
   });
+  describe('Received (inbound) emails', () => {
+    it('should leave received emails out of the denominator', async () => {
+      // Received mail is not sent by the project and never bounces: counting it would turn
+      // 6 bounces in 100 sent emails (a warning) into 6 in 600 (1%, no warning).
+      await createEmails(100, {bouncedCount: 6});
+      await prisma.email.createMany({
+        data: Array.from({length: 500}, (_, i) => ({
+          projectId,
+          contactId,
+          subject: `Inbound ${i}`,
+          body: '<p>received</p>',
+          from: 'sender@example.com',
+          status: EmailStatus.RECEIVED,
+          sourceType: EmailSourceType.INBOUND,
+        })),
+      });
+
+      const status = await SecurityService.getSecurityStatus(projectId);
+
+      expect(status.sevenDay.total).toBe(100);
+      expect(status.sevenDay.bounceRate).toBeCloseTo(6, 5);
+      expect(status.warnings.length).toBeGreaterThan(0);
+    });
+  });
+
   describe('SES mailbox simulator', () => {
     /**
      * Mail to `@simulator.amazonses.com` never leaves AWS, and AWS excludes it from its own
-     * bounce and complaint rates. Plunk counted it, so rehearsing bounce handling against
-     * the simulator -- the thing AWS documents it for -- could warn or disable the project
-     * doing the rehearsing.
+     * bounce and complaint rates, so rehearsing bounce handling against the simulator -- the
+     * thing AWS documents it for -- must not warn or disable the project doing the rehearsing.
      */
     it('should exclude simulated bounces from the rates entirely', async () => {
       await createEmails(100);
@@ -379,6 +401,51 @@ describe('SecurityService', () => {
       expect(status.sevenDay.total).toBe(100);
       expect(status.sevenDay.bounces).toBe(11);
       expect(status.shouldDisable).toBe(true);
+    });
+  });
+
+  /**
+   * Deleting contacts or resetting a project cascades their emails, so the rates cannot be
+   * counted from those rows alone. The counters are the floor that deletion cannot lower.
+   */
+
+  describe('Deletion-proof counters', () => {
+    async function recordSends(sent: number, bounces: number) {
+      for (let i = 0; i < sent; i++) {
+        await SecurityService.recordSent(projectId);
+      }
+      for (let i = 0; i < bounces; i++) {
+        await SecurityService.recordSuppression(projectId, 'bounce', `ses-${projectId}-${i}`);
+      }
+    }
+
+    it('disables on bounces whose email rows no longer exist', async () => {
+      // 200 sent, 30 permanent bounces, and not a single email row left to count them from
+      await recordSends(200, 30);
+
+      const status = await SecurityService.getSecurityStatus(projectId);
+      expect(status.sevenDay.total).toBe(200);
+      expect(status.sevenDay.bounces).toBe(30);
+      expect(status.criticalByMetric.bounce).toBe(true);
+    });
+
+    it('counts a redelivered notification once', async () => {
+      expect(await SecurityService.recordSuppression(projectId, 'complaint', `ses-${projectId}-dup`)).toBe(true);
+      expect(await SecurityService.recordSuppression(projectId, 'complaint', `ses-${projectId}-dup`)).toBe(false);
+
+      const status = await SecurityService.getSecurityStatus(projectId);
+      expect(status.twentyFourHour.complaints).toBe(1);
+    });
+
+    it('lets the rows decide when they hold more than the counters', async () => {
+      // Rows written before the counters existed only show up on the row side
+      await createEmails(200, {bouncedCount: 5});
+      await recordSends(10, 0);
+
+      const status = await SecurityService.getSecurityStatus(projectId);
+      expect(status.sevenDay.total).toBe(200);
+      expect(status.sevenDay.bounces).toBe(5);
+      expect(status.shouldDisable).toBe(false);
     });
   });
 });

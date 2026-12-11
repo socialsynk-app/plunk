@@ -18,8 +18,7 @@ import {X, Check, Server} from 'lucide-react';
 
 /**
  * Everything on every plan, grouped the way people shop for it, as short tick
- * lists. This was eleven full-width rows of title plus sentence, which took
- * a screen and a half to read and still left out half of what you get.
+ * lists.
  */
 const includedGroups: {title: string; items: string[]}[] = [
   {
@@ -136,7 +135,6 @@ export default function Pricing() {
       <Navbar />
 
       <main className={'text-neutral-800'}>
-        {/* Hero */}
         <section className={'relative overflow-hidden'}>
           <div className={'mx-auto max-w-[88rem] px-6 pb-20 pt-20 sm:px-10 sm:pt-28 sm:pb-28'}>
             <div className={'hero-enter mx-auto max-w-4xl text-center'}>
@@ -155,11 +153,9 @@ export default function Pricing() {
           </div>
         </section>
 
-        {/* Pricing tiers */}
         <section className={'border-t border-neutral-200'}>
           <div className={'mx-auto max-w-[88rem] px-6 py-20 sm:px-10'}>
             <div className={'mx-auto grid max-w-4xl gap-px bg-neutral-200 sm:grid-cols-2'}>
-              {/* Free */}
               <div className={'hero-enter flex flex-col bg-white p-10'} style={{animationDelay: '0.1s'}}>
                 <p className={'text-label font-semibold text-neutral-500'}>Free forever</p>
                 <div className={'mt-4 flex items-baseline gap-2'}>

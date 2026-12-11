@@ -21,6 +21,7 @@
   "exports": {
     ".": "./dist/index.js",
     "./provider-groups": "./dist/provider-groups.js",
-    "./admin-schemas": "./dist/schemas/admin.js"
+    "./admin-schemas": "./dist/schemas/admin.js",
+    "./api-keys": "./dist/api-keys.js"
   }
 }

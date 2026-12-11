@@ -445,6 +445,11 @@ describe('CampaignService', () => {
   });
 
   describe('send', () => {
+    // send() checks the sender domain for every caller; the factory sends from campaign@example.com
+    beforeEach(async () => {
+      await factories.createDomain({projectId, domain: 'example.com', verified: true});
+    });
+
     it('should throw error when campaign has no recipients', async () => {
       // Create campaign with no contacts in project
       const campaign = await factories.createCampaign({
@@ -456,13 +461,11 @@ describe('CampaignService', () => {
     });
 
     it('should send campaign successfully when recipients are under billing limit', async () => {
-      // Set billing limit for campaigns
       await prisma.project.update({
         where: {id: projectId},
         data: {billingLimitCampaigns: 100},
       });
 
-      // Create 5 subscribed contacts
       for (let i = 0; i < 5; i++) {
         await factories.createContact({
           projectId,
@@ -485,7 +488,6 @@ describe('CampaignService', () => {
     });
 
     it('should throw 403 error when campaign would exceed billing limit', async () => {
-      // Set billing limit for campaigns to 10
       await prisma.project.update({
         where: {id: projectId},
         data: {billingLimitCampaigns: 10},
@@ -520,7 +522,6 @@ describe('CampaignService', () => {
     });
 
     it('should throw 403 error when scheduled campaign would exceed billing limit', async () => {
-      // Set billing limit for campaigns to 20
       await prisma.project.update({
         where: {id: projectId},
         data: {billingLimitCampaigns: 20},
@@ -565,7 +566,6 @@ describe('CampaignService', () => {
         data: {billingLimitCampaigns: null},
       });
 
-      // Create 1000 subscribed contacts
       for (let i = 0; i < 1000; i++) {
         await factories.createContact({
           projectId,
@@ -587,7 +587,6 @@ describe('CampaignService', () => {
     });
 
     it('should allow campaign that exactly reaches billing limit', async () => {
-      // Set billing limit for campaigns to 10
       await prisma.project.update({
         where: {id: projectId},
         data: {billingLimitCampaigns: 10},
@@ -636,13 +635,11 @@ describe('CampaignService', () => {
     });
 
     it('should schedule campaign successfully when recipients are under billing limit', async () => {
-      // Set billing limit for campaigns
       await prisma.project.update({
         where: {id: projectId},
         data: {billingLimitCampaigns: 50},
       });
 
-      // Create 10 subscribed contacts
       for (let i = 0; i < 10; i++) {
         await factories.createContact({
           projectId,
@@ -667,9 +664,6 @@ describe('CampaignService', () => {
     });
   });
 
-  // ========================================
-  // TEMPLATE RENDERING (processBatch)
-  // ========================================
   describe('processBatch template rendering', () => {
     /** Create a SENDING campaign plus contacts, then run the first batch. */
     async function sendBatch({subject, body}: {subject: string; body: string}, contacts: Record<string, unknown>[]) {

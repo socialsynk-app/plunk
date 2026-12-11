@@ -10,6 +10,7 @@ import {ZodError} from 'zod';
 
 import {
   API_URI,
+  AUTHENTIK_OAUTH_ENABLED,
   GITHUB_OAUTH_ENABLED,
   GOOGLE_OAUTH_ENABLED,
   ADMIN_EMAILS,
@@ -26,6 +27,8 @@ import {
   STRIPE_ENABLED,
   MAIL_TRANSPORT,
   TRACKING_TOGGLE_ENABLED,
+  TURNSTILE_ENABLED,
+  TWO_FACTOR_ENABLED,
 } from './app/constants.js';
 import {ALLOWED_ORIGINS, isAllowedOrigin} from './app/origins.js';
 import {Actions} from './controllers/Actions.js';
@@ -44,6 +47,7 @@ import {Templates} from './controllers/Templates.js';
 import {Tracking} from './controllers/Tracking.js';
 import {Unsubscribe} from './controllers/Unsubscribe.js';
 import {Uploads} from './controllers/Uploads.js';
+import {Mfa} from './controllers/Mfa.js';
 import {Users} from './controllers/Users.js';
 import {Webhooks} from './controllers/Webhooks.js';
 import {Workflows} from './controllers/Workflows.js';
@@ -63,6 +67,7 @@ import {bootstrapAdmins} from './middleware/admin.js';
 import {prisma} from './database/prisma.js';
 import {ErrorCode, type FieldError, HttpException, ValidationError} from './exceptions/index.js';
 import {
+  apiKeyExpiryQueue,
   apiRequestCleanupQueue,
   campaignStatsSweepQueue,
   domainVerificationQueue,
@@ -100,7 +105,6 @@ const server = new (class extends Server {
       next();
     });
 
-    // Parse the rest of our application as json
     this.app.use(json({limit: '50mb'}));
     this.app.use(cookies());
     const httpsSite = API_URI.startsWith('https://');
@@ -118,13 +122,11 @@ const server = new (class extends Server {
       }),
     );
 
-    // Add request ID to all requests for tracking
     this.app.use(requestIdMiddleware);
 
     // Log all requests and responses with request ID (console/file logs)
     this.app.use(requestLogger);
 
-    // Log all requests to database for historical tracking and analytics
     this.app.use(databaseRequestLogger);
 
     const allowedOrigins = ALLOWED_ORIGINS;
@@ -132,7 +134,6 @@ const server = new (class extends Server {
     // Public API endpoints that should allow all origins
     const publicApiPaths = ['/v1', '/v1/track', '/v1/send'];
 
-    // Log CORS configuration on startup
     signale.info('CORS configuration', {
       environment: NODE_ENV,
       allowedOrigins: allowedOrigins.map(o => (o instanceof RegExp ? o.toString() : o)),
@@ -141,24 +142,20 @@ const server = new (class extends Server {
 
     // Apply restrictive CORS to all routes EXCEPT public API endpoints
     this.app.use((req, res, next) => {
-      // Check if this is a public API endpoint
       const isPublicApi = publicApiPaths.some(path => req.path === path || req.path.startsWith(path + '/'));
 
       if (isPublicApi) {
-        // For public API endpoints, allow all origins
         res.set({
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         });
-        // Handle preflight
         if (req.method === 'OPTIONS') {
           return res.sendStatus(200);
         }
         return next();
       }
 
-      // For other endpoints, apply restrictive CORS
       cors({
         origin: (origin, callback) => {
           // Allow requests with no origin (e.g., mobile apps, curl, server-to-server)
@@ -169,7 +166,6 @@ const server = new (class extends Server {
           if (isAllowedOrigin(origin)) {
             callback(null, true);
           } else {
-            // Log CORS rejection with helpful information
             signale.warn('CORS request rejected', {
               origin,
               allowedOrigins: allowedOrigins.map(o => (o instanceof RegExp ? o.toString() : o)),
@@ -193,6 +189,7 @@ const server = new (class extends Server {
       new Campaigns(),
       new Oauth(),
       new Users(),
+      new Mfa(),
       new Contacts(),
       new Domains(),
       new Emails(),
@@ -237,9 +234,6 @@ const server = new (class extends Server {
   }
 })();
 
-/**
- * Standardized error response format
- */
 interface ErrorResponse {
   success: false;
   error: {
@@ -285,7 +279,6 @@ server.app.use((error: Error, req: Request, res: Response, _next: NextFunction) 
     return res.status(statusCode).json(response);
   }
 
-  // Handle Zod validation errors
   if (error instanceof ZodError) {
     const fieldErrors: FieldError[] = error.errors.map(err => ({
       field: err.path.join('.'),
@@ -305,7 +298,6 @@ server.app.use((error: Error, req: Request, res: Response, _next: NextFunction) 
       suggestion = 'Required fields are missing. Ensure all required fields are included in your request.';
     }
 
-    // Log validation errors with structured logging
     logger.warn(
       'Validation failed',
       {
@@ -332,15 +324,12 @@ server.app.use((error: Error, req: Request, res: Response, _next: NextFunction) 
     return res.status(statusCode).json(response);
   }
 
-  // Handle custom HTTP exceptions
   if (error instanceof HttpException) {
     const statusCode = error.code;
     const errorCode = error.errorCode || ErrorCode.INTERNAL_SERVER_ERROR;
 
-    // Extract validation errors if this is a ValidationError
     const validationError = error instanceof ValidationError ? error : null;
 
-    // Log based on severity with structured logging
     if (statusCode >= 500) {
       logger.error(
         error.message,
@@ -364,7 +353,6 @@ server.app.use((error: Error, req: Request, res: Response, _next: NextFunction) 
       );
     }
 
-    // Generate helpful suggestions based on error type
     let suggestion: string | undefined;
     switch (errorCode) {
       case ErrorCode.INVALID_API_KEY:
@@ -485,6 +473,21 @@ void prisma.$connect().then(async () => {
       details: GOOGLE_OAUTH_ENABLED ? 'Google login enabled' : 'Google OAuth not configured',
     },
     {
+      name: 'OAuth - Authentik',
+      enabled: AUTHENTIK_OAUTH_ENABLED,
+      details: AUTHENTIK_OAUTH_ENABLED ? 'Authentik login enabled' : 'Authentik OAuth not configured',
+    },
+    {
+      name: 'Captcha (Turnstile)',
+      enabled: TURNSTILE_ENABLED,
+      details: TURNSTILE_ENABLED ? 'Turnstile on login and signup' : 'Turnstile keys not configured',
+    },
+    {
+      name: 'Two-factor authentication',
+      enabled: TWO_FACTOR_ENABLED,
+      details: TWO_FACTOR_ENABLED ? 'Authenticator apps for password logins' : 'TWO_FACTOR_ENABLED not set',
+    },
+    {
       name: 'Tracking toggle',
       enabled: TRACKING_TOGGLE_ENABLED,
       details: TRACKING_TOGGLE_ENABLED
@@ -528,7 +531,6 @@ void prisma.$connect().then(async () => {
     void verifyConfigurationSets();
   }
 
-  // Set up repeatable job for domain verification (BullMQ)
   // Run every 5 minutes to check domain verification status with AWS SES
   await domainVerificationQueue.add(
     'check-domain-verification',
@@ -543,7 +545,6 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] Domain verification scheduled (BullMQ repeatable job, runs every 5 minutes)');
 
-  // Set up repeatable job for segment count updates (BullMQ)
   // Run every 5 minutes to compute membership changes and trigger events
   await segmentCountQueue.add(
     'update-segment-counts',
@@ -558,7 +559,6 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] Segment count updater scheduled (BullMQ repeatable job, runs every 5 minutes)');
 
-  // Set up repeatable job for API request log cleanup (BullMQ)
   // Run daily at 3 AM to clean up old request logs
   await apiRequestCleanupQueue.add(
     'cleanup-old-requests',
@@ -573,7 +573,20 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] API request cleanup scheduled (BullMQ repeatable job, runs daily at 3 AM)');
 
-  // Set up repeatable job for expired idempotency key cleanup (BullMQ)
+  // Daily: warns admins once about secret keys that expire within 7 days
+  await apiKeyExpiryQueue.add(
+    'warn-expiring-api-keys',
+    {},
+    {
+      repeat: {
+        pattern: '0 9 * * *', // Daily at 9 AM
+      },
+      jobId: 'api-key-expiry-repeatable', // Fixed ID to prevent duplicates
+    },
+  );
+
+  signale.info('[BACKGROUND-JOB] API key expiry reminder scheduled (BullMQ repeatable job, runs daily at 9 AM)');
+
   // Runs hourly: expiry is what makes a key reusable, so the sweep should track the TTL
   await idempotencyKeyCleanupQueue.add(
     'cleanup-expired-keys',
@@ -588,7 +601,6 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] Idempotency key cleanup scheduled (BullMQ repeatable job, runs hourly)');
 
-  // Set up repeatable job for email body cleanup (BullMQ)
   // Run daily at 4 AM, offset from the API request cleanup so the two don't overlap
   await emailBodyCleanupQueue.add(
     'cleanup-old-email-bodies',
@@ -603,7 +615,6 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] Email body cleanup scheduled (BullMQ repeatable job, runs daily at 4 AM)');
 
-  // Set up repeatable job for card verification reconciliation (BullMQ)
   // Every 15 minutes: a project stuck without a verification verdict is still able to send,
   // so the window between the stall and someone noticing is the exposure being closed.
   await cardVerificationSweepQueue.add(
@@ -619,7 +630,6 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] Card verification sweep scheduled (BullMQ repeatable job, runs every 15 minutes)');
 
-  // Set up repeatable job for campaign stats reconciliation (BullMQ)
   // Every 2 minutes: opens and clicks arrive long after a campaign finalizes, and the counters
   // the stats endpoint reads are only written by a reconcile. This is the lag between an event
   // landing on the email row and the campaign reporting it.
@@ -672,7 +682,6 @@ void prisma.$connect().then(async () => {
 
   signale.info('[BACKGROUND-JOB] Snooze sweep scheduled (BullMQ repeatable job, runs every 5 minutes)');
 
-  // Set up repeatable job for the scheduled email sweep (BullMQ)
   // Every 5 minutes: a scheduled transactional email is sent by its own delayed job; this only
   // catches the ones whose job was lost, which would otherwise never be sent. A run with
   // nothing overdue is one query on a partial index of the emails still waiting.

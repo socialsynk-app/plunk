@@ -220,7 +220,7 @@ export default function Index() {
             'offers': {
               '@type': 'Offer',
               'price': '0',
-              'priceCurrency': 'USD',
+              'priceCurrency': 'EUR',
               'priceSpecification': {
                 '@type': 'UnitPriceSpecification',
                 'price': '0.00025',

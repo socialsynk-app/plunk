@@ -6,7 +6,7 @@ import signale from 'signale';
 import {DASHBOARD_URI, LANDING_URI, STRIPE_ENABLED} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {ConflictError, ErrorCode, HttpException, NotFound} from '../exceptions/index.js';
-import {createTranslatorSync, renderTemplate} from '@plunk/shared';
+import {createTranslatorSync, detectCustomHtmlPatterns, renderTemplate} from '@plunk/shared';
 
 import {BillingLimitService} from './BillingLimitService.js';
 import {withSourceEmail} from './EmailHeaderService.js';
@@ -39,6 +39,7 @@ interface SendEmailParams {
   recipientEmail?: string; // Optional custom recipient email (overrides contact.email)
   isTransactional?: boolean; // Override source type to TRANSACTIONAL (e.g. for transactional campaigns)
   scheduledFor?: Date; // Transactional only: hold the email until then (`delivery.at`)
+  apiKeyId?: string; // Transactional only: the secret key that sent it (/v1/send, SMTP)
 }
 
 /**
@@ -47,11 +48,7 @@ interface SendEmailParams {
  * events that follow it are handled by controllers/Webhooks.ts.
  */
 export class EmailService {
-  /**
-   * Send a transactional email via API
-   */
   public static async sendTransactionalEmail(params: SendEmailParams): Promise<Email> {
-    // Check if a template is used and if it's a marketing template
     // Marketing templates should not be sent to unsubscribed contacts even via the transactional API
     if (params.templateId) {
       const template = await prisma.template.findUnique({
@@ -59,7 +56,6 @@ export class EmailService {
         select: {type: true},
       });
 
-      // If using a marketing template, check subscription status
       if (template?.type === 'MARKETING') {
         const contact = await prisma.contact.findUnique({
           where: {id: params.contactId},
@@ -75,7 +71,6 @@ export class EmailService {
       }
     }
 
-    // Check billing limit before sending
     const limitCheck = await BillingLimitService.checkLimit(params.projectId, EmailSourceType.TRANSACTIONAL);
 
     if (!limitCheck.allowed) {
@@ -103,11 +98,12 @@ export class EmailService {
         templateId: params.templateId,
         status: params.scheduledFor ? EmailStatus.SCHEDULED : EmailStatus.PENDING,
         scheduledFor: params.scheduledFor,
+        apiKeyId: params.apiKeyId,
       },
     });
 
-    // Increment usage counter in cache. A scheduled email counts in the month it was accepted,
-    // the same month the billing limit was checked against.
+    // A scheduled email counts in the month it was accepted, the same month the billing limit
+    // was checked against.
     await BillingLimitService.incrementUsage(params.projectId, EmailSourceType.TRANSACTIONAL);
 
     // Queue email for sending; a scheduled one waits in the queue until its time
@@ -193,11 +189,7 @@ export class EmailService {
     );
   }
 
-  /**
-   * Send a campaign email
-   */
   public static async sendCampaignEmail(params: SendEmailParams): Promise<Email> {
-    // Check if campaign or template is transactional to determine source type
     let sourceType: EmailSourceType = EmailSourceType.CAMPAIGN;
 
     if (params.isTransactional) {
@@ -208,14 +200,12 @@ export class EmailService {
         select: {type: true},
       });
 
-      // If template is marked as TRANSACTIONAL, use TRANSACTIONAL sourceType
-      // This ensures unsubscribe footer is not added to transactional emails
+      // A TRANSACTIONAL template sends as transactional, so it gets no unsubscribe footer
       if (template?.type === 'TRANSACTIONAL') {
         sourceType = EmailSourceType.TRANSACTIONAL;
       }
     }
 
-    // Check billing limit before sending
     const limitCheck = await BillingLimitService.checkLimit(params.projectId, sourceType);
 
     if (!limitCheck.allowed) {
@@ -248,20 +238,14 @@ export class EmailService {
       },
     });
 
-    // Increment usage counter in cache
     await BillingLimitService.incrementUsage(params.projectId, sourceType);
 
-    // Queue email for sending
     await this.queueEmail(email.id, sourceType);
 
     return email;
   }
 
-  /**
-   * Send a workflow email
-   */
   public static async sendWorkflowEmail(params: SendEmailParams): Promise<Email> {
-    // Check if template is transactional to determine source type
     let sourceType: EmailSourceType = EmailSourceType.WORKFLOW;
 
     if (params.templateId) {
@@ -270,14 +254,12 @@ export class EmailService {
         select: {type: true},
       });
 
-      // If template is marked as TRANSACTIONAL, use TRANSACTIONAL sourceType
-      // This ensures unsubscribe footer is not added to transactional emails
+      // A TRANSACTIONAL template sends as transactional, so it gets no unsubscribe footer
       if (template?.type === 'TRANSACTIONAL') {
         sourceType = EmailSourceType.TRANSACTIONAL;
       }
     }
 
-    // Check subscription status for marketing emails
     // Transactional emails should always be sent regardless of subscription status
     // Custom recipient emails also bypass subscription checks (they're not in the contact list)
     if (sourceType !== EmailSourceType.TRANSACTIONAL && !params.recipientEmail) {
@@ -290,8 +272,7 @@ export class EmailService {
         signale.info(
           `[WORKFLOW] Skipping marketing email to unsubscribed contact ${params.contactId} in workflow execution ${params.workflowExecutionId}`,
         );
-        // For workflows, we silently skip sending to unsubscribed contacts for marketing emails
-        // Return a placeholder email record that won't be sent
+        // Workflows skip unsubscribed contacts silently, recording a FAILED email that is never sent
         return await prisma.email.create({
           data: {
             projectId: params.projectId,
@@ -314,7 +295,6 @@ export class EmailService {
       }
     }
 
-    // Check billing limit before sending
     const limitCheck = await BillingLimitService.checkLimit(params.projectId, sourceType);
 
     if (!limitCheck.allowed) {
@@ -354,10 +334,8 @@ export class EmailService {
       },
     });
 
-    // Increment usage counter in cache
     await BillingLimitService.incrementUsage(params.projectId, sourceType);
 
-    // Queue email for sending
     await this.queueEmail(email.id, sourceType);
 
     return email;
@@ -381,9 +359,6 @@ export class EmailService {
     };
   }
 
-  /**
-   * Determine if an email should be tracked based on project tracking mode and email source type
-   */
   public static shouldTrackEmail(trackingMode: TrackingMode, sourceType: EmailSourceType): boolean {
     switch (trackingMode) {
       case TrackingMode.ENABLED:
@@ -396,50 +371,6 @@ export class EmailService {
       default:
         return true;
     }
-  }
-
-  /**
-   * Detects if HTML contains custom patterns that indicate it was written in the HTML editor
-   * rather than the visual editor. Mirrors the same logic in apps/web/src/lib/emailStyles.ts.
-   *
-   * The TipTap editor loads StarterKit + TextAlign + Color + TextStyle + Link +
-   * ResizableImage + VariableMention. TextStyle/Color/Link round-trip <span style="..."> and
-   * <a style="..."> markup. This detection therefore PERMITS span + inline styles and only
-   * REJECTS markup TipTap cannot represent (tables, divs, forms, embeds, custom attrs,
-   * <style> blocks, etc).
-   */
-  private static detectCustomHtmlPatterns(html: string): boolean {
-    if (!html || html.trim() === '') return false;
-
-    const classMatches = html.matchAll(/class\s*=\s*["']([^"']*)["']/gi);
-    let hasCustomClasses = false;
-    for (const match of classMatches) {
-      const classValue = match[1];
-      if (!classValue) continue;
-      const classes = classValue.split(/\s+/).filter((c: string) => c.length > 0);
-      const allowedPrefixes = ['prose', 'variable-', 'email-image', 'ProseMirror', 'resizable-image', 'selected', 'resize-handle'];
-      const hasDisallowedClass = classes.some((cls: string) => !allowedPrefixes.some((prefix: string) => cls.startsWith(prefix)));
-      if (hasDisallowedClass) {
-        hasCustomClasses = true;
-        break;
-      }
-    }
-
-    // Element-attribute-scoped regex; the leading [\s"'] guard prevents `id=` inside
-    // href URLs (e.g. `?id=...`) from false-matching as an HTML id attribute.
-    const hasCustomAttributes = /<[a-z][^>]*?[\s"'](?:data-|aria-|role=|id=)/i.test(html);
-
-    // Elements TipTap cannot round-trip with the currently-loaded extension set.
-    // <span> is intentionally excluded -- TipTap's TextStyle extension handles it.
-    const hasCustomElements =
-      /<(?:div|section|article|header|footer|nav|aside|main|table|tr|td|th|tbody|thead|tfoot|colgroup|col|form|input|button|select|textarea|iframe|video|audio|svg|object|embed|details|summary|dialog)\b/i.test(
-        html,
-      );
-
-    const hasMediaQueries = /@media/i.test(html);
-    const hasStyleTags = /<style[^>]*>/i.test(html);
-
-    return hasCustomClasses || hasCustomAttributes || hasCustomElements || hasMediaQueries || hasStyleTags;
   }
 
   /**
@@ -775,8 +706,7 @@ export class EmailService {
   }
 
   /**
-   * Compile HTML email with optional unsubscribe footer and badge
-   * Adds unsubscribe link and Plunk badge for free tier users (only when billing is enabled)
+   * Add the unsubscribe footer and, when billing is enabled, the Plunk badge for free-tier projects
    */
   public static compile({
     content,
@@ -797,11 +727,11 @@ export class EmailService {
   }): string {
     // Wrap visual editor content with prose styles so the sent email matches the preview modal.
     // Custom HTML (from the HTML editor) already carries its own styles and is used as-is.
-    let html = this.detectCustomHtmlPatterns(content) ? content : this.wrapWithEmailStyles(content);
+    let html = detectCustomHtmlPatterns(content) ? content : this.wrapWithEmailStyles(content);
 
     const unsubscribeHtml = includeUnsubscribe
       ? (() => {
-          // Get contact-level locale (overrides project language)
+          // A contact's own locale overrides the project language
           const contactLocale =
             contact.data &&
             typeof contact.data === 'object' &&
@@ -811,7 +741,6 @@ export class EmailService {
               ? contact.data.locale
               : null;
 
-          // Get translator for contact's locale or project's language
           const translator = createTranslatorSync(contactLocale || project.language || 'en');
           const unsubscribeText = translator.t('email.footer.unsubscribeText', {
             projectName: project.name,
@@ -834,7 +763,7 @@ export class EmailService {
         })()
       : '';
 
-    // Add Plunk badge if billing is enabled and project has no subscription (free tier)
+    // No subscription means free tier, which carries the badge
     const badgeHtml =
       STRIPE_ENABLED && project.subscription === null
         ? `<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
@@ -868,10 +797,8 @@ export class EmailService {
         </table>`
         : '';
 
-    // Combine footer and badge
     const footerHtml = `${unsubscribeHtml}${badgeHtml}`;
 
-    // Insert before closing body tag if it exists, otherwise append
     if (html.includes('</body>')) {
       html = html.replace('</body>', `${footerHtml}</body>`);
     } else {
@@ -881,10 +808,6 @@ export class EmailService {
     return html;
   }
 
-  /**
-   * Queue an email for sending
-   * Adds email to the BullMQ queue for processing by workers
-   */
   private static async queueEmail(emailId: string, sourceType: EmailSourceType, delay?: number): Promise<void> {
     await QueueService.queueEmail(emailId, sourceType, delay);
   }

@@ -29,6 +29,10 @@ function isEmailVerificationRequired(res: ApiResponse): boolean {
   return typeof res.error === 'object' && res.error !== null && res.error.code === 'EMAIL_VERIFICATION_REQUIRED';
 }
 
+function apiErrorCode(res: ApiResponse): string | undefined {
+  return typeof res.error === 'object' && res.error !== null ? res.error.code : undefined;
+}
+
 function apiErrorMessage(res: ApiResponse): string {
   if (typeof res.error === 'string' && res.error.trim().length > 0) {
     return res.error;
@@ -45,6 +49,17 @@ function apiErrorMessage(res: ApiResponse): string {
   return 'Something went wrong!';
 }
 
+/** A failed API call. `code` is the API's error code (e.g. STEP_UP_REQUIRED), when it sent one. */
+export class ApiError extends Error {
+  public constructor(
+    message: string,
+    public readonly code?: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 export class network {
   public static async fetch<T, Schema extends TypedSchema | void = void>(
     method: 'GET' | 'PUT' | 'POST' | 'DELETE' | 'PATCH',
@@ -53,7 +68,6 @@ export class network {
   ): Promise<T> {
     const url = path.startsWith('http') ? path : API_URI + path;
 
-    // Get active project ID from localStorage
     const activeProjectId = typeof window !== 'undefined' ? localStorage.getItem('activeProjectId') : null;
 
     const headers: Record<string, string> = {};
@@ -79,9 +93,7 @@ export class network {
     const res = (await response.json()) as ApiResponse;
 
     if (response.status >= 400) {
-      // Check if this is an email verification required error
       if (isEmailVerificationRequired(res)) {
-        // Redirect to verification page
         if (typeof window !== 'undefined' && !window.location.href.includes('/auth/verify-email')) {
           window.location.href = '/auth/verify-email';
         }
@@ -92,7 +104,7 @@ export class network {
         throw new Error(message);
       }
 
-      throw new Error(apiErrorMessage(res));
+      throw new ApiError(apiErrorMessage(res), apiErrorCode(res));
     }
 
     return res as T;
@@ -105,7 +117,6 @@ export class network {
   public static async upload<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, formData: FormData): Promise<T> {
     const url = path.startsWith('http') ? path : API_URI + path;
 
-    // Get active project ID from localStorage
     const activeProjectId = typeof window !== 'undefined' ? localStorage.getItem('activeProjectId') : null;
 
     const headers: Record<string, string> = {};
@@ -124,9 +135,7 @@ export class network {
     const res = (await response.json()) as ApiResponse;
 
     if (response.status >= 400) {
-      // Check if this is an email verification required error
       if (isEmailVerificationRequired(res)) {
-        // Redirect to verification page
         if (typeof window !== 'undefined') {
           window.location.href = '/auth/verify-email';
         }
@@ -137,7 +146,7 @@ export class network {
         throw new Error(message);
       }
 
-      throw new Error(apiErrorMessage(res));
+      throw new ApiError(apiErrorMessage(res), apiErrorCode(res));
     }
 
     return res as T;
