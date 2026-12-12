@@ -1,8 +1,12 @@
-# @plunk/mcp
+# Emailmile MCP server
 
-The official [Model Context Protocol](https://modelcontextprotocol.io) server for
+The [Model Context Protocol](https://modelcontextprotocol.io) server for
 [Emailmile](https://emailmile.com). It lets an AI agent send transactional email, manage contacts and
-segments, draft and send campaigns, and build automation workflows in your Emailmile project.
+segments, draft and send campaigns, and build automation workflows in an Emailmile project.
+
+This is not a published npm package. The program lives in this directory and is started on the Emailmile
+host. Customers connect to its URL. `npx` would download upstream Plunk's package, which talks to a
+different API.
 
 ## Setup
 
@@ -10,23 +14,13 @@ You need a **secret key** (`sk_emailmile_…`). Create one in your project's **S
 Emailmile dashboard. It's shown once, so copy it straight into your client's config. Give it only the
 [permissions](#permissions) the tools you use need.
 
-### Claude Code
-
-```bash
-claude mcp add emailmile --env EMAILMILE_API_KEY=sk_your_key -- npx -y @plunk/mcp
-```
-
-### Claude Desktop, Cursor, and other clients
-
 ```json
 {
   "mcpServers": {
     "emailmile": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "EMAILMILE_API_KEY": "sk_your_key"
-      }
+      "type": "http",
+      "url": "https://mcp.emailmile.com/mcp",
+      "headers": { "Authorization": "Bearer sk_your_key" }
     }
   }
 }
@@ -56,12 +50,7 @@ Flags `--read-only` and `--api-url=<url>` do the same as their environment varia
 To give one agent access to more than one project, set a key per project with the project's name as a
 suffix instead of `EMAILMILE_API_KEY`:
 
-```bash
-claude mcp add emailmile \
-  --env EMAILMILE_API_KEY_ACME=sk_acme_key \
-  --env EMAILMILE_API_KEY_SIDE_PROJECT=sk_other_key \
-  -- npx -y @plunk/mcp
-```
+Add one client entry per project, each with that project's secret key as the bearer.
 
 Every tool then takes a required `project` argument (`acme` or `side_project` here), so each call says
 which project it acts on — there is no "current project" the agent could lose track of. Confirmation
@@ -80,8 +69,8 @@ Remote MCP clients (browser-based assistants, shared team setups) connect to a U
 process. `--http` serves the same tools over the Streamable HTTP transport:
 
 ```bash
-npx -y @plunk/mcp --http --port=3000
-# listening on http://127.0.0.1:3000/mcp
+node dist/index.js --http --host=0.0.0.0 --port=3000 --api-url=https://api.emailmile.com
+# listening on http://0.0.0.0:3000/mcp
 ```
 
 Each request carries the project's secret key as `Authorization: Bearer sk_…`; the server reads it per

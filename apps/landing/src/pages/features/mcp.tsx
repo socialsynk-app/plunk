@@ -20,7 +20,7 @@ import React, {useState} from 'react';
 import {NextSeo} from 'next-seo';
 
 /**
- * Every tool @plunk/mcp registers, grouped the way the dashboard is. Names drop
+ * Every tool the MCP server registers, grouped the way the dashboard is. Names drop
  * the emailmile_ prefix; the intro says so once rather than the chips repeating it
  * forty-five times. Read and write are kept apart because read-only mode
  * registers the read tools and nothing else.
@@ -108,7 +108,7 @@ const faqs: FAQ[] = [
   {
     question: 'Which clients does the Emailmile MCP server work with?',
     answer:
-      'Any client that speaks the Model Context Protocol. Claude Code, Claude Desktop and Cursor are the common ones, and the setup is the same npx command or mcp.json block for all of them.',
+      'Any client that speaks the Model Context Protocol. Claude Code, Claude Desktop and Cursor are the common ones, and each uses the same URL and secret key.',
   },
   {
     question: 'Can an agent send email without asking me?',
@@ -126,9 +126,17 @@ const clients = [
   {
     id: 'claude-code',
     label: 'Claude Code',
-    language: 'bash',
-    title: 'Terminal',
-    code: 'claude mcp add emailmile --env EMAILMILE_API_KEY=sk_your_key -- npx -y @plunk/mcp',
+    language: 'json',
+    title: 'mcp.json',
+    code: `{
+  "mcpServers": {
+    "emailmile": {
+      "type": "http",
+      "url": "https://mcp.emailmile.com/mcp",
+      "headers": { "Authorization": "Bearer sk_your_key" }
+    }
+  }
+}`,
   },
   {
     id: 'claude-desktop',
@@ -138,11 +146,9 @@ const clients = [
     code: `{
   "mcpServers": {
     "emailmile": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "EMAILMILE_API_KEY": "sk_your_key"
-      }
+      "type": "http",
+      "url": "https://mcp.emailmile.com/mcp",
+      "headers": { "Authorization": "Bearer sk_your_key" }
     }
   }
 }`,
@@ -231,7 +237,7 @@ export default function MCPFeature() {
 
         <FeatureSection
           title={'Connected in a minute'}
-          intro={'Create a secret key in Settings, then point your client at @plunk/mcp.'}
+          intro={'Create a secret key in Settings, then add the Emailmile MCP URL to your client. There is no package to install.'}
         >
           <div className={'flex flex-wrap gap-2'}>
             {clients.map(client => {

@@ -77,7 +77,7 @@ function Mcp() {
       <div className={'flex w-full max-w-sm flex-col gap-3'}>
         <UICard className={'px-4 py-3'}>
           <code className={'block truncate font-code text-[0.8125rem] text-neutral-700'}>
-            claude mcp add emailmile -- npx -y @plunk/mcp
+            https://mcp.emailmile.com/mcp
           </code>
         </UICard>
         <UICard className={'p-5'}>

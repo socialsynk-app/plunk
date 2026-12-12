@@ -343,23 +343,15 @@ Connect Emailmile to Claude, Cursor, and any Model Context Protocol client. Fort
 
 ## Setup
 
-The server is published as \`@plunk/mcp\`. You need a secret key (\`sk_emailmile_…\`). Create one in Settings → General → API keys, with only the permissions the agent needs.
-
-\`\`\`bash
-claude mcp add emailmile --env EMAILMILE_API_KEY=sk_your_key -- npx -y @plunk/mcp
-\`\`\`
-
-For Claude Desktop, Cursor, or any other client, add it to your MCP config:
+There is no package to install. Create a secret key (\`sk_emailmile_…\`) in Settings → General → API keys, with only the permissions the agent needs, and add the hosted MCP URL to your client:
 
 \`\`\`json
 {
   "mcpServers": {
     "emailmile": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "EMAILMILE_API_KEY": "sk_your_key"
-      }
+      "type": "http",
+      "url": "https://mcp.emailmile.com/mcp",
+      "headers": { "Authorization": "Bearer sk_your_key" }
     }
   }
 }

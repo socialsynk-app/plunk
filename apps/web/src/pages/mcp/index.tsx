@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 import {DashboardLayout} from '../../components/DashboardLayout';
 import {CodeTabs} from '../../components/onboarding/CodeTabs';
-import {API_URI, WIKI_URI} from '../../lib/constants';
+import {WIKI_URI} from '../../lib/constants';
 import {useActiveProject} from '../../lib/contexts/ActiveProjectProvider';
 
 /** What an agent can do once connected, grouped the way the MCP server's tools are. */
@@ -28,29 +28,19 @@ export default function McpPage() {
     {
       id: 'claude-code',
       label: 'Claude Code',
-      code: `claude mcp add emailmile \\\n  --env EMAILMILE_API_KEY=${secret} \\\n  --env EMAILMILE_API_URL=${API_URI} \\\n  -- npx -y @plunk/mcp`,
-    },
-    {
-      id: 'json',
-      label: 'Claude Desktop / Cursor',
       code: JSON.stringify(
         {
           mcpServers: {
-            plunk: {
-              command: 'npx',
-              args: ['-y', '@plunk/mcp'],
-              env: {EMAILMILE_API_KEY: secret, EMAILMILE_API_URL: API_URI},
+            emailmile: {
+              type: 'http',
+              url: 'https://mcp.emailmile.com/mcp',
+              headers: {Authorization: `Bearer ${secret}`},
             },
           },
         },
         null,
         2,
       ),
-    },
-    {
-      id: 'read-only',
-      label: 'Read-only',
-      code: `claude mcp add emailmile \\\n  --env EMAILMILE_API_KEY=${secret} \\\n  --env EMAILMILE_API_URL=${API_URI} \\\n  --env EMAILMILE_READ_ONLY=true \\\n  -- npx -y @plunk/mcp`,
     },
   ];
 
@@ -70,7 +60,7 @@ export default function McpPage() {
             <CardHeader>
               <CardTitle>Connect an agent</CardTitle>
               <CardDescription>
-                The MCP server runs on your machine and talks to this project with a secret API key.
+                Add the Emailmile MCP URL to your client. There is no package to install. The secret key selects this project.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

@@ -4,51 +4,33 @@ description: Connect Emailmile to Claude, Cursor, and other AI agents with the o
 icon: Bot
 ---
 
-The official Emailmile [MCP](https://modelcontextprotocol.io) server lets an AI agent work in your Emailmile
+The Emailmile [MCP](https://modelcontextprotocol.io) server lets an AI agent work in your Emailmile
 project: sending transactional email, managing contacts and segments, drafting and sending
 campaigns, and building automation workflows.
 
-The package is published as [`@plunk/mcp`](https://www.npmjs.com/package/@plunk/mcp).
+There is no npm package to install. Emailmile hosts the server. Your client connects to its URL and sends
+your secret key on each request.
 
 ## Setup
 
 You need a **secret key** (`sk_emailmile_…`). Create one in **Settings → General → API keys** and give it
-only the permissions the agent needs: a read-only agent can use a custom key with read access, and the
-[README](https://github.com/socialsynk-app/plunk/tree/next/apps/mcp#readme) lists the permission each tool
-needs. A tool whose key lacks a permission returns the API's message, such as "This API key needs
-campaigns: write." See [API keys](/api-keys).
-
-import {Tab, Tabs} from 'fumadocs-ui/components/tabs';
-
-<Tabs items={['Claude Code', 'Claude Desktop / Cursor']}>
-
-<Tab value="Claude Code">
-
-```bash
-claude mcp add emailmile --env EMAILMILE_API_KEY=sk_your_key -- npx -y @plunk/mcp
-```
-
-</Tab>
-
-<Tab value="Claude Desktop / Cursor">
+only the permissions the agent needs. A tool whose key lacks a permission returns the API's message, such
+as "This API key needs campaigns: write." See [API keys](/api-keys).
 
 ```json
 {
   "mcpServers": {
     "emailmile": {
-      "command": "npx",
-      "args": ["-y", "@plunk/mcp"],
-      "env": {
-        "EMAILMILE_API_KEY": "sk_your_key"
-      }
+      "type": "http",
+      "url": "https://mcp.emailmile.com/mcp",
+      "headers": { "Authorization": "Bearer sk_your_key" }
     }
   }
 }
 ```
 
-</Tab>
-
-</Tabs>
+Claude Code, Claude Desktop, and Cursor all read this config. The endpoint is the same for every project.
+The bearer key chooses the project.
 
 ## Configuration
 
@@ -71,35 +53,16 @@ instead so the agent works on the project you intend.
 
 ## Several projects
 
-To give one agent access to more than one project, set a key per project with the project's name as a
-suffix instead of `EMAILMILE_API_KEY`:
-
-```bash
-claude mcp add emailmile \
-  --env EMAILMILE_API_KEY_ACME=sk_acme_key \
-  --env EMAILMILE_API_KEY_SIDE_PROJECT=sk_other_key \
-  -- npx -y @plunk/mcp
-```
-
-Every tool then takes a required `project` argument (`acme` or `side_project` here), so each call says
-which project it acts on — there is no "current project" the agent could lose track of. Confirmation
-prompts name the project too.
-
-- `EMAILMILE_PUBLIC_KEY_<NAME>` sets that project's public key, just like `EMAILMILE_PUBLIC_KEY` does for a single one.
-- Names may use letters, digits and underscores, and are lowercased.
-- Once a named key is set, a plain `EMAILMILE_API_KEY` is ignored, so a key inherited from the environment
-  cannot slip in as an extra project. `EMAILMILE_MCP_API_KEY` and `EMAILMILE_PUBLIC_KEY` cannot be
-  combined with named keys.
-- All projects share one API URL and one read-only setting.
+Add one client entry per project. Each entry uses that project's secret key as the bearer. There is no
+shared "current project".
 
 ## Running over HTTP
 
-Remote MCP clients (browser-based assistants, shared team setups) connect to a URL instead of spawning a
-process. `--http` serves the same tools over the Streamable HTTP transport:
+The hosted endpoint is this server, started from `apps/mcp` in the Emailmile repo. It is not published
+to npm.
 
 ```bash
-npx -y @plunk/mcp --http --port=3000
-# listening on http://127.0.0.1:3000/mcp
+node dist/index.js --http --host=0.0.0.0 --port=3000 --api-url=https://api.emailmile.com
 ```
 
 Each request carries the project's secret key as `Authorization: Bearer sk_…`; the server reads it per

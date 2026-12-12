@@ -17,12 +17,10 @@
     "dist",
     "README.md"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
+  "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/useplunk/plunk.git",
+    "url": "https://github.com/socialsynk-app/plunk.git",
     "directory": "apps/mcp"
   },
   "homepage": "https://emailmile.com",
