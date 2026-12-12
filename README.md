@@ -1,51 +1,73 @@
-![card.png](https://www.useplunk.com/api/og?title=Email%20that%20reaches%0Athe%20inbox&description=%240.25+per+1%2C000+emails.+No+contact+limits.)
+![Emailmile homepage: Email that reaches the inbox](docs/hero.png)
 
-<h1 align="center">Plunk</h1>
+<h1 align="center">Emailmile</h1>
 
 <p align="center">
-    The Open-Source Email Platform
+  A fork of <a href="https://github.com/useplunk/plunk">Plunk</a> that sends through mail servers we run, instead of Amazon SES.
 </p>
 
 <p align="center">
-    <a href="https://github.com/useplunk/plunk/graphs/contributors"><img src="https://img.shields.io/github/contributors/useplunk/plunk" alt="Contributors"/></a>
-    <a href="https://github.com/useplunk/plunk/actions"><img src="https://img.shields.io/github/actions/workflow/status/useplunk/plunk/docker-publish.yml" alt="Build Status"/></a>
-    <a href="https://github.com/useplunk/plunk/blob/next/LICENSE"><img src="https://img.shields.io/github/license/useplunk/plunk" alt="License"/></a>
-    <a href="https://github.com/useplunk/plunk/stargazers"><img src="https://img.shields.io/github/stars/useplunk/plunk" alt="Stars"/></a>
-    <a href="https://github.com/useplunk/plunk/issues"><img src="https://img.shields.io/github/issues/useplunk/plunk" alt="Issues"/></a>
-    <a href="https://github.com/useplunk/plunk/network/members"><img src="https://img.shields.io/github/forks/useplunk/plunk" alt="Forks"/></a>
-    <a href="https://docs.useplunk.com"><img src="https://img.shields.io/badge/docs-docs.useplunk.com-black" alt="Documentation"/></a>
-    <a href="https://useplunk.com/discord"><img src="https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"/></a>
+  <a href="https://emailmile.com">emailmile.com</a>
+  ·
+  <a href="LICENSE">AGPL-3.0</a>
+  ·
+  <a href="https://github.com/useplunk/plunk">Upstream</a>
 </p>
 
-## Introduction
+## What this is
 
-Transactional emails, marketing campaigns, and workflow automation — in one platform, on mail servers we run. $0.25 per 1,000 emails, no contact limits.
+Emailmile is the hosted product. This repository is the application: the API, the dashboard, the marketing site, the docs, and the SMTP relay.
 
-## Features
+It is a fork of [useplunk/plunk](https://github.com/useplunk/plunk), kept on the `next` branch and still licensed AGPL-3.0. Upstream sends with Amazon SES. This fork can still do that. The hosted product does not. It injects mail into our own MTA.
 
-- **Transactional Emails**: Send emails straight from your API with template support and variable substitution
-- **SMTP**: Use Plunk as an SMTP relay to send emails from any existing tool or framework
-- **Campaigns**: Send newsletters and product updates to large audiences
-- **Workflows**: Create advanced automations with triggers, delays, and conditional logic
-- **Segments**: Organize contacts with dynamic filtering and target the right audience
-- **Contact Management**: Manage contacts with custom fields and full activity history
-- **Analytics**: Track opens, clicks, bounces, and engagement metrics in real-time
-- **Custom Domains**: Verify and send from your own domains with DKIM/SPF support
-- **Inbound Emails**: Receive and process incoming emails with custom routing rules
+`MAIL_TRANSPORT` chooses the path:
 
-## Community
+- `mta` injects each message over HTTP into our mail server. Delivery, bounces, and inbound mail come back on `/webhooks/mta` and `/webhooks/mta/inbound`. This is what emailmile.com runs.
+- `ses` keeps the original SES client, configuration set, and account tags. Use it only for a deployment that is actually on SES.
 
-- **Documentation**: [docs.useplunk.com](https://docs.useplunk.com)
-- **Discord**: [useplunk.com/discord](https://useplunk.com/discord)
+The mail-server policy, IP pools, DKIM key, and host install are not in this repository. They live in the private platform repo (`pankajrathi95/emailmile`), checked out beside this one as `platform/`. Do not copy that host layout into public docs. The public wiki describes the product contract, not how to stand up the mail server.
 
-## Contributing
+Package names inside the monorepo stay `@plunk/*`. That is the workspace scope, not the product name.
 
-You are welcome to contribute to Plunk. You can find a guide on how to contribute in [CONTRIBUTING.md](CONTRIBUTING.md).
+## Layout
 
-<a href="https://github.com/useplunk/plunk/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=useplunk/plunk" alt="Contributors" />
-</a>
+| Path | What it is |
+| --- | --- |
+| `apps/api` | HTTP API and the BullMQ worker that sends mail |
+| `apps/web` | Customer dashboard |
+| `apps/admin` | Operator portal: customers, billing, deliverability |
+| `apps/landing` | Marketing site |
+| `apps/wiki` | Public docs |
+| `apps/smtp` | SMTP relay into the API |
+| `apps/mcp` | MCP server for agents |
+| `packages/db` | Prisma schema |
+| `packages/email` | Email templates |
+
+## Sending
+
+With `MAIL_TRANSPORT=mta` the API builds the raw message, signs nothing itself, and POSTs it to `MTA_INJECT_URL`. The MTA signs with the DKIM selector `emailmile` and the single key on that host. Customers publish `emailmile._domainkey` on their own domain. The return path is `bounces@<mail-from>.<domain>`.
+
+`MTA_INJECT_URL`, `MTA_AUTH_TOKEN`, `MTA_INJECT_TOKEN`, and `MTA_ADMIN_URL` are the settings that talk to that server. `MTA_CONTROL_URL` is the separate control dashboard, not the inject listener.
+
+Neither plan adds an Emailmile badge to the message.
+
+## Plans
+
+Free plan: 3,000 emails a month, no daily cap. Paid plan: $0.25 per 1,000 emails. Contacts are unlimited on both. Hosted billing is manual (`BILLING_MODE=manual`), not Stripe.
+
+## Develop
+
+Node 24 or newer. Yarn 4.9.1 (`node .yarn/releases/yarn-4.9.1.cjs`). From this directory:
+
+```bash
+node .yarn/releases/yarn-4.9.1.cjs services:up
+node .yarn/releases/yarn-4.9.1.cjs dev
+```
+
+The marketing site alone is `node .yarn/releases/yarn-4.9.1.cjs workspace landing dev` on port 4000. Docs are the `wiki` workspace on port 1000.
+
+More detail for agents is in [CLAUDE.md](CLAUDE.md).
 
 ## License
 
-AGPL-3.0 License - see [LICENSE](LICENSE) for details.
+AGPL-3.0. See [LICENSE](LICENSE). A hosted, modified version must offer its source. This fork’s source is [socialsynk-app/plunk](https://github.com/socialsynk-app/plunk).

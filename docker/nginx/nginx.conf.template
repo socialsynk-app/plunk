@@ -1,4 +1,4 @@
-# Nginx Configuration for Plunk - Subdomain-based Routing
+# Nginx Configuration for Emailmile - Subdomain-based Routing
 # This configuration routes traffic based on subdomains:
 #   - api.example.com -> API server (port 8080)
 #   - app.example.com -> Web dashboard (port 3000)
@@ -6,23 +6,23 @@
 #   - docs.example.com -> Documentation (port 1000)
 
 # Upstream definitions
-upstream plunk_api {
+upstream emailmile_api {
     server 127.0.0.1:8080;
 }
 
-upstream plunk_web {
+upstream emailmile_web {
     server 127.0.0.1:3000;
 }
 
-upstream plunk_landing {
+upstream emailmile_landing {
     server 127.0.0.1:4000;
 }
 
-upstream plunk_wiki {
+upstream emailmile_wiki {
     server 127.0.0.1:1000;
 }
 
-upstream plunk_acme_challenge {
+upstream emailmile_acme_challenge {
     server 127.0.0.1:8888;
 }
 
@@ -36,7 +36,7 @@ server {
     # ACME challenges should be handled by SMTP server, not API
     # This catches ALL ACME challenges, including for SMTP_DOMAIN
     location /.well-known/acme-challenge/ {
-        proxy_pass http://plunk_acme_challenge;
+        proxy_pass http://emailmile_acme_challenge;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -44,7 +44,7 @@ server {
     }
 
     location / {
-        proxy_pass http://plunk_api;
+        proxy_pass http://emailmile_api;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -65,7 +65,7 @@ server {
 
     # ACME challenges fallback
     location /.well-known/acme-challenge/ {
-        proxy_pass http://plunk_acme_challenge;
+        proxy_pass http://emailmile_acme_challenge;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -75,7 +75,7 @@ server {
     # Browser calls stay on this host. A second host cannot hold the session
     # cookie while the site is plain HTTP.
     location /_api/ {
-        proxy_pass http://plunk_api/;
+        proxy_pass http://emailmile_api/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -86,7 +86,7 @@ server {
     }
 
     location / {
-        proxy_pass http://plunk_web;
+        proxy_pass http://emailmile_web;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -107,7 +107,7 @@ server {
 
     # ACME challenges fallback
     location /.well-known/acme-challenge/ {
-        proxy_pass http://plunk_acme_challenge;
+        proxy_pass http://emailmile_acme_challenge;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -115,7 +115,7 @@ server {
     }
 
     location / {
-        proxy_pass http://plunk_landing;
+        proxy_pass http://emailmile_landing;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -136,7 +136,7 @@ server {
 
     # ACME challenges fallback
     location /.well-known/acme-challenge/ {
-        proxy_pass http://plunk_acme_challenge;
+        proxy_pass http://emailmile_acme_challenge;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -144,7 +144,7 @@ server {
     }
 
     location / {
-        proxy_pass http://plunk_wiki;
+        proxy_pass http://emailmile_wiki;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -164,7 +164,7 @@ server {
 
     # Proxy ACME challenges to SMTP server's internal challenge server
     location /.well-known/acme-challenge/ {
-        proxy_pass http://plunk_acme_challenge;
+        proxy_pass http://emailmile_acme_challenge;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

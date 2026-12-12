@@ -75,14 +75,14 @@ export async function generateMetadata(props: {params: Promise<{slug?: string[]}
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const ogUrl = new URL('https://docs.useplunk.com/api/og');
+  const ogUrl = new URL('https://emailmile.com/api/og');
   ogUrl.searchParams.set('title', page.data.title);
   if (page.data.description) {
     ogUrl.searchParams.set('description', page.data.description);
   }
 
   return {
-    title: page.url === '/' ? {absolute: 'Plunk Documentation'} : page.data.title,
+    title: page.url === '/' ? {absolute: 'Emailmile Documentation'} : page.data.title,
     description: page.data.description,
     alternates: {
       canonical: page.url,

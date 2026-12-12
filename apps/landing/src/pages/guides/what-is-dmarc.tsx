@@ -56,7 +56,7 @@ export default function WhatIsDMARC() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/what-is-dmarc"
+      canonical="https://emailmile.com/guides/what-is-dmarc"
       faqs={faqs}
       cta={'Send email that passes DMARC.'}
       figure={
@@ -300,7 +300,7 @@ function PolicyRowsFragment() {
 /** A day's aggregate report from one provider, grouped by sending source. */
 function ReportFragment() {
   const sources = [
-    {name: 'Plunk', count: '12,480', result: {tone: 'ok' as const, label: 'Pass'}},
+    {name: 'Emailmile', count: '12,480', result: {tone: 'ok' as const, label: 'Pass'}},
     {name: 'Google Workspace', count: '1,204', result: {tone: 'ok' as const, label: 'Pass'}},
     {name: 'Help desk', count: '310', result: {tone: 'warn' as const, label: 'Not aligned'}},
     {name: '192.0.2.44', count: '58', result: {tone: 'err' as const, label: 'Fail'}},

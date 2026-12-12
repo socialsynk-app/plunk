@@ -166,7 +166,7 @@ function isUniqueViolation(error: unknown): boolean {
  *
  * An unknown type is a retry (HTTP 500). The hook must not treat an unhandled
  * delivery outcome as finished. Reception and the other operational records are
- * acknowledged. A test inject has no `plunk_email_id` and is ignored.
+ * acknowledged. A test inject has no `emailmile_email_id` and is ignored.
  */
 export function decideMtaRecord(body: unknown): MtaDecision {
   const record = asRecord(body);
@@ -192,9 +192,9 @@ export function decideMtaRecord(body: unknown): MtaDecision {
 
   const meta = asRecord(record.meta);
   // Out-of-band bounces and complaints arrive as new messages, so they carry no
-  // plunk_email_id. The MTA copies the signed X-Plunk-Ref header from the quoted original.
-  const ref = text(meta?.plunk_ref);
-  const emailId = text(meta?.plunk_email_id) ?? (ref && TRACKING_SECRET ? verifyTrackingToken(TRACKING_SECRET, ref) : null) ?? undefined;
+  // emailmile_email_id. The MTA copies the signed X-Emailmile-Ref header from the quoted original.
+  const ref = text(meta?.emailmile_ref);
+  const emailId = text(meta?.emailmile_email_id) ?? (ref && TRACKING_SECRET ? verifyTrackingToken(TRACKING_SECRET, ref) : null) ?? undefined;
   if (!emailId) {
     return {action: 'ignore'};
   }
@@ -371,7 +371,7 @@ export class MtaLogService {
       include: {contact: true, project: true},
     });
     if (!email) {
-      signale.error(`[MTA] ${record.type} dropped — no email for plunk_email_id ${record.emailId}`);
+      signale.error(`[MTA] ${record.type} dropped — no email for emailmile_email_id ${record.emailId}`);
       return {status: 500, body: {success: false, error: 'Email not found'}};
     }
 

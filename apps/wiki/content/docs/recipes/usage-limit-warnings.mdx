@@ -6,7 +6,7 @@ icon: Gauge
 
 Your app knows a customer is close to their plan limit on every request that counts towards it. That is exactly where you want to warn them, and exactly why a plain send would email them hundreds of times a day.
 
-With [`delivery.throttle`](/throttling) you send from that hot path anyway. Plunk delivers the warning once per window and skips the rest, so your app keeps no record of who was warned when.
+With [`delivery.throttle`](/throttling) you send from that hot path anyway. Emailmile delivers the warning once per window and skips the rest, so your app keeps no record of who was warned when.
 
 ## Setup
 
@@ -41,15 +41,15 @@ async function recordUsage(org, user) {
   const percent = Math.floor((used / org.limit) * 100);
 
   if (percent >= 80) {
-    await fetch('https://next-api.useplunk.com/v1/send', {
+    await fetch('https://emailmile.com/v1/send', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.PLUNK_SECRET_KEY}`,
+        Authorization: `Bearer ${process.env.EMAILMILE_SECRET_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         to: user.email,
-        template: process.env.PLUNK_USAGE_WARNING_TEMPLATE,
+        template: process.env.EMAILMILE_USAGE_WARNING_TEMPLATE,
         data: {percent, used, limit: org.limit, plan: org.plan, organisation: org.name},
         delivery: {throttle: {window: '24h', key: org.id}},
       }),
@@ -93,10 +93,10 @@ Every call returns `200`. The recipient's `status` is `queued` when the warning 
 Prefer to keep the email in a workflow? Track an event where the usage is counted and let the workflow throttle itself:
 
 ```javascript
-await fetch('https://next-api.useplunk.com/v1/track', {
+await fetch('https://emailmile.com/v1/track', {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${process.env.PLUNK_SECRET_KEY}`,
+    Authorization: `Bearer ${process.env.EMAILMILE_SECRET_KEY}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({

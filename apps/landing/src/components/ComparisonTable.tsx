@@ -12,7 +12,7 @@ export interface ComparisonRow {
 interface ComparisonTableProps {
   competitorName: string;
   rows: ComparisonRow[];
-  /** The highlighted column's heading. Feature pages compare two Plunk options. */
+  /** The highlighted column's heading. Feature pages compare two Emailmile options. */
   plunkLabel?: string;
 }
 
@@ -22,7 +22,7 @@ interface ComparisonTableProps {
  * Both value columns have the same fixed width and centre their contents, so
  * a tick and a phrase like "1,000 emails/month" sit on one axis down the
  * column, and every cell is vertically centred so icons and text share a
- * line. The Plunk column is marked by a pale band running its full height
+ * line. The Emailmile column is marked by a pale band running its full height
  * rather than by a black header cell; a missing feature is a quiet dash.
  */
 export function ComparisonTable({competitorName, rows, plunkLabel = BRAND}: ComparisonTableProps) {

@@ -27,11 +27,11 @@ const getRuntimeEnv = (key: keyof NonNullable<typeof window.__ENV__>) => {
 };
 
 export function apiUrl() {
-  return getRuntimeEnv('API_URI') || process.env.NEXT_PUBLIC_API_URI || 'https://next-api.useplunk.com';
+  return getRuntimeEnv('API_URI') || process.env.NEXT_PUBLIC_API_URI || 'https://emailmile.com';
 }
 
 export function dashboardUrl() {
-  return getRuntimeEnv('DASHBOARD_URI') || process.env.NEXT_PUBLIC_DASHBOARD_URI || 'https://next-app.useplunk.com';
+  return getRuntimeEnv('DASHBOARD_URI') || process.env.NEXT_PUBLIC_DASHBOARD_URI || 'https://emailmile.com';
 }
 
 export function ApiUrl({path = ''}: {path?: string}) {

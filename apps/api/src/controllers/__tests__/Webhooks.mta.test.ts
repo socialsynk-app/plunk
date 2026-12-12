@@ -27,7 +27,7 @@ describe('decideMtaRecord', () => {
     expect(decideMtaRecord(null)).toEqual({action: 'bad-request'});
   });
 
-  it('ignores a delivery that has no Plunk email id', () => {
+  it('ignores a delivery that has no Emailmile email id', () => {
     expect(decideMtaRecord({type: 'Delivery', id: 'k1', meta: {}})).toEqual({action: 'ignore'});
   });
 
@@ -37,7 +37,7 @@ describe('decideMtaRecord', () => {
         type: 'OOB',
         id: 'oob-1',
         bounce_classification: 'AutoReply',
-        meta: {plunk_email_id: 'email-1'},
+        meta: {emailmile_email_id: 'email-1'},
       }),
     ).toEqual({action: 'ack'});
   });
@@ -47,31 +47,31 @@ describe('decideMtaRecord', () => {
       type: 'Bounce',
       id: 'b1',
       bounce_classification: 'NoAnswerFromHost',
-      meta: {plunk_email_id: 'email-1', tenant: 'project-1'},
+      meta: {emailmile_email_id: 'email-1', tenant: 'project-1'},
       recipient: 'person@example.com',
     });
     expect(decision).toMatchObject({action: 'apply', effect: 'policy-failure'});
   });
 
-  it('maps an out-of-band record by a signed X-Plunk-Ref and ignores a forged one', () => {
+  it('maps an out-of-band record by a signed X-Emailmile-Ref and ignores a forged one', () => {
     const signed = decideMtaRecord({
       type: 'OOB',
       id: 'oob-2',
       bounce_classification: 'InvalidRecipient',
-      meta: {plunk_ref: trackingToken(TRACKING, 'email-9')},
+      meta: {emailmile_ref: trackingToken(TRACKING, 'email-9')},
     });
     expect(signed).toMatchObject({action: 'apply', effect: 'recipient-bounce', record: {emailId: 'email-9'}});
 
     const forged = decideMtaRecord({
       type: 'Feedback',
       id: 'fb-1',
-      meta: {plunk_ref: 'email-9.notasignature'},
+      meta: {emailmile_ref: 'email-9.notasignature'},
     });
     expect(forged).toEqual({action: 'ignore'});
   });
 
   it('keys receipts by type, attempt and time because the MTA reuses one id per message', () => {
-    const base = {id: 'same-id', meta: {plunk_email_id: 'email-1'}};
+    const base = {id: 'same-id', meta: {emailmile_email_id: 'email-1'}};
     const deferral = decideMtaRecord({...base, type: 'TransientFailure', num_attempts: 1, timestamp: 100});
     const retry = decideMtaRecord({...base, type: 'TransientFailure', num_attempts: 2, timestamp: 200});
     const bounce = decideMtaRecord({...base, type: 'AdminBounce', num_attempts: 2, timestamp: 300});
@@ -87,7 +87,7 @@ describe('decideMtaRecord', () => {
       type: 'TransientFailure',
       id: 't1',
       bounce_classification: 'QuotaIssues',
-      meta: {plunk_email_id: 'email-1'},
+      meta: {emailmile_email_id: 'email-1'},
     });
     expect(decision).toMatchObject({action: 'apply', effect: 'transient'});
   });
@@ -149,7 +149,7 @@ describe('Webhooks - MTA log records', () => {
       egress_pool: 'shared-mkt-new',
       egress_source: 'mkt-new-1',
       response: {code: 250, content: 'ok'},
-      meta: {plunk_email_id: emailId, tenant: projectId},
+      meta: {emailmile_email_id: emailId, tenant: projectId},
       ...extra,
     };
   }
@@ -295,7 +295,7 @@ describe('Webhooks - MTA log records', () => {
       num_attempts: 1,
       timestamp: 2000,
       bounce_classification: 'Uncategorized',
-      response: {code: 551, content: 'Plunk: campaign cancelled'},
+      response: {code: 551, content: 'Emailmile: campaign cancelled'},
     });
 
     expect((await post(deferral)).status).toBe(200);
@@ -308,7 +308,7 @@ describe('Webhooks - MTA log records', () => {
     expect(updated?.error).toContain('campaign cancelled');
   });
 
-  it('bounces the original email from an out-of-band DSN that quotes X-Plunk-Ref', async () => {
+  it('bounces the original email from an out-of-band DSN that quotes X-Emailmile-Ref', async () => {
     const email = await sentEmail(EmailStatus.DELIVERED);
     const captured = await post({
       type: 'OOB',
@@ -316,7 +316,7 @@ describe('Webhooks - MTA log records', () => {
       recipient: 'bounces@plunk.sender.test',
       bounce_classification: 'InvalidRecipient',
       response: {code: 550, content: 'user unknown'},
-      meta: {plunk_ref: trackingToken(TRACKING, email.id)},
+      meta: {emailmile_ref: trackingToken(TRACKING, email.id)},
     });
     expect(captured.status).toBe(200);
 

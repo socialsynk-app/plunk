@@ -13,7 +13,7 @@ import {
   LANDING_URI,
   PASSWORD_CHANGE_RATE_LIMIT,
   PASSWORD_CHANGE_RATE_WINDOW,
-  PLUNK_ENABLED,
+  EMAILMILE_ENABLED,
   STRIPE_ENABLED,
   STRIPE_PRICE_EMAIL_USAGE,
 } from '../app/constants.js';
@@ -77,7 +77,7 @@ export class Users {
       // a self-host without platform email configured can never send a verification mail, so
       // an unverified account there is not something the user can act on -- and nothing gates
       // on it either.
-      emailVerificationRequired: PLUNK_ENABLED && me.type === 'PASSWORD' && !me.emailVerified,
+      emailVerificationRequired: EMAILMILE_ENABLED && me.type === 'PASSWORD' && !me.emailVerified,
       createdAt: me.createdAt,
     });
   }

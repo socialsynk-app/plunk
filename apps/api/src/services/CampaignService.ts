@@ -1135,7 +1135,7 @@ export class CampaignService {
    * Bounce what the MTA still holds for a campaign that was stopped mid-send.
    *
    * The MTA matches on tenant and its own campaign meta, which is the stream
-   * ('marketing'), not the Plunk campaign. So the purge runs only when no other
+   * ('marketing'), not the Emailmile campaign. So the purge runs only when no other
    * campaign of this project is sending; otherwise it would bounce that campaign's mail
    * too, and the cancelled one drains at the pool rate instead. Marketing-class
    * workflow mail queued in the MTA at that moment is bounced with it, which is the
@@ -1486,7 +1486,7 @@ export class CampaignService {
     // Prepare the email content (no variable replacement for test emails)
     await deliverEmail({
       from: {
-        name: campaign.fromName || project.name || 'Plunk',
+        name: campaign.fromName || project.name || 'Emailmile',
         email: campaign.from,
       },
       to: [testEmail],
@@ -1498,7 +1498,7 @@ export class CampaignService {
       headers: buildEmailHeaders({
         emailClass,
         isCampaign: true,
-        customHeaders: {'X-Plunk-Test': 'true'},
+        customHeaders: {'X-Emailmile-Test': 'true'},
       }),
       tracking: false, // Disable tracking for test emails
       tenant: projectId,

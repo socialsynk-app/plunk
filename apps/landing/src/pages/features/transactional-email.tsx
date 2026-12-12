@@ -23,7 +23,7 @@ import {WIKI_URI} from '../../lib/constants';
 import React from 'react';
 import {NextSeo} from 'next-seo';
 
-const ENDPOINT = 'https://next-api.useplunk.com/v1/send';
+const ENDPOINT = 'https://emailmile.com/v1/send';
 
 /**
  * The hero shows a send and its delivery. These are what developers check
@@ -52,7 +52,7 @@ const claims: Claim[] = [
 const delivery: Claim[] = [
   {
     title: 'At most once a day',
-    copy: 'Send a usage warning from every request. Plunk delivers it once per window and skips the rest, without billing them.',
+    copy: 'Send a usage warning from every request. Emailmile delivers it once per window and skips the rest, without billing them.',
     fragment: <ThrottleFragment />,
     href: '/features/scheduling-and-throttling',
   },
@@ -98,7 +98,7 @@ const faqs: FAQ[] = [
       'An HTTP endpoint your application calls to send one email to one person when something happens: a password reset, a receipt, a login code. The provider handles delivery and tells you what happened to each message.',
   },
   {
-    question: 'How much does transactional email cost on Plunk?',
+    question: 'How much does transactional email cost on Emailmile?',
     answer:
       'The free plan covers 3,000 emails a month. On the paid plan it is $0.25 per 1,000 emails, with no monthly fee and unlimited contacts. Transactional, campaign and workflow emails all count the same way.',
   },
@@ -115,12 +115,12 @@ const faqs: FAQ[] = [
   {
     question: 'Which languages and frameworks can I use?',
     answer:
-      'Anything that can make an HTTP request, from Node.js and Python to PHP, Ruby and Go. If your framework already sends over SMTP, point it at Plunk’s SMTP server instead and change nothing else.',
+      'Anything that can make an HTTP request, from Node.js and Python to PHP, Ruby and Go. If your framework already sends over SMTP, point it at Emailmile’s SMTP server instead and change nothing else.',
   },
   {
     question: 'Where is my data stored?',
     answer:
-      'Plunk Cloud stores contacts, templates and email history in the EU, in Germany. Plunk is also open source, so you can read exactly how your data is handled.',
+      'Emailmile Cloud stores contacts, templates and email history in the EU, in Germany. Emailmile is also open source, so you can read exactly how your data is handled.',
   },
 ];
 
@@ -128,7 +128,7 @@ const example = `const response = await fetch('${ENDPOINT}', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    Authorization: \`Bearer \${process.env.PLUNK_API_KEY}\`,
+    Authorization: \`Bearer \${process.env.EMAILMILE_API_KEY}\`,
   },
   body: JSON.stringify({
     to: 'ana@acme.com',
@@ -141,18 +141,18 @@ export default function TransactionalEmailFeature() {
   return (
     <>
       <NextSeo
-        title="Transactional Email API for Developers | Plunk"
+        title="Transactional Email API for Developers | Emailmile"
         description="Send password resets, receipts and notifications with one API call. Templates, webhooks, idempotent retries and SMTP, at $0.25 per 1,000 emails."
-        canonical="https://www.useplunk.com/features/transactional-email"
+        canonical="https://emailmile.com/features/transactional-email"
         openGraph={{
-          title: 'Transactional Email API for Developers | Plunk',
+          title: 'Transactional Email API for Developers | Emailmile',
           description:
             'Send password resets, receipts and notifications with one API call. Templates, webhooks, idempotent retries and SMTP, at $0.25 per 1,000 emails.',
-          url: 'https://www.useplunk.com/features/transactional-email',
+          url: 'https://emailmile.com/features/transactional-email',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Transactional+Email+API&tag=Feature',
-              alt: 'Plunk Transactional Email API',
+              url: 'https://emailmile.com/api/og?title=Transactional+Email+API&tag=Feature',
+              alt: 'Emailmile Transactional Email API',
               width: 1200,
               height: 630,
             },
@@ -200,8 +200,8 @@ export default function TransactionalEmailFeature() {
         </FeatureSection>
 
         <FeatureSection
-          title={'Plunk or Amazon SES directly'}
-          intro={'Plunk sends through SES. These are the parts you would otherwise build yourself.'}
+          title={'Emailmile or Amazon SES directly'}
+          intro={'Emailmile sends through SES. These are the parts you would otherwise build yourself.'}
         >
           <ComparisonTable competitorName={'Amazon SES'} rows={comparison} />
         </FeatureSection>

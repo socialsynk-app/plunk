@@ -19,9 +19,9 @@ import {WIKI_URI} from '../../lib/constants';
 import React from 'react';
 import {NextSeo} from 'next-seo';
 
-const ENDPOINT = 'https://next-api.useplunk.com/v1/send';
+const ENDPOINT = 'https://emailmile.com/v1/send';
 
-const TITLE = 'Schedule and Throttle Transactional Email with One API Call | Plunk';
+const TITLE = 'Schedule and Throttle Transactional Email with One API Call | Emailmile';
 const DESCRIPTION =
   'Send a notification at most once a day, or schedule it for later, with one field on the send call. No cache of who got what, no cron job. Throttled sends are never billed.';
 
@@ -70,7 +70,7 @@ const faqs: FAQ[] = [
   {
     question: 'How do I stop sending the same notification email over and over?',
     answer:
-      'Add delivery.throttle to the send call, for example "24h". Plunk sends the email when the recipient has not had it within the window and skips it when they have, so you can call the API from every request without keeping track yourself.',
+      'Add delivery.throttle to the send call, for example "24h". Emailmile sends the email when the recipient has not had it within the window and skips it when they have, so you can call the API from every request without keeping track yourself.',
   },
   {
     question: 'Can I schedule a transactional email through the API?',
@@ -104,7 +104,7 @@ await fetch('${ENDPOINT}', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    Authorization: \`Bearer \${process.env.PLUNK_API_KEY}\`,
+    Authorization: \`Bearer \${process.env.EMAILMILE_API_KEY}\`,
   },
   body: JSON.stringify({
     to: user.email,
@@ -135,15 +135,15 @@ export default function SchedulingAndThrottlingFeature() {
       <NextSeo
         title={TITLE}
         description={DESCRIPTION}
-        canonical="https://www.useplunk.com/features/scheduling-and-throttling"
+        canonical="https://emailmile.com/features/scheduling-and-throttling"
         openGraph={{
           title: TITLE,
           description: DESCRIPTION,
-          url: 'https://www.useplunk.com/features/scheduling-and-throttling',
+          url: 'https://emailmile.com/features/scheduling-and-throttling',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Scheduling+and+Throttling&tag=Feature',
-              alt: 'Plunk scheduling and throttling',
+              url: 'https://emailmile.com/api/og?title=Scheduling+and+Throttling&tag=Feature',
+              alt: 'Emailmile scheduling and throttling',
               width: 1200,
               height: 630,
             },
@@ -193,7 +193,7 @@ export default function SchedulingAndThrottlingFeature() {
         </FeatureSection>
 
         <FeatureSection
-          title={'Plunk or a typical email API'}
+          title={'Emailmile or a typical email API'}
           intro={'Most email APIs can schedule. Limiting how often someone gets a notification is left to you.'}
         >
           <ComparisonTable competitorName={'Typical email API'} rows={comparison} />

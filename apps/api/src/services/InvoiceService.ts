@@ -338,14 +338,14 @@ export class InvoiceService {
     if (email) {
       if (!isPlatformEmailEnabled()) {
         throw new BadRequest(
-          'Platform email is not configured (PLUNK_API_KEY, PLUNK_FROM_ADDRESS). Send with email=false to mark it sent manually.',
+          'Platform email is not configured (EMAILMILE_API_KEY, EMAILMILE_FROM_ADDRESS). Send with email=false to mark it sent manually.',
         );
       }
       const dto = toDto(issued as Invoice, now);
       await sendEmail({
         to: dto.billTo.email,
-        from: process.env.PLUNK_FROM_ADDRESS as string,
-        subject: `Invoice ${dto.number} from ${INVOICE_SELLER_NAME || 'Plunk'}`,
+        from: (process.env.EMAILMILE_FROM_ADDRESS || process.env.PLUNK_FROM_ADDRESS) as string,
+        subject: `Invoice ${dto.number} from ${INVOICE_SELLER_NAME || 'Emailmile'}`,
         body: renderInvoiceHtml(dto),
       });
       emailed = true;
@@ -379,7 +379,7 @@ export class InvoiceService {
   public static async void(id: string, reason: string): Promise<{before: Invoice; after: Invoice}> {
     const before = await this.get(id);
     if (before.status === 'VOID') throw new BadRequest('Invoice is already void');
-    if (before.status === 'PAID') throw new BadRequest('A paid invoice cannot be voided. Refund it outside Plunk.');
+    if (before.status === 'PAID') throw new BadRequest('A paid invoice cannot be voided. Refund it outside Emailmile.');
     const after = await prisma.invoice.update({
       where: {id},
       data: {status: 'VOID', notes: [before.notes, `Voided: ${reason}`].filter(Boolean).join('\n')},

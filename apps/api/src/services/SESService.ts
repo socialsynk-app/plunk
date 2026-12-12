@@ -305,7 +305,7 @@ export const getIdentities = async (domains: string[]): Promise<{domain: string;
 export const verifyDomain = async (domain: string): Promise<string[]> => {
   const DKIM = await ses.verifyDomainDkim({Domain: domain});
 
-  // Set custom MAIL FROM domain. The subdomain defaults to `plunk` and can be
+  // Set custom MAIL FROM domain. The subdomain defaults to `emailmile` and can be
   // overridden via the MAIL_FROM_SUBDOMAIN env var — useful when `plunk.<domain>`
   // is already in use for something else (e.g., a CNAME to a CDN), since the
   // MAIL FROM subdomain needs MX + TXT records that conflict with a CNAME.
@@ -390,7 +390,7 @@ export const deleteIdentity = async (domain: string): Promise<void> => {
 };
 
 /**
- * Check at startup that the configuration sets Plunk sends through exist in SES.
+ * Check at startup that the configuration sets Emailmile sends through exist in SES.
  * A missing set otherwise only shows up as a failed send, with an AWS error that
  * doesn't name the env var. The no-tracking set is only checked when it was
  * configured explicitly, since that is the only case in which it is used.

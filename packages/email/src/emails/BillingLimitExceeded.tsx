@@ -21,8 +21,8 @@ export function BillingLimitExceededEmail({
   usage = 10000,
   limit = 10000,
   sourceType = 'Transactional',
-  dashboardUrl = 'https://next-app.useplunk.com',
-  landingUrl = 'https://www.useplunk.com',
+  dashboardUrl = 'https://emailmile.com',
+  landingUrl = 'https://emailmile.com',
 }: BillingLimitExceededEmailProps) {
   return (
     <EmailLayout>

@@ -251,14 +251,14 @@ export default function SpamCheckerPage() {
   return (
     <>
       <NextSeo
-        title="Free Email Spam Checker & Subject Line Test | Plunk"
+        title="Free Email Spam Checker & Subject Line Test | Emailmile"
         description="Free spam checker tool. Test your email subject line and content for spam trigger words, capitalization issues, and other factors that cause emails to land in spam."
-        canonical="https://www.useplunk.com/tools/spam-checker"
+        canonical="https://emailmile.com/tools/spam-checker"
         openGraph={{
-          title: 'Free Email Spam Checker & Subject Line Test | Plunk',
+          title: 'Free Email Spam Checker & Subject Line Test | Emailmile',
           description: 'Free spam checker. Test your email subject line and content for factors that cause emails to land in spam folders.',
-          url: 'https://www.useplunk.com/tools/spam-checker',
-          images: [{url: 'https://www.useplunk.com/api/og?title=Free+Email+Spam+Checker&tag=Tool', alt: 'Plunk Spam Checker', width: 1200, height: 630}],
+          url: 'https://emailmile.com/tools/spam-checker',
+          images: [{url: 'https://emailmile.com/api/og?title=Free+Email+Spam+Checker&tag=Tool', alt: 'Emailmile Spam Checker', width: 1200, height: 630}],
         }}
       />
 
@@ -360,7 +360,7 @@ export default function SpamCheckerPage() {
           <FeatureCTA
             title={'Send emails that reach the inbox.'}
             body={
-              'Plunk automatically handles SPF, DKIM, and DMARC authentication, the most critical deliverability factor. Start free, no credit card required.'
+              'Emailmile automatically handles SPF, DKIM, and DMARC authentication, the most critical deliverability factor. Start free, no credit card required.'
             }
             secondary={{href: '/guides/email-deliverability', label: 'Deliverability guide'}}
           />

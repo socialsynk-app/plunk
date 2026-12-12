@@ -17,7 +17,7 @@ import {
   GOOGLE_OAUTH_ENABLED,
   LANDING_URI,
   PASSWORD_RESET_RATE_LIMIT,
-  PLUNK_ENABLED,
+  EMAILMILE_ENABLED,
   TOKEN_EXPIRY_SECONDS,
   VERIFY_EMAIL_ON_SIGNUP,
 } from '../app/constants.js';
@@ -175,7 +175,7 @@ export class Auth {
         password: await AuthService.generateHash(password),
         type: 'PASSWORD',
         // Auto-verify email if platform emails are disabled
-        emailVerified: !PLUNK_ENABLED,
+        emailVerified: !EMAILMILE_ENABLED,
         ...UserService.termsAcceptance(),
       },
     });
@@ -183,7 +183,7 @@ export class Auth {
     await NtfyService.notifyUserSignup(created_user.email, created_user.id);
 
     // Send email verification if platform emails are enabled
-    if (PLUNK_ENABLED) {
+    if (EMAILMILE_ENABLED) {
       const verificationToken = randomBytes(32).toString('hex');
       await redis.setex(
         Keys.User.emailVerificationToken(verificationToken),

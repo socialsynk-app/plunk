@@ -514,7 +514,7 @@ export class AnalyticsService {
     const scoped = {...query, stream: 'ALL' as const};
     return this.cached('events', scoped, async () => {
       const previous = this.previousPeriod(scoped);
-      // Plunk's own email.* and contact.* events are covered by the rest of the page
+      // Emailmile's own email.* and contact.* events are covered by the rest of the page
       const custom: Prisma.EventWhereInput = {
         projectId: scoped.projectId,
         NOT: [{name: {startsWith: 'email.'}}, {name: {startsWith: 'contact.'}}],

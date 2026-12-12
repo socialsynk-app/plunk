@@ -25,7 +25,7 @@ export default function TransactionalVsMarketingEmail() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/transactional-vs-marketing-email"
+      canonical="https://emailmile.com/guides/transactional-vs-marketing-email"
       cta={'Send both from one place.'}
       figure={
         <SnippetTile align={'bleed-right'} className={'min-h-[26rem] py-10'}>
@@ -264,9 +264,9 @@ export default function TransactionalVsMarketingEmail() {
             },
           ]}
         />
-        <InfoBox type={'success'} title={'Plunk keeps the types apart'}>
+        <InfoBox type={'success'} title={'Emailmile keeps the types apart'}>
           <p>
-            Every Plunk template has a type. Marketing templates get an unsubscribe footer and skip unsubscribed
+            Every Emailmile template has a type. Marketing templates get an unsubscribe footer and skip unsubscribed
             contacts; transactional templates reach everyone they are sent to.
           </p>
         </InfoBox>

@@ -26,24 +26,24 @@ import {
 
 const faqs: FAQ[] = [
   {
-    question: 'I have several Mailchimp audiences. How does that work in Plunk?',
+    question: 'I have several Mailchimp audiences. How does that work in Emailmile?',
     answer:
-      'A Plunk project has one contact list. Import each audience with an extra column naming it, such as audience, and build a segment per audience on that field. A contact in two audiences becomes one contact, since the second import updates the first.',
+      'An Emailmile project has one contact list. Import each audience with an extra column naming it, such as audience, and build a segment per audience on that field. A contact in two audiences becomes one contact, since the second import updates the first.',
   },
   {
     question: 'Can I move drag-and-drop templates?',
     answer:
-      'Not as files. Mailchimp only exports custom-coded templates. Rebuild drag-and-drop designs in Plunk’s editor; most newsletters are a handful of blocks, so this is usually quicker than it sounds.',
+      'Not as files. Mailchimp only exports custom-coded templates. Rebuild drag-and-drop designs in Emailmile’s editor; most newsletters are a handful of blocks, so this is usually quicker than it sounds.',
   },
   {
     question: 'Do I need to add an unsubscribe link?',
     answer:
-      'Not for marketing templates: Plunk adds a hosted unsubscribe footer to them automatically. Remove Mailchimp’s *|UNSUB|* link, or use {{unsubscribeUrl}} in a headless template if you want to place the link yourself.',
+      'Not for marketing templates: Emailmile adds a hosted unsubscribe footer to them automatically. Remove Mailchimp’s *|UNSUB|* link, or use {{unsubscribeUrl}} in a headless template if you want to place the link yourself.',
   },
   {
     question: 'What about my campaign reports?',
     answer:
-      'They stay in Mailchimp. Its account export includes campaigns and reports, so download it before you close the account; Plunk starts its own history from your first send.',
+      'They stay in Mailchimp. Its account export includes campaigns and reports, so download it before you close the account; Emailmile starts its own history from your first send.',
   },
 ];
 
@@ -51,28 +51,28 @@ export default function MigrateFromMailchimp() {
   return (
     <GuideLayout
       slug={'migrate-from-mailchimp'}
-      title="How to Migrate from Mailchimp to Plunk"
+      title="How to Migrate from Mailchimp to Emailmile"
       heading={'Migrate from Mailchimp'}
-      description="A step-by-step guide to moving from Mailchimp to Plunk: domain, audiences and unsubscribes, templates and merge tags, automation flows, and Mailchimp Transactional."
+      description="A step-by-step guide to moving from Mailchimp to Emailmile: domain, audiences and unsubscribes, templates and merge tags, automation flows, and Mailchimp Transactional."
       lead={
         'Moving from Mailchimp means exporting your audience with every status, importing it with the right subscription flags, rebuilding templates, and recreating automation flows. Mailchimp can keep sending until you are ready.'
       }
       lastUpdated="2026-10-17"
       readTime="8 min"
-      canonical="https://www.useplunk.com/guides/migrate-from-mailchimp"
+      canonical="https://emailmile.com/guides/migrate-from-mailchimp"
       faqs={faqs}
       cta={'Move from Mailchimp at your own pace.'}
     >
       <GuideSection id={'overview'} title={'What moves, and what you rebuild'}>
         <GuideTable
-          head={['From Mailchimp', 'In Plunk', 'How']}
+          head={['From Mailchimp', 'In Emailmile', 'How']}
           rows={[
             ['Domain authentication', 'Domain', 'New DNS records, alongside Mailchimp’s'],
             ['Audience (subscribed)', 'Contacts', 'CSV import'],
             ['Unsubscribed, cleaned and non-subscribed', 'Unsubscribed contacts', 'CSV import with subscribed set to false'],
             ['Tags and audience fields', 'Custom fields', 'Come along in the CSV'],
             ['Custom-coded templates', 'Templates', 'Export the HTML, rewrite merge tags'],
-            ['Drag-and-drop templates', 'Templates', 'Rebuild in Plunk’s editor'],
+            ['Drag-and-drop templates', 'Templates', 'Rebuild in Emailmile’s editor'],
             ['Automation flows', 'Workflows', 'Rebuild by hand; Mailchimp has no export'],
             ['Mailchimp Transactional', 'POST /v1/send or SMTP', 'Change the request or the SMTP settings'],
           ]}
@@ -90,10 +90,10 @@ export default function MigrateFromMailchimp() {
         <p>
           In Mailchimp, open <strong>Audience</strong>, pick the audience and choose <strong>Export audience</strong>. You
           get a ZIP with a separate CSV for each status. That split is the useful part, because each file maps to one
-          subscription state in Plunk:
+          subscription state in Emailmile:
         </p>
         <GuideTable
-          head={['File in the export', 'subscribed in Plunk']}
+          head={['File in the export', 'subscribed in Emailmile']}
           rows={[
             ['Subscribed', 'true'],
             ['Unsubscribed', 'false'],
@@ -105,7 +105,7 @@ export default function MigrateFromMailchimp() {
           steps={[
             {
               title: 'Rename the address column',
-              body: 'Mailchimp calls it Email Address. Plunk needs a column named email, and skips rows without one.',
+              body: 'Mailchimp calls it Email Address. Emailmile needs a column named email, and skips rows without one.',
             },
             {
               title: 'Add a subscribed column',
@@ -117,7 +117,7 @@ export default function MigrateFromMailchimp() {
             },
             {
               title: 'Import',
-              body: 'Contacts → Import in Plunk. Files are limited to 5 MB, so split a large audience into several.',
+              body: 'Contacts → Import in Emailmile. Files are limited to 5 MB, so split a large audience into several.',
             },
           ]}
         />
@@ -134,17 +134,17 @@ export default function MigrateFromMailchimp() {
       <GuideSection id={'templates'} title={'3. Move templates'}>
         <p>
           For custom-coded templates, choose <strong>Export as template</strong> in Mailchimp to download the HTML, then
-          paste it into a Plunk template in HTML mode. Mailchimp cannot export drag-and-drop templates, so rebuild those
-          in Plunk’s visual editor.
+          paste it into an Emailmile template in HTML mode. Mailchimp cannot export drag-and-drop templates, so rebuild those
+          in Emailmile’s visual editor.
         </p>
         <p>Merge tags become Liquid variables named after your imported columns:</p>
         <GuideTable
           mono
-          head={['Mailchimp', 'Plunk']}
+          head={['Mailchimp', 'Emailmile']}
           rows={[
             ['*|FNAME|*', '{{firstname}} (or {{first name}} if you kept the header)'],
             ['*|EMAIL|*', '{{email}}'],
-            ['*|UNSUB|*', 'Remove it: marketing templates get Plunk’s footer'],
+            ['*|UNSUB|*', 'Remove it: marketing templates get Emailmile’s footer'],
             ['*|IF:FNAME|* … *|END:IF|*', '{% if firstname %} … {% endif %}'],
           ]}
         />
@@ -153,7 +153,7 @@ export default function MigrateFromMailchimp() {
       <GuideSection id={'automations'} title={'4. Rebuild automation flows'}>
         <p>
           Mailchimp cannot export automation flows; it can only copy them to another audience in the same account. Write
-          down each flow’s trigger, emails and delays, then rebuild it as a Plunk workflow.
+          down each flow’s trigger, emails and delays, then rebuild it as an Emailmile workflow.
         </p>
         <p>
           Flows that start when someone joins your audience map to a workflow on the{' '}
@@ -166,9 +166,9 @@ export default function MigrateFromMailchimp() {
         <p>If you send receipts or password resets through Mailchimp Transactional (formerly Mandrill):</p>
         <GuideTable
           mono
-          head={['messages/send', 'Plunk /v1/send', 'Notes']}
+          head={['messages/send', 'Emailmile /v1/send', 'Notes']}
           rows={[
-            ['message.html', 'body', 'Plunk builds the plain-text part itself'],
+            ['message.html', 'body', 'Emailmile builds the plain-text part itself'],
             ['message.subject', 'subject', ''],
             ['message.from_email, from_name', 'from {email, name}', ''],
             ['message.to[] (type "to")', 'to', 'cc and bcc types are not supported'],
@@ -179,7 +179,7 @@ export default function MigrateFromMailchimp() {
           ]}
         />
         <GuideCode
-          title={'After: Plunk'}
+          title={'After: Emailmile'}
           code={plunkSend(`{
     to: 'ana@acme.com',
     from: {email: 'hello@acme.com', name: 'Acme'},

@@ -19,7 +19,7 @@ describe('UserService.cookieOptions sameSite', () => {
   });
 
   it.each([
-    ['https://next-api.useplunk.com', 'https://next-app.useplunk.com'],
+    ['https://emailmile.com', 'https://emailmile.com'],
     ['https://api.example.co.uk', 'https://example.co.uk'],
     ['https://plunk.example.com', 'https://plunk.example.com'],
   ])('is lax when the API (%s) and dashboard (%s) are the same site', async (apiUri, dashboardUri) => {

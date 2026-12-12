@@ -1,7 +1,7 @@
 import type {NextFunction, Request, Response} from 'express';
 import jsonwebtoken from 'jsonwebtoken';
 
-import {ADMIN_REQUIRE_2FA, ADMIN_SESSION_HOURS, JWT_SECRET, PLUNK_ENABLED} from '../app/constants.js';
+import {ADMIN_REQUIRE_2FA, ADMIN_SESSION_HOURS, JWT_SECRET, EMAILMILE_ENABLED} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {ErrorCode, HttpException, NotAllowed, NotAuthenticated} from '../exceptions/index.js';
 import {parseJwt} from './auth.js';
@@ -51,7 +51,7 @@ async function load(req: Request, res: Response, {needs2fa}: {needs2fa: boolean}
 
   // Anyone not an admin sees a flat 403, never which routes exist.
   if (!user.isAdmin) throw new NotAllowed('Admin access required');
-  if (PLUNK_ENABLED && !user.emailVerified) throw new NotAllowed('Admin access required');
+  if (EMAILMILE_ENABLED && !user.emailVerified) throw new NotAllowed('Admin access required');
 
   if (sessionAgeHours(req) > ADMIN_SESSION_HOURS) {
     throw new NotAuthenticated('Admin session expired, sign in again');

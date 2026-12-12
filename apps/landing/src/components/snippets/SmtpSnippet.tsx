@@ -10,9 +10,9 @@ import {SnippetTile} from './SnippetTile';
  * developer page, so the values stay in mono; the labels do not.
  */
 const settings = [
-  {label: 'Host', value: 'next-smtp.useplunk.com'},
+  {label: 'Host', value: 'smtp.emailmile.com'},
   {label: 'Port', value: '587'},
-  {label: 'Username', value: 'plunk'},
+  {label: 'Username', value: 'emailmile'},
   {label: 'Password', value: 'A secret key with Emails: write'},
 ];
 
@@ -24,7 +24,7 @@ export function SmtpSnippet() {
           <SnippetRow
             icon={Server}
             label={'SMTP'}
-            title={'Plunk'}
+            title={'Emailmile'}
             trailing={<StatusPill tone={'ok'}>Connected</StatusPill>}
           />
         </div>

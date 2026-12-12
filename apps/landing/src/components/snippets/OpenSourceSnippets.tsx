@@ -17,7 +17,7 @@ export function OpenSourceSnippet() {
         <div className={'p-4'}>
           <SnippetRow
             icon={GitBranch}
-            label={'useplunk/plunk'}
+            label={'socialsynk-app/plunk'}
             title={'One codebase'}
             trailing={<StatusPill>AGPL-3.0</StatusPill>}
           />
@@ -26,7 +26,7 @@ export function OpenSourceSnippet() {
           <div className={'p-4'}>
             <SnippetRow
               icon={Cloud}
-              label={'Plunk Cloud'}
+              label={'Emailmile Cloud'}
               title={'Managed for you'}
               trailing={<StatusPill tone={'ok'}>Live</StatusPill>}
             />
@@ -67,7 +67,7 @@ export function RepositoryFragment() {
   return (
     <UICard className={'w-full max-w-xs'}>
       <div className={'p-4'}>
-        <SnippetRow icon={GitBranch} label={'GitHub'} title={'useplunk/plunk'} />
+        <SnippetRow icon={GitBranch} label={'GitHub'} title={'socialsynk-app/plunk'} />
       </div>
       <div className={'divide-y divide-neutral-100 border-t border-neutral-100'}>
         {rows.map(row => (

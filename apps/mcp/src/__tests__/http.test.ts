@@ -1,7 +1,7 @@
 /**
  * Tests for the Streamable HTTP entry point: a real `http.Server` on an
  * ephemeral port, driven by a real MCP client over the network stack, with only
- * the Plunk API mocked.
+ * the Emailmile API mocked.
  */
 
 import type {AddressInfo} from 'node:net';
@@ -43,7 +43,7 @@ async function listen(options: Partial<Parameters<typeof createHttpServer>[0]> =
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
 
-/** Lets traffic to the local MCP server through and answers Plunk API calls. */
+/** Lets traffic to the local MCP server through and answers Emailmile API calls. */
 function mockPlunkApi(respond: (url: string, init?: RequestInit) => Response) {
   const seen: Array<{url: string; authorization: string | null}> = [];
 
@@ -83,19 +83,19 @@ describe('plunk-mcp --http', () => {
 
     const {tools} = await client.listTools();
 
-    expect(tools.map((t) => t.name)).toContain('plunk_send_email');
+    expect(tools.map((t) => t.name)).toContain('emailmile_send_email');
     expect(tools.length).toBeGreaterThan(40);
   });
 
-  it('calls the Plunk API with the key from the request, per request', async () => {
+  it('calls the Emailmile API with the key from the request, per request', async () => {
     const seen = mockPlunkApi(() => domains([{id: 'd1', domain: 'a.example', verified: true}]));
     const base = await listen();
 
     const first = await connect(base, 'sk_project_a');
     const second = await connect(base, 'sk_project_b');
 
-    const result = await first.callTool({name: 'plunk_list_domains', arguments: {}});
-    await second.callTool({name: 'plunk_list_domains', arguments: {}});
+    const result = await first.callTool({name: 'emailmile_list_domains', arguments: {}});
+    await second.callTool({name: 'emailmile_list_domains', arguments: {}});
 
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain('a.example');
@@ -109,7 +109,7 @@ describe('plunk-mcp --http', () => {
     const {tools} = await client.listTools();
 
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
-    expect(tools.map((t) => t.name)).not.toContain('plunk_send_campaign');
+    expect(tools.map((t) => t.name)).not.toContain('emailmile_send_campaign');
   });
 
   it('answers 401 with a challenge when no key is sent', async () => {
@@ -218,7 +218,7 @@ describe('send confirmation over HTTP', () => {
     const base = await listen();
     const client = await connect(base, 'sk_one');
 
-    const result = await client.callTool({name: 'plunk_send_campaign', arguments: {id: 'camp-1'}});
+    const result = await client.callTool({name: 'emailmile_send_campaign', arguments: {id: 'camp-1'}});
 
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toMatch(/server-to-client requests/);
@@ -230,7 +230,7 @@ describe('send confirmation over HTTP', () => {
     const base = await listen();
     const client = await modernClient(base, {action: 'accept', content: {confirm: true}});
 
-    const result = await client.callTool({name: 'plunk_send_campaign', arguments: {id: 'camp-1'}});
+    const result = await client.callTool({name: 'emailmile_send_campaign', arguments: {id: 'camp-1'}});
 
     expect(result.isError).toBeFalsy();
     expect(sends(seen)).toHaveLength(1);
@@ -242,7 +242,7 @@ describe('send confirmation over HTTP', () => {
     const base = await listen();
     const client = await modernClient(base, {action: 'decline'});
 
-    await client.callTool({name: 'plunk_send_campaign', arguments: {id: 'camp-1'}}).catch(() => undefined);
+    await client.callTool({name: 'emailmile_send_campaign', arguments: {id: 'camp-1'}}).catch(() => undefined);
 
     expect(sends(seen)).toHaveLength(0);
   });
@@ -267,12 +267,12 @@ describe('loadHttpOptions', () => {
     const options = loadHttpOptions({}, []);
 
     expect(options).toMatchObject({host: '127.0.0.1', port: 3000, readOnly: false, allowedOrigins: []});
-    expect(options.apiUrl).toBe('https://next-api.useplunk.com');
+    expect(options.apiUrl).toBe('https://emailmile.com');
   });
 
   it('reads flags, with flags winning over the environment', () => {
     const options = loadHttpOptions(
-      {PLUNK_MCP_PORT: '4000', PLUNK_MCP_HOST: '0.0.0.0', PLUNK_API_URL: 'https://api.example.com/'},
+      {EMAILMILE_MCP_PORT: '4000', EMAILMILE_MCP_HOST: '0.0.0.0', EMAILMILE_API_URL: 'https://api.example.com/'},
       ['--http', '--port=5000', '--read-only', '--allowed-origins=https://a.example, https://b.example/'],
     );
 
@@ -286,16 +286,16 @@ describe('loadHttpOptions', () => {
   });
 
   it('rejects an invalid port', () => {
-    expect(() => loadHttpOptions({PLUNK_MCP_PORT: 'abc'}, [])).toThrow(ConfigError);
+    expect(() => loadHttpOptions({EMAILMILE_MCP_PORT: 'abc'}, [])).toThrow(ConfigError);
     expect(() => loadHttpOptions({}, ['--port=70000'])).toThrow(ConfigError);
   });
 
-  it('does not need a PLUNK_API_KEY', () => {
+  it('does not need a EMAILMILE_API_KEY', () => {
     expect(() => loadHttpOptions({}, [])).not.toThrow();
   });
 
-  it('refuses PLUNK_ALLOW_UNCONFIRMED_SENDS unless --allow-unconfirmed-sends confirms it', () => {
-    const env = {PLUNK_ALLOW_UNCONFIRMED_SENDS: 'true'};
+  it('refuses EMAILMILE_ALLOW_UNCONFIRMED_SENDS unless --allow-unconfirmed-sends confirms it', () => {
+    const env = {EMAILMILE_ALLOW_UNCONFIRMED_SENDS: 'true'};
 
     expect(() => loadHttpOptions(env, ['--http'])).toThrow(/every client/);
     expect(() => loadHttpOptions(env, ['--http', '--allow-unconfirmed-sends'])).not.toThrow();

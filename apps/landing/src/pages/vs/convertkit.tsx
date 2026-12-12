@@ -41,7 +41,7 @@ const comparison: Comparison = {
       copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. Kit is proprietary.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You send email from your product and want an API for it',
     'You want receipts and newsletters from one platform',
     'You have a large list that you only email now and then',

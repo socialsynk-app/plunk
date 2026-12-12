@@ -7,16 +7,16 @@ import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/clien
 import {createMcpHandler} from '@modelcontextprotocol/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import type {PlunkMcpConfig} from '../config.js';
+import type {EmailmileMcpConfig} from '../config.js';
 import {buildServer} from '../server.js';
 
-const config: PlunkMcpConfig = {
+const config: EmailmileMcpConfig = {
   apiKey: 'sk_test',
   apiUrl: 'https://api.example.com',
   readOnly: false,
 };
 
-async function connect(cfg: PlunkMcpConfig = config) {
+async function connect(cfg: EmailmileMcpConfig = config) {
   const handler = createMcpHandler(() => buildServer(cfg));
 
   const transport = new StreamableHTTPClientTransport(new URL('http://test.local/mcp'), {
@@ -39,7 +39,7 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json'}});
 }
 
-/** Records every Plunk call so we can assert the send never happened. */
+/** Records every Emailmile call so we can assert the send never happened. */
 function mockApi() {
   const calls: {url: string; method: string}[] = [];
 
@@ -70,15 +70,15 @@ function mockApi() {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  delete process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS;
+  delete process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS;
 });
 
-describe('plunk_send_campaign confirmation', () => {
+describe('emailmile_send_campaign confirmation', () => {
   it('does not send on the first call', async () => {
     const calls = mockApi();
     const {client, close} = await connect();
 
-    await client.callTool({name: 'plunk_send_campaign', arguments: {id: 'camp-1'}}).catch(() => undefined);
+    await client.callTool({name: 'emailmile_send_campaign', arguments: {id: 'camp-1'}}).catch(() => undefined);
 
     // The campaign may be read to build the prompt, but nothing may be sent.
     expect(calls.filter((c) => c.url.includes('/send'))).toHaveLength(0);
@@ -100,14 +100,14 @@ describe('plunk_send_campaign confirmation', () => {
           Accept: 'application/json, text/event-stream',
           'MCP-Protocol-Version': '2026-07-28',
           'Mcp-Method': 'tools/call',
-          'Mcp-Name': 'plunk_send_campaign',
+          'Mcp-Name': 'emailmile_send_campaign',
         },
         body: JSON.stringify({
           jsonrpc: '2.0',
           id: 1,
           method: 'tools/call',
           params: {
-            name: 'plunk_send_campaign',
+            name: 'emailmile_send_campaign',
             arguments: {id: 'camp-1'},
             _meta: {
               'io.modelcontextprotocol/protocolVersion': '2026-07-28',
@@ -128,12 +128,12 @@ describe('plunk_send_campaign confirmation', () => {
   });
 
   it('proceeds without confirmation only when the documented escape hatch is set', async () => {
-    process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS = 'true';
+    process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS = 'true';
 
     const calls = mockApi();
     const {client, close} = await connect();
 
-    const result = await client.callTool({name: 'plunk_send_campaign', arguments: {id: 'camp-1'}});
+    const result = await client.callTool({name: 'emailmile_send_campaign', arguments: {id: 'camp-1'}});
 
     expect(result.isError).toBeFalsy();
     expect(calls.filter((c) => c.url.includes('/send'))).toHaveLength(1);
@@ -147,7 +147,7 @@ describe('plunk_send_campaign confirmation', () => {
     const {client, close} = await connect();
 
     const {tools} = await client.listTools();
-    const sendCampaign = tools.find((t) => t.name === 'plunk_send_campaign');
+    const sendCampaign = tools.find((t) => t.name === 'emailmile_send_campaign');
     const properties = (sendCampaign?.inputSchema as {properties?: Record<string, unknown>})?.properties ?? {};
 
     expect(Object.keys(properties)).not.toContain('confirm');
@@ -156,13 +156,13 @@ describe('plunk_send_campaign confirmation', () => {
   });
 });
 
-describe('plunk_send_email confirmation', () => {
+describe('emailmile_send_email confirmation', () => {
   it('sends to a single recipient without prompting', async () => {
     const calls = mockApi();
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_send_email',
+      name: 'emailmile_send_email',
       arguments: {to: 'ada@example.com', subject: 'Hi', body: '<p>Hi</p>'},
     });
 
@@ -178,7 +178,7 @@ describe('plunk_send_email confirmation', () => {
 
     await client
       .callTool({
-        name: 'plunk_send_email',
+        name: 'emailmile_send_email',
         arguments: {to: ['a@example.com', 'b@example.com'], subject: 'Hi', body: '<p>Hi</p>'},
       })
       .catch(() => undefined);

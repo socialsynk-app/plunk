@@ -14,26 +14,26 @@ import {MailchimpMark, MailgunMark, SendGridMark} from './BrandMarks';
  * dollar amounts, and a bar makes the multiple the first thing you see instead
  * of the last thing you work out.
  *
- * Plunk's bar is solid black and the rest are pale grey, so the comparison has a
+ * Emailmile's bar is solid black and the rest are pale grey, so the comparison has a
  * subject. The multiples are stated as well as drawn, because "4x" is the
  * sentence a reader repeats to someone else and a bar length is not.
  */
 
 export interface PriceRow {
   name: string;
-  /** USD per email on the plan that matches Plunk's. */
+  /** USD per email on the plan that matches Emailmile's. */
   price: number;
   logo?: React.ReactNode;
 }
 
-/** Plunk's own mark, to sit beside the competitor glyphs in the price chart. */
-const PlunkMark = () => (
+/** Emailmile's own mark, to sit beside the competitor glyphs in the price chart. */
+const EmailmileMark = () => (
   <Image src={plunkLogo} alt="" aria-hidden width={20} height={20} className={'h-5 w-5 flex-shrink-0'} />
 );
 
 /** The figures the home and pricing pages both quote, so they cannot drift apart. */
 export const PRICE_ROWS: PriceRow[] = [
-  {name: 'Plunk', price: 0.00025, logo: <PlunkMark />},
+  {name: 'Emailmile', price: 0.00025, logo: <EmailmileMark />},
   {name: 'SendGrid', price: 0.002, logo: <SendGridMark />},
   {name: 'Mailgun', price: 0.003, logo: <MailgunMark />},
   {name: 'Mailchimp', price: 0.004, logo: <MailchimpMark />},
@@ -84,12 +84,12 @@ export function PriceComparison({rows, note}: {rows: PriceRow[]; note: string}) 
                 whileInView={still ? undefined : {scaleX: 1}}
                 viewport={{once: true, margin: '-15%'}}
                 transition={{duration: 0.75, delay: still ? 0 : 0.1 + i * 0.09, ease: [0.22, 1, 0.36, 1]}}
-                style={{width: `calc((100% - 7.5rem) * ${row.price / max})`}}
+                style={{width: `calc((100% - 11rem) * ${row.price / max})`}}
                 className={`h-8 flex-shrink-0 origin-left rounded-md ${
                   us ? 'bg-neutral-900' : 'bg-neutral-200'
                 }`}
               />
-              <div className={'flex min-w-0 items-baseline gap-2 tabular-nums'}>
+              <div className={'flex shrink-0 items-baseline gap-2 whitespace-nowrap tabular-nums'}>
                 <span className={`text-ui ${us ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}>
                   ${(row.price * 1000).toFixed(2)}
                 </span>

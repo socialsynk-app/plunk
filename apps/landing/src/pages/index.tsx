@@ -38,17 +38,17 @@ import {ArrowRight} from 'lucide-react';
  * The homepage sells one thing: mail that arrives. The product (workflows,
  * segments, campaigns) comes after the delivery story, because it is the part
  * every competitor also has. Customer logos and testimonials from the original
- * Plunk site are gone; they were someone else's customers.
+ * Emailmile site are gone; they were someone else's customers.
  */
 
 /** The one label for the one action. */
 const SIGNUP_LABEL = 'Start for free';
 const SIGNUP_HREF = `${DASHBOARD_URI}/auth/signup`;
 
-const SEO_TITLE = 'Plunk — Email that reaches the inbox';
+const SEO_TITLE = 'Emailmile — Email that reaches the inbox';
 const SEO_DESCRIPTION =
   'Transactional email, campaigns and workflows on mail servers we run and watch. Authenticated for your domain, separate streams, bounces and complaints acted on at once. $0.25 per 1,000 emails.';
-const OG_IMAGE = 'https://www.useplunk.com/api/og?title=Email+that+reaches+the+inbox';
+const OG_IMAGE = 'https://emailmile.com/api/og?title=Email+that+reaches+the+inbox';
 
 /** Each delivery claim, drawn. Every one is something the service does on every send. */
 const deliverability: Claim[] = [
@@ -158,7 +158,7 @@ const faqs: FAQ[] = [
   {
     question: 'What does it cost?',
     answer:
-      'There are two plans. The free one covers 3,000 emails a month, with no daily cap, and carries Plunk branding. The paid one is $0.25 per 1,000 emails with no branding and no feature tiers. Contacts are unlimited on both, so storing a million you never mail costs nothing.',
+      'There are two plans. The free one covers 3,000 emails a month, with no daily cap. The paid one is $0.25 per 1,000 emails with no feature tiers. Contacts are unlimited on both, so storing a million you never mail costs nothing.',
   },
 ];
 
@@ -166,11 +166,11 @@ export default function Index() {
   return (
     <>
       <NextSeo
-        canonical="https://www.useplunk.com"
+        canonical="https://emailmile.com"
         title={SEO_TITLE}
         description={SEO_DESCRIPTION}
         openGraph={{
-          url: 'https://www.useplunk.com',
+          url: 'https://emailmile.com',
           title: SEO_TITLE,
           description: SEO_DESCRIPTION,
           images: [{url: OG_IMAGE, width: 1200, height: 630, alt: SEO_TITLE}],
@@ -185,9 +185,9 @@ export default function Index() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Organization',
-            'name': 'Plunk',
-            'url': 'https://www.useplunk.com',
-            'logo': 'https://www.useplunk.com/assets/logo.png',
+            'name': 'Emailmile',
+            'url': 'https://emailmile.com',
+            'logo': 'https://emailmile.com/assets/logo.png',
           }),
         }}
       />
@@ -198,8 +198,8 @@ export default function Index() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            'name': 'Plunk',
-            'url': 'https://www.useplunk.com',
+            'name': 'Emailmile',
+            'url': 'https://emailmile.com',
           }),
         }}
       />
@@ -210,8 +210,8 @@ export default function Index() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'SoftwareApplication',
-            'name': 'Plunk',
-            'url': 'https://www.useplunk.com',
+            'name': 'Emailmile',
+            'url': 'https://emailmile.com',
             'description': SEO_DESCRIPTION,
             'image': OG_IMAGE,
             'applicationCategory': 'BusinessApplication',
@@ -413,7 +413,7 @@ export default function Index() {
 
               <div className={'mx-auto mt-20 max-w-3xl text-left'}>
                 <p className={'mb-6 text-center text-ui text-neutral-500'}>For the same plan, others charge</p>
-                <PriceComparison rows={PRICE_ROWS} note={'Based on plans matching Plunk at 10,000 emails per month.'} />
+                <PriceComparison rows={PRICE_ROWS} note={'Based on plans matching Emailmile at 10,000 emails per month.'} />
               </div>
 
               <div className={'mt-16 flex flex-wrap justify-center gap-3'}>

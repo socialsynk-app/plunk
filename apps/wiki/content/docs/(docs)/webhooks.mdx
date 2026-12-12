@@ -1,22 +1,22 @@
 ---
 title: Webhooks
-description: Send real-time event data from Plunk to your own application using webhooks
+description: Send real-time event data from Emailmile to your own application using webhooks
 icon: Webhook
 ---
 
-Plunk can send real-time HTTP requests to your application when specific events occur, such as email bounces, spam complaints, or custom events. This is done by creating a [workflow](/workflows) that uses the **Webhook** step to forward event data to your own endpoint.
+Emailmile can send real-time HTTP requests to your application when specific events occur, such as email bounces, spam complaints, or custom events. This is done by creating a [workflow](/workflows) that uses the **Webhook** step to forward event data to your own endpoint.
 
 ## How it works
 
-Webhooks in Plunk are powered by the workflow system. The basic flow is:
+Webhooks in Emailmile are powered by the workflow system. The basic flow is:
 
-1. An event occurs in Plunk (e.g. an email bounces, a contact subscribes, or a custom event is tracked)
+1. An event occurs in Emailmile (e.g. an email bounces, a contact subscribes, or a custom event is tracked)
 2. A workflow is triggered by that event
 3. The workflow executes a **Webhook** step, sending an HTTP request to your URL with relevant data
 
-This means you can receive notifications for any event Plunk tracks, including both system events and your own custom events.
+This means you can receive notifications for any event Emailmile tracks, including both system events and your own custom events.
 
-Plunk emits its own events for email delivery, subscriptions and segment membership, and forwards any custom event you track. The full list, with the payload each one sends, is in [Webhook events](/webhook-events).
+Emailmile emits its own events for email delivery, subscriptions and segment membership, and forwards any custom event you track. The full list, with the payload each one sends, is in [Webhook events](/webhook-events).
 
 ## Setting up a webhook
 
@@ -48,7 +48,7 @@ After the trigger, add a **Webhook** step and configure it:
 }
 ```
 
-- **Body** (optional): Custom request body. When omitted, Plunk sends the [default payload](/webhook-events#webhook-payload). When provided, the value replaces the default payload entirely and is JSON-encoded before being sent.
+- **Body** (optional): Custom request body. When omitted, Emailmile sends the [default payload](/webhook-events#webhook-payload). When provided, the value replaces the default payload entirely and is JSON-encoded before being sent.
 
 </Step>
 
@@ -109,7 +109,7 @@ Once configured, enable the workflow. It will start sending webhook requests whe
 
 ## Correlating webhooks with send requests
 
-All email events include an `emailId` field that matches the Plunk email record ID returned when you send an email via `POST /v1/send`. This allows you to directly correlate webhook events with your API requests.
+All email events include an `emailId` field that matches the Emailmile email record ID returned when you send an email via `POST /v1/send`. This allows you to directly correlate webhook events with your API requests.
 
 **Example workflow:**
 
@@ -157,7 +157,7 @@ This eliminates the need to match by contact email + timestamp or to listen for 
 
 ### Bounce and complaint monitoring
 
-Create a workflow triggered by `email.bounce` or `email.complaint` to forward these events to your application. This allows you to keep your own database in sync with Plunk's contact statuses.
+Create a workflow triggered by `email.bounce` or `email.complaint` to forward these events to your application. This allows you to keep your own database in sync with Emailmile's contact statuses.
 
 You can use additional workflow steps before the webhook to add logic:
 
@@ -171,11 +171,11 @@ Trigger a workflow on `contact.unsubscribed` to notify your application when a c
 
 ### Custom event forwarding
 
-If you track custom events in Plunk (e.g. `user.signup`, `order.completed`), you can forward those same events to other services via webhooks. This turns Plunk into an event router — track once, distribute to multiple endpoints.
+If you track custom events in Emailmile (e.g. `user.signup`, `order.completed`), you can forward those same events to other services via webhooks. This turns Emailmile into an event router — track once, distribute to multiple endpoints.
 
 ## Receiving webhooks safely
 
-Plunk's webhook step has a few characteristics worth knowing when you build the receiving endpoint:
+Emailmile's webhook step has a few characteristics worth knowing when you build the receiving endpoint:
 
 - **Method**: defaults to `POST` with `Content-Type: application/json`. You can override the method per step.
 - **Timeout**: each request times out after **10 seconds**. Long-running endpoints should accept the request, queue the work, and return `2xx` quickly.

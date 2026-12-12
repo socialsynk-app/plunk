@@ -258,8 +258,8 @@ export async function processEmailJob(emailId: string, attempt: EmailJobAttempt 
       campaignType: email.campaign?.type,
     });
 
-    // Compile HTML with unsubscribe footer and badge.
-    // Only marketing emails get the Plunk unsubscribe footer.
+    // Compile HTML with the unsubscribe footer.
+    // Only marketing emails get the Emailmile unsubscribe footer.
     const compiledHtml = EmailService.compile({
       content: formattedEmail.body,
       contact: email.contact,
@@ -279,12 +279,12 @@ export async function processEmailJob(emailId: string, attempt: EmailJobAttempt 
         : undefined;
 
     // Check for custom recipient override in headers
-    const recipientEmail = customHeaders?.['X-Plunk-Recipient-Override'] || email.contact.email;
+    const recipientEmail = customHeaders?.['X-Emailmile-Recipient-Override'] || email.contact.email;
 
     // Remove internal headers before sending
     const publicHeaders = customHeaders ? {...customHeaders} : undefined;
-    if (publicHeaders && 'X-Plunk-Recipient-Override' in publicHeaders) {
-      delete publicHeaders['X-Plunk-Recipient-Override'];
+    if (publicHeaders && 'X-Emailmile-Recipient-Override' in publicHeaders) {
+      delete publicHeaders['X-Emailmile-Recipient-Override'];
     }
 
     // Build the outbound headers: standards-based defaults for the email class

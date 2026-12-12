@@ -61,9 +61,9 @@ const comparison: ComparisonRow[] = [
 
 const faqs: FAQ[] = [
   {
-    question: 'Is Plunk GDPR compliant?',
+    question: 'Is Emailmile GDPR compliant?',
     answer:
-      'Plunk acts as a processor for the contacts you send to, with a Data Processing Agreement covering processing, security, sub-processors, data subject requests and breach notification within 72 hours. You remain the controller, so you still need a lawful basis, such as consent, for the email you send.',
+      'Emailmile acts as a processor for the contacts you send to, with a Data Processing Agreement covering processing, security, sub-processors, data subject requests and breach notification within 72 hours. You remain the controller, so you still need a lawful basis, such as consent, for the email you send.',
   },
   {
     question: 'Where is my data stored?',
@@ -85,18 +85,18 @@ export default function EuHosting() {
   return (
     <>
       <NextSeo
-        title="GDPR-Compliant Email Platform, Hosted in the EU | Plunk"
+        title="GDPR-Compliant Email Platform, Hosted in the EU | Emailmile"
         description="An email platform with your contacts and email data stored in Germany. Transactional email, campaigns and workflows with a DPA and three sub-processors."
-        canonical="https://www.useplunk.com/eu"
+        canonical="https://emailmile.com/eu"
         openGraph={{
-          title: 'GDPR-Compliant Email Platform, Hosted in the EU | Plunk',
+          title: 'GDPR-Compliant Email Platform, Hosted in the EU | Emailmile',
           description:
             'An email platform with your contacts and email data stored in Germany. Transactional email, campaigns and workflows with a DPA and three sub-processors.',
-          url: 'https://www.useplunk.com/eu',
+          url: 'https://emailmile.com/eu',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Hosted+in+the+EU&tag=Privacy',
-              alt: 'Plunk, hosted in the EU',
+              url: 'https://emailmile.com/api/og?title=Hosted+in+the+EU&tag=Privacy',
+              alt: 'Emailmile, hosted in the EU',
               width: 1200,
               height: 630,
             },
@@ -126,14 +126,14 @@ export default function EuHosting() {
         <FeatureHighlights title={'Built for GDPR'} claims={claims} extras={extras} />
 
         <FeatureSection
-          title={'Plunk or a US email provider'}
+          title={'Emailmile or a US email provider'}
           intro={
             'Many US providers can keep data in the EU. It is usually an add-on, and their sub-processor lists run long.'
           }
         >
           <ComparisonTable competitorName={'Typical US provider'} rows={comparison} />
           <p className={'mt-6 max-w-[65ch] text-ui text-neutral-600'}>
-            Comparing a specific provider? See how Plunk compares to{' '}
+            Comparing a specific provider? See how Emailmile compares to{' '}
             <Link href={'/vs/resend'} className={'text-neutral-900 underline underline-offset-4'}>
               Resend
             </Link>

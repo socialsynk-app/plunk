@@ -57,7 +57,7 @@ export default function EmailOpenRate() {
       }
       lastUpdated="2025-12-20"
       readTime="8 min"
-      canonical="https://www.useplunk.com/guides/email-open-rate"
+      canonical="https://emailmile.com/guides/email-open-rate"
       faqs={faqs}
       cta={'Send email people open.'}
       figure={

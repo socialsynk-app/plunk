@@ -85,7 +85,7 @@ const ZONE_TTL = 3600;
 export function toZoneFile(domain: string, groups: DnsRecordGroup[]): string {
   const apex = `${domain}.`;
   const lines = [
-    `; DNS records for ${domain}, exported from Plunk`,
+    `; DNS records for ${domain}, exported from Emailmile`,
     '; Importing adds these records and keeps the ones already in your zone.',
     `$ORIGIN ${apex}`,
     `$TTL ${ZONE_TTL}`,

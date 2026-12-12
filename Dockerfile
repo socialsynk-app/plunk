@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for Plunk
+# Multi-stage Dockerfile for Emailmile
 # Creates a single image containing all applications (API, Worker, Web, Landing, Wiki)
 # Use SERVICE environment variable to specify which service to run
 
@@ -101,10 +101,10 @@ ARG TARGETPLATFORM
 # Build-time arguments for URL configuration
 # These are only used during the build process (for wiki OpenAPI generation and static assets)
 # Runtime URLs are configured via *_DOMAIN and USE_HTTPS environment variables at container startup
-ARG API_URI=https://next-api.useplunk.com
-ARG DASHBOARD_URI=https://next-app.useplunk.com
-ARG LANDING_URI=https://www.useplunk.com
-ARG WIKI_URI=https://docs.useplunk.com
+ARG API_URI=https://emailmile.com
+ARG DASHBOARD_URI=https://emailmile.com
+ARG LANDING_URI=https://emailmile.com
+ARG WIKI_URI=https://emailmile.com
 
 WORKDIR /app
 

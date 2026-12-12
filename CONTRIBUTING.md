@@ -1,17 +1,17 @@
-# Contributing to Plunk
+# Contributing to Emailmile
 
-Thank you for your interest in contributing to Plunk! This guide will help you get started with development.
+Thank you for your interest in contributing to Emailmile! This guide will help you get started with development.
 
 ## Architecture
 
-Plunk V2 is built as a modern Turborepo monorepo with the following structure:
+Emailmile V2 is built as a modern Turborepo monorepo with the following structure:
 
 ### Applications (`apps/`)
 
 - **api**: Express.js API server with background worker process (BullMQ)
-- **web**: Next.js dashboard application (app.useplunk.com)
-- **landing**: Next.js marketing site (www.useplunk.com)
-- **wiki**: Next.js documentation site (docs.useplunk.com)
+- **web**: Next.js dashboard application (app.emailmile.com)
+- **landing**: Next.js marketing site (www.emailmile.com)
+- **wiki**: Next.js documentation site (docs.emailmile.com)
 
 ### Shared Packages (`packages/`)
 
@@ -135,10 +135,10 @@ between groups.
 
 ## Need Help?
 
-- Check the [documentation](https://docs.useplunk.com)
+- Check the [documentation](https://emailmile.com)
 - Open an issue for bugs or feature requests
 - Join our community discussions
 
 ## License
 
-By contributing to Plunk, you agree that your contributions will be licensed under the AGPL-3.0 License.
+By contributing to Emailmile, you agree that your contributions will be licensed under the AGPL-3.0 License.

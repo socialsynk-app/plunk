@@ -1,6 +1,6 @@
 /**
  * @plunk/types
- * Centralized type definitions for the Plunk platform
+ * Centralized type definitions for the Emailmile platform
  */
 
 export * from './common/index.js';

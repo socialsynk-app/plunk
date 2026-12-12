@@ -1,32 +1,32 @@
 /**
- * Configuration for the Plunk MCP server.
+ * Configuration for the Emailmile MCP server.
  *
  * Credentials come from the environment rather than the MCP authorization flow:
  * the spec's guidance for stdio servers is to read them from the environment,
  * and it keeps a self-hosted install to a single env var.
  */
 
-export const DEFAULT_API_URL = 'https://next-api.useplunk.com';
+export const DEFAULT_API_URL = 'https://emailmile.com';
 
-/** One project's keys, as configured through `PLUNK_API_KEY_<NAME>`. */
+/** One project's keys, as configured through `EMAILMILE_API_KEY_<NAME>`. */
 export interface ProjectKeys {
   apiKey: string;
   publicKey?: string;
 }
 
-export interface PlunkMcpConfig {
+export interface EmailmileMcpConfig {
   /**
-   * Secret key (`sk_*`). Every tool except `plunk_track_event` needs it.
+   * Secret key (`sk_*`). Every tool except `emailmile_track_event` needs it.
    * Unset when `projects` is.
    */
   apiKey?: string;
   /**
    * Public key (`pk_*`), optional. `POST /v1/track` is the one endpoint that
-   * requires a public key, so without this `plunk_track_event` has to resolve
+   * requires a public key, so without this `emailmile_track_event` has to resolve
    * the contact first and go through `POST /events/track` instead.
    */
   publicKey?: string;
-  /** Base URL of the Plunk API. Self-hosters point this at their own API domain. */
+  /** Base URL of the Emailmile API. Self-hosters point this at their own API domain. */
   apiUrl: string;
   /** When true only read-only tools are registered — mutations become unreachable. */
   readOnly: boolean;
@@ -37,17 +37,24 @@ export interface PlunkMcpConfig {
   projects?: Record<string, ProjectKeys>;
 }
 
-const PROJECT_KEY_PREFIX = 'PLUNK_API_KEY_';
-const PROJECT_PUBLIC_KEY_PREFIX = 'PLUNK_PUBLIC_KEY_';
+const PROJECT_KEY_PREFIX = 'EMAILMILE_API_KEY_';
+const PROJECT_PUBLIC_KEY_PREFIX = 'EMAILMILE_PUBLIC_KEY_';
+const PREVIOUS_KEY_PREFIX = 'PLUNK_API_KEY_';
+const PREVIOUS_PUBLIC_KEY_PREFIX = 'PLUNK_PUBLIC_KEY_';
+
+/** New names win. The previous PLUNK_* names still work for env files written before the rename. */
+function readEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
+  return env[name]?.trim() || env[name.replaceAll('EMAILMILE_', 'PLUNK_')]?.trim() || undefined;
+}
 
 /** The variable a project's secret key is read from, for error messages. */
 export function apiKeyVariable(project?: string): string {
-  return project ? `${PROJECT_KEY_PREFIX}${project.toUpperCase()}` : 'PLUNK_API_KEY';
+  return project ? `${PROJECT_KEY_PREFIX}${project.toUpperCase()}` : 'EMAILMILE_API_KEY';
 }
 
 /** The variable a project's public key is read from, for error messages. */
 export function publicKeyVariable(project?: string): string {
-  return project ? `${PROJECT_PUBLIC_KEY_PREFIX}${project.toUpperCase()}` : 'PLUNK_PUBLIC_KEY';
+  return project ? `${PROJECT_PUBLIC_KEY_PREFIX}${project.toUpperCase()}` : 'EMAILMILE_PUBLIC_KEY';
 }
 
 export class ConfigError extends Error {}
@@ -58,7 +65,7 @@ export class ConfigError extends Error {}
  *
  * Recognised flags: `--read-only`, `--api-url=<url>`.
  */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] = process.argv.slice(2)): PlunkMcpConfig {
+export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] = process.argv.slice(2)): EmailmileMcpConfig {
   const apiUrl = resolveApiUrl(env, argv);
   const readOnly = isReadOnly(env, argv);
 
@@ -68,34 +75,34 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] 
     return {apiUrl, readOnly, projects};
   }
 
-  // `PLUNK_API_KEY` is the name users expect from the published package, but the
-  // Plunk API server already uses that name for its own platform-notification
+  // `EMAILMILE_API_KEY` is the name users expect from the published package, but the
+  // Emailmile API server already uses that name for its own platform-notification
   // key. Anyone running this inside the monorepo, or on a host that self-hosts
-  // Plunk, can therefore have a key in the environment that belongs to a
-  // different project — pointing the agent at the wrong data. `PLUNK_MCP_API_KEY`
+  // Emailmile, can therefore have a key in the environment that belongs to a
+  // different project — pointing the agent at the wrong data. `EMAILMILE_MCP_API_KEY`
   // wins so that case is disambiguated without renaming the common one.
-  const apiKey = (env.PLUNK_MCP_API_KEY ?? env.PLUNK_API_KEY)?.trim();
+  const apiKey = readEnv(env, 'EMAILMILE_MCP_API_KEY') ?? readEnv(env, 'EMAILMILE_API_KEY');
 
   if (!apiKey) {
     throw new ConfigError(
-      'PLUNK_API_KEY is required. Create one in the Plunk dashboard under Settings → API Keys and pass it as an environment variable. ' +
-        '(If PLUNK_API_KEY is already in use for something else in this environment, set PLUNK_MCP_API_KEY instead — it takes precedence.)',
+      'EMAILMILE_API_KEY is required. Create one in the Emailmile dashboard under Settings → API Keys and pass it as an environment variable. ' +
+        '(If EMAILMILE_API_KEY is already in use for something else in this environment, set EMAILMILE_MCP_API_KEY instead — it takes precedence.)',
     );
   }
 
   // Fail on an obviously wrong key rather than letting every tool call 401.
   if (apiKey.startsWith('pk_')) {
     throw new ConfigError(
-      'PLUNK_API_KEY is a public key (pk_*), but the MCP server needs the secret key (sk_*). ' +
-        'Public keys can only call the event-tracking endpoint. Set the secret key as PLUNK_API_KEY, ' +
-        'and if you also want event tracking without a contact ID, set the public key as PLUNK_PUBLIC_KEY.',
+      'EMAILMILE_API_KEY is a public key (pk_*), but the MCP server needs the secret key (sk_*). ' +
+        'Public keys can only call the event-tracking endpoint. Set the secret key as EMAILMILE_API_KEY, ' +
+        'and if you also want event tracking without a contact ID, set the public key as EMAILMILE_PUBLIC_KEY.',
     );
   }
 
-  const publicKey = env.PLUNK_PUBLIC_KEY?.trim() || undefined;
+  const publicKey = readEnv(env, 'EMAILMILE_PUBLIC_KEY');
 
   if (publicKey && !publicKey.startsWith('pk_')) {
-    throw new ConfigError('PLUNK_PUBLIC_KEY must be a public key (pk_*).');
+    throw new ConfigError('EMAILMILE_PUBLIC_KEY must be a public key (pk_*).');
   }
 
   return {apiKey, publicKey, apiUrl, readOnly};
@@ -104,28 +111,28 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] 
 /** The API base URL from `--api-url=` or the environment, validated. */
 export function resolveApiUrl(env: NodeJS.ProcessEnv, argv: string[]): string {
   const urlFlag = argv.find((a) => a.startsWith('--api-url='))?.slice('--api-url='.length);
-  const apiUrl = stripTrailingSlash(urlFlag ?? (env.PLUNK_MCP_API_URL ?? env.PLUNK_API_URL)?.trim() ?? DEFAULT_API_URL);
+  const apiUrl = stripTrailingSlash(urlFlag ?? readEnv(env, 'EMAILMILE_MCP_API_URL') ?? readEnv(env, 'EMAILMILE_API_URL') ?? DEFAULT_API_URL);
 
   if (!/^https?:\/\//.test(apiUrl)) {
-    throw new ConfigError(`PLUNK_API_URL must be an absolute http(s) URL, received "${apiUrl}".`);
+    throw new ConfigError(`EMAILMILE_API_URL must be an absolute http(s) URL, received "${apiUrl}".`);
   }
 
   return apiUrl;
 }
 
-/** Whether `--read-only` or `PLUNK_READ_ONLY` asks for the read-only tool set. */
+/** Whether `--read-only` or `EMAILMILE_READ_ONLY` asks for the read-only tool set. */
 export function isReadOnly(env: NodeJS.ProcessEnv, argv: string[]): boolean {
-  return argv.includes('--read-only') || isTruthy(env.PLUNK_READ_ONLY);
+  return argv.includes('--read-only') || isTruthy(readEnv(env, 'EMAILMILE_READ_ONLY'));
 }
 
 /**
- * Reads `PLUNK_API_KEY_<NAME>` (and optionally `PLUNK_PUBLIC_KEY_<NAME>`) pairs.
+ * Reads `EMAILMILE_API_KEY_<NAME>` (and optionally `EMAILMILE_PUBLIC_KEY_<NAME>`) pairs.
  * Returns undefined when none are set, which means single-project mode.
  *
- * A bare `PLUNK_API_KEY` is ignored once named keys exist: inside the monorepo
+ * A bare `EMAILMILE_API_KEY` is ignored once named keys exist: inside the monorepo
  * or on a self-hosted box it is often the API server's own platform key, and
  * silently adding it as an extra project would point the agent at data it was
- * never meant to touch. `PLUNK_MCP_API_KEY` and `PLUNK_PUBLIC_KEY` are only
+ * never meant to touch. `EMAILMILE_MCP_API_KEY` and `EMAILMILE_PUBLIC_KEY` are only
  * ever set for this server, so combining them with named keys is ambiguous
  * and fails instead.
  */
@@ -134,12 +141,20 @@ function loadProjects(env: NodeJS.ProcessEnv): Record<string, ProjectKeys> | und
 
   for (const [variable, raw] of Object.entries(env)) {
     const value = raw?.trim();
+    const prefix = variable.startsWith(PROJECT_KEY_PREFIX)
+      ? PROJECT_KEY_PREFIX
+      : variable.startsWith(PREVIOUS_KEY_PREFIX)
+        ? PREVIOUS_KEY_PREFIX
+        : '';
 
-    if (!variable.startsWith(PROJECT_KEY_PREFIX) || !value) {
+    if (!prefix || !value) {
       continue;
     }
 
-    const name = projectName(variable.slice(PROJECT_KEY_PREFIX.length), variable);
+    const name = projectName(variable.slice(prefix.length), variable);
+    if (projects[name] && prefix !== PROJECT_KEY_PREFIX) {
+      continue;
+    }
 
     if (!value.startsWith('sk_')) {
       throw new ConfigError(
@@ -153,11 +168,17 @@ function loadProjects(env: NodeJS.ProcessEnv): Record<string, ProjectKeys> | und
   for (const [variable, raw] of Object.entries(env)) {
     const value = raw?.trim();
 
-    if (!variable.startsWith(PROJECT_PUBLIC_KEY_PREFIX) || !value) {
+    const prefix = variable.startsWith(PROJECT_PUBLIC_KEY_PREFIX)
+      ? PROJECT_PUBLIC_KEY_PREFIX
+      : variable.startsWith(PREVIOUS_PUBLIC_KEY_PREFIX)
+        ? PREVIOUS_PUBLIC_KEY_PREFIX
+        : '';
+
+    if (!prefix || !value) {
       continue;
     }
 
-    const name = projectName(variable.slice(PROJECT_PUBLIC_KEY_PREFIX.length), variable);
+    const name = projectName(variable.slice(prefix.length), variable);
     const project = projects[name];
 
     if (!project) {
@@ -168,6 +189,9 @@ function loadProjects(env: NodeJS.ProcessEnv): Record<string, ProjectKeys> | und
       throw new ConfigError(`${variable} must be a public key (pk_*).`);
     }
 
+    if (project.publicKey && prefix !== PROJECT_PUBLIC_KEY_PREFIX) {
+      continue;
+    }
     project.publicKey = value;
   }
 
@@ -175,16 +199,16 @@ function loadProjects(env: NodeJS.ProcessEnv): Record<string, ProjectKeys> | und
     return undefined;
   }
 
-  if (env.PLUNK_MCP_API_KEY?.trim()) {
+  if (readEnv(env, 'EMAILMILE_MCP_API_KEY')) {
     throw new ConfigError(
-      `PLUNK_MCP_API_KEY cannot be combined with ${PROJECT_KEY_PREFIX}<NAME> keys. ` +
+      `EMAILMILE_MCP_API_KEY cannot be combined with ${PROJECT_KEY_PREFIX}<NAME> keys. ` +
         `Give that project a name too, e.g. ${PROJECT_KEY_PREFIX}MAIN.`,
     );
   }
 
-  if (env.PLUNK_PUBLIC_KEY?.trim()) {
+  if (readEnv(env, 'EMAILMILE_PUBLIC_KEY')) {
     throw new ConfigError(
-      `PLUNK_PUBLIC_KEY cannot be combined with ${PROJECT_KEY_PREFIX}<NAME> keys, because it is unclear which ` +
+      `EMAILMILE_PUBLIC_KEY cannot be combined with ${PROJECT_KEY_PREFIX}<NAME> keys, because it is unclear which ` +
         `project it belongs to. Set it as ${PROJECT_PUBLIC_KEY_PREFIX}<NAME> instead.`,
     );
   }

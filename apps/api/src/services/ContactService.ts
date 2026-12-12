@@ -229,7 +229,7 @@ export class ContactService {
     const merged: Record<string, unknown> =
       existing && typeof existing === 'object' && !Array.isArray(existing) ? {...(existing as Record<string, unknown>)} : {};
 
-    const reservedFields = ['plunk_id', 'plunk_email', 'id', 'email', 'unsubscribeUrl', 'subscribeUrl', 'manageUrl'];
+    const reservedFields = ['emailmile_id', 'emailmile_email', 'plunk_id', 'plunk_email', 'id', 'email', 'unsubscribeUrl', 'subscribeUrl', 'manageUrl'];
 
     for (const [key, value] of Object.entries(incoming)) {
       if (reservedFields.includes(key)) continue;
@@ -335,7 +335,7 @@ export class ContactService {
   /**
    * Upsert a contact (create or update) with metadata merging
    * Supports persistent and non-persistent data fields
-   * Reserved fields: plunk_id, plunk_email
+   * Reserved fields: emailmile_id, emailmile_email, and the previous plunk_id, plunk_email names
    */
   public static async upsert(
     projectId: string,
@@ -416,6 +416,9 @@ export class ContactService {
    */
   public static getMergedData(contact: Contact, temporaryData?: Record<string, unknown>): Record<string, unknown> {
     const mergedData: Record<string, unknown> = {
+      emailmile_id: contact.id,
+      emailmile_email: contact.email,
+      // Previous names, so a template saved before the rename still renders.
       plunk_id: contact.id,
       plunk_email: contact.email,
     };
@@ -433,7 +436,7 @@ export class ContactService {
     // Add temporary (non-persistent) data
     if (temporaryData) {
       for (const [key, value] of Object.entries(temporaryData)) {
-        const reservedFields = ['plunk_id', 'plunk_email', 'email', 'unsubscribeUrl', 'subscribeUrl', 'manageUrl'];
+        const reservedFields = ['emailmile_id', 'emailmile_email', 'plunk_id', 'plunk_email', 'email', 'unsubscribeUrl', 'subscribeUrl', 'manageUrl'];
         if (reservedFields.includes(key)) {
           continue;
         }

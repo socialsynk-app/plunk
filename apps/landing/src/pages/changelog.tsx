@@ -8,9 +8,9 @@ import {ChangelogTimeline, FeatureCTA, Footer, Navbar} from '../components';
 import {CHANGELOG} from '../content/changelog';
 import {DASHBOARD_URI} from '../lib/constants';
 
-const title = 'Changelog | Plunk';
+const title = 'Changelog | Emailmile';
 const description =
-  'New features and improvements in Plunk, newest first, including the MCP server, inbound email, Liquid templating, multi-branch conditions, and snoozing.';
+  'New features and improvements in Emailmile, newest first, including the MCP server, inbound email, Liquid templating, multi-branch conditions, and snoozing.';
 
 export default function Changelog() {
   return (
@@ -18,15 +18,15 @@ export default function Changelog() {
       <NextSeo
         title={title}
         description={description}
-        canonical={'https://www.useplunk.com/changelog'}
+        canonical={'https://emailmile.com/changelog'}
         openGraph={{
           title,
           description,
-          url: 'https://www.useplunk.com/changelog',
+          url: 'https://emailmile.com/changelog',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Changelog&tag=Product',
-              alt: 'Plunk changelog',
+              url: 'https://emailmile.com/api/og?title=Changelog&tag=Product',
+              alt: 'Emailmile changelog',
               width: 1200,
               height: 630,
             },
@@ -45,10 +45,10 @@ export default function Changelog() {
               <h1 className={'font-display text-display font-extrabold tracking-[-0.035em] text-neutral-900'}>
                 What&apos;s new
                 <br />
-                in Plunk.
+                in Emailmile.
               </h1>
               <p className={'mt-6 max-w-[55ch] text-lead text-neutral-600'}>
-                Features and improvements we have shipped, newest first. Plunk is open source, so the full commit history is on GitHub.
+                Features and improvements we have shipped, newest first. Emailmile is open source, so the full commit history is on GitHub.
               </p>
 
               <div className={'mt-10 flex flex-wrap gap-3'}>
@@ -64,7 +64,7 @@ export default function Changelog() {
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </motion.a>
                 <Link
-                  href={'https://github.com/useplunk/plunk/commits/next'}
+                  href={'https://github.com/socialsynk-app/plunk/commits/next'}
                   target={'_blank'}
                   rel={'noopener noreferrer'}
                   className={
@@ -80,7 +80,7 @@ export default function Changelog() {
 
         <ChangelogTimeline entries={CHANGELOG} />
 
-        <FeatureCTA title={'Start sending with Plunk.'} />
+        <FeatureCTA title={'Start sending with Emailmile.'} />
       </main>
 
       <Footer />

@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 import {EMAIL_TYPES, FILTER_HELP, filterCondition} from '../schemas.js';
 
 import {errorResult, jsonResult, pageHint, register, requireConfirmation, runTool, type ToolContext} from './shared.js';
@@ -32,7 +32,7 @@ interface Campaign {
  * for more than tidiness: the send confirmation reads the recipient count off
  * this object, so reading the envelope would show the wrong audience.
  */
-async function getCampaign(client: PlunkClient, id: string): Promise<Campaign> {
+async function getCampaign(client: EmailmileClient, id: string): Promise<Campaign> {
   const response = await client.request<Campaign | {success: boolean; data: Campaign}>({
     path: `/campaigns/${encodeURIComponent(id)}`,
   });
@@ -47,16 +47,16 @@ function unwrap<T>(response: T | {success: boolean; data: T}): T {
     : (response as T);
 }
 
-export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerCampaignTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_list_campaigns',
+    'emailmile_list_campaigns',
     {
       title: 'List campaigns',
       description: [
         '**Purpose:** List campaigns and their status (draft, scheduled, sending, sent).',
         '',
-        '**NOT for:** Listing templates (use `plunk_list_templates`).',
+        '**NOT for:** Listing templates (use `emailmile_list_templates`).',
         '',
         '**Returns:** A page of campaigns with IDs, names, subjects, audience and status.',
         '',
@@ -89,20 +89,20 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_create_campaign',
+    'emailmile_create_campaign',
     {
       title: 'Create campaign',
       description: [
         '**Purpose:** Create a campaign — one email addressed to a whole audience. Creating it does',
-        '**not** send it; it starts as a draft and goes out only via `plunk_send_campaign`.',
+        '**not** send it; it starts as a draft and goes out only via `emailmile_send_campaign`.',
         '',
-        '**NOT for:** Emailing one or a few named people (use `plunk_send_email`).',
+        '**NOT for:** Emailing one or a few named people (use `emailmile_send_email`).',
         '',
         '**Returns:** The created campaign including its ID and resolved audience size.',
         '',
         '**Audience:**',
         '- `ALL` — every subscribed contact',
-        '- `SEGMENT` — one existing segment; requires `segmentId` (find one with `plunk_list_segments`)',
+        '- `SEGMENT` — one existing segment; requires `segmentId` (find one with `emailmile_list_segments`)',
         '- `FILTERED` — an inline filter tree; requires `audienceCondition`',
         '',
         FILTER_HELP,
@@ -130,7 +130,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
       runTool(async () => {
         if (input.audienceType === 'SEGMENT' && !input.segmentId) {
           return errorResult(
-            'audienceType is SEGMENT but no segmentId was given. Call plunk_list_segments to find the segment ID.',
+            'audienceType is SEGMENT but no segmentId was given. Call emailmile_list_segments to find the segment ID.',
           );
         }
 
@@ -148,7 +148,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
         return jsonResult(
           `Campaign created as a draft (id: ${campaign.id}). It has NOT been sent — send yourself a ` +
-            'copy with plunk_test_campaign first, then use plunk_send_campaign to send it.',
+            'copy with emailmile_test_campaign first, then use emailmile_send_campaign to send it.',
           campaign,
         );
       }),
@@ -156,17 +156,17 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_send_campaign',
+    'emailmile_send_campaign',
     {
       title: 'Send or schedule campaign',
       description: [
         '**Purpose:** Send an existing campaign to its entire audience, now or at a scheduled time.',
         '',
         '**NOT for:** Testing what a campaign looks like — that reaches every recipient. Use',
-        '`plunk_test_campaign` to send a single copy to a project member first.',
+        '`emailmile_test_campaign` to send a single copy to a project member first.',
         '',
         '**Before calling this,** it is worth confirming the audience is what the user expects:',
-        '`plunk_get_campaign` reports `totalRecipients`, and cancelling afterwards only stops whatever',
+        '`emailmile_get_campaign` reports `totalRecipients`, and cancelling afterwards only stops whatever',
         'has not gone out yet.',
         '',
         '**Returns:** The campaign with its updated status and recipient count.',
@@ -224,7 +224,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_get_campaign',
+    'emailmile_get_campaign',
     {
       title: 'Get campaign',
       description: [
@@ -232,7 +232,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
         'and current status.',
         '',
         '**NOT for:** Delivery numbers on a campaign that has already gone out — use',
-        '`plunk_get_campaign_stats` for opens, clicks and bounces.',
+        '`emailmile_get_campaign_stats` for opens, clicks and bounces.',
         '',
         '**Returns:** The campaign record, including `status` (DRAFT, SCHEDULED, SENDING, SENT,',
         'CANCELLED) and `totalRecipients`.',
@@ -244,7 +244,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
         '**Key trigger phrases:** "show me the campaign", "what does it say", "is it scheduled"',
       ].join('\n'),
       inputSchema: z.object({
-        id: z.string().describe('The campaign ID, as returned by plunk_list_campaigns.'),
+        id: z.string().describe('The campaign ID, as returned by emailmile_list_campaigns.'),
       }),
       annotations: {readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true},
     },
@@ -257,19 +257,19 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_test_campaign',
+    'emailmile_test_campaign',
     {
       title: 'Send campaign test',
       description: [
         '**Purpose:** Send one copy of a campaign to a project member so a human can check it before',
-        'it reaches the real audience. This is the safe pre-flight step before `plunk_send_campaign`.',
+        'it reaches the real audience. This is the safe pre-flight step before `emailmile_send_campaign`.',
         '',
-        '**NOT for:** Reaching the campaign audience (that is `plunk_send_campaign`), and not a way to',
+        '**NOT for:** Reaching the campaign audience (that is `emailmile_send_campaign`), and not a way to',
         'email an arbitrary address — see the restriction below.',
         '',
         '**Returns:** Confirmation that the test was sent.',
         '',
-        '**The recipient must be a member of the Plunk project.** Any other address is rejected with a',
+        '**The recipient must be a member of the Emailmile project.** Any other address is rejected with a',
         '403. Ask the user which of their project addresses to send to rather than guessing.',
         '',
         '**This sends a real email** and counts toward the project send quota, so send one test and',
@@ -281,7 +281,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
         id: z.string().describe('The campaign ID to test.'),
         email: z
           .string()
-          .describe('Address to send the test to. Must belong to a member of this Plunk project.'),
+          .describe('Address to send the test to. Must belong to a member of this Emailmile project.'),
       }),
       annotations: {readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true},
     },
@@ -294,7 +294,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
         });
 
         return jsonResult(
-          `Test email sent to ${email}. Ask the user to review it before calling plunk_send_campaign.`,
+          `Test email sent to ${email}. Ask the user to review it before calling emailmile_send_campaign.`,
           {id, testSentTo: email},
         );
       }),
@@ -302,7 +302,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_cancel_campaign',
+    'emailmile_cancel_campaign',
     {
       title: 'Cancel campaign',
       description: [
@@ -343,7 +343,7 @@ export function registerCampaignTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_get_campaign_stats',
+    'emailmile_get_campaign_stats',
     {
       title: 'Get campaign stats',
       description: [

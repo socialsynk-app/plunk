@@ -279,18 +279,18 @@ export default function SpfCheckerPage() {
   return (
     <>
       <NextSeo
-        title="SPF Record Checker | Free SPF Lookup & Validator | Plunk"
+        title="SPF Record Checker | Free SPF Lookup & Validator | Emailmile"
         description="Free SPF record checker. Look up and validate your domain's SPF record, check for misconfigurations, and get actionable advice to improve email deliverability."
-        canonical="https://www.useplunk.com/tools/spf-checker"
+        canonical="https://emailmile.com/tools/spf-checker"
         openGraph={{
-          title: 'SPF Record Checker | Free SPF Lookup & Validator | Plunk',
+          title: 'SPF Record Checker | Free SPF Lookup & Validator | Emailmile',
           description:
             'Free SPF record checker. Look up and validate your domain SPF record and get actionable deliverability advice.',
-          url: 'https://www.useplunk.com/tools/spf-checker',
+          url: 'https://emailmile.com/tools/spf-checker',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Free+SPF+Record+Checker&tag=Tool',
-              alt: 'Plunk SPF Checker',
+              url: 'https://emailmile.com/api/og?title=Free+SPF+Record+Checker&tag=Tool',
+              alt: 'Emailmile SPF Checker',
               width: 1200,
               height: 630,
             },
@@ -436,7 +436,7 @@ export default function SpfCheckerPage() {
 
           <FeatureCTA
             title={'SPF, DKIM and DMARC, handled.'}
-            body={'Plunk walks you through domain authentication and keeps an eye on your sending reputation.'}
+            body={'Emailmile walks you through domain authentication and keeps an eye on your sending reputation.'}
             secondary={{href: '/guides/what-is-spf', label: 'What is SPF?'}}
           />
         </main>

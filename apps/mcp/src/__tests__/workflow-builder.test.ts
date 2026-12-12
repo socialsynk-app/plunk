@@ -7,11 +7,11 @@ import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/clien
 import {createMcpHandler} from '@modelcontextprotocol/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import type {PlunkMcpConfig} from '../config.js';
+import type {EmailmileMcpConfig} from '../config.js';
 import {buildServer} from '../server.js';
 import {normaliseBranches, reviewWorkflow} from '../tools/workflow-graph.js';
 
-const config: PlunkMcpConfig = {
+const config: EmailmileMcpConfig = {
   apiKey: 'sk_test',
   apiUrl: 'https://api.example.com',
   readOnly: false,
@@ -335,15 +335,15 @@ async function call(client: Client, name: string, args: Record<string, unknown>)
 
 afterEach(() => {
   vi.restoreAllMocks();
-  delete process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS;
+  delete process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS;
 });
 
-describe('plunk_add_workflow_step', () => {
+describe('emailmile_add_workflow_step', () => {
   it('appends after the open end and connects explicitly instead of via autoConnect', async () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'SEND_EMAIL',
       templateId: 'tpl-1',
@@ -373,7 +373,7 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {
+    await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'DELAY',
       amount: 2,
@@ -392,7 +392,7 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const condition = await call(client, 'plunk_add_workflow_step', {
+    const condition = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       name: 'Has plan?',
@@ -401,11 +401,11 @@ describe('plunk_add_workflow_step', () => {
     });
     expect(condition.text).toContain('branch=\\"yes\\" / \\"no\\"');
 
-    const ambiguous = await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'EXIT'});
+    const ambiguous = await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'EXIT'});
     expect(ambiguous.isError).toBe(true);
     expect(ambiguous.text).toContain('needs a branch');
 
-    const wired = await call(client, 'plunk_add_workflow_step', {
+    const wired = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'EXIT',
       name: 'No plan',
@@ -423,7 +423,7 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {
+    await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       name: 'Check',
@@ -433,7 +433,7 @@ describe('plunk_add_workflow_step', () => {
     });
     const writes = api.writes().length;
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'DELAY',
       amount: 1,
@@ -453,13 +453,13 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {
+    await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'SEND_EMAIL',
       name: 'Welcome',
       templateId: 'tpl-1',
     });
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'DELAY',
       name: 'Wait',
@@ -479,13 +479,13 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {
+    await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'SEND_EMAIL',
       name: 'Welcome',
       templateId: 'tpl-1',
     });
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       name: 'Locale',
@@ -511,10 +511,10 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
+    await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
     const writes = api.writes().length;
 
-    const result = await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'EXIT', after: 'trigger'});
+    const result = await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'EXIT', after: 'trigger'});
 
     expect(result.isError).toBe(true);
     expect(api.writes()).toHaveLength(writes);
@@ -531,7 +531,7 @@ describe('plunk_add_workflow_step', () => {
     });
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'DELAY',
       amount: 1,
@@ -553,7 +553,7 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       field: 'plan',
@@ -572,7 +572,7 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       field: 'data.plan',
@@ -590,10 +590,10 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi({enabled: true});
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'DELAY', amount: 1, unit: 'days'});
+    await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'DELAY', amount: 1, unit: 'days'});
     const writes = api.writes().length;
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       field: 'data.locale',
@@ -612,7 +612,7 @@ describe('plunk_add_workflow_step', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_step', {
+    const result = await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'DELAY',
       amount: 1,
@@ -628,12 +628,12 @@ describe('plunk_add_workflow_step', () => {
   });
 });
 
-describe('plunk_add_workflow_steps', () => {
+describe('emailmile_add_workflow_steps', () => {
   it('builds a branching sequence in one call', async () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_steps', {
+    const result = await call(client, 'emailmile_add_workflow_steps', {
       workflowId: 'wf-1',
       steps: [
         {key: 'check', type: 'CONDITION', name: 'First time?', field: 'data.sb_nurture', operator: 'notExists'},
@@ -664,7 +664,7 @@ describe('plunk_add_workflow_steps', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_add_workflow_steps', {
+    const result = await call(client, 'emailmile_add_workflow_steps', {
       workflowId: 'wf-1',
       steps: [
         {key: 'wait', type: 'DELAY', amount: 1, unit: 'days'},
@@ -687,7 +687,7 @@ describe('editing the graph', () => {
   async function linear() {
     const api = fakeApi();
     const session = await connect();
-    await call(session.client, 'plunk_add_workflow_steps', {
+    await call(session.client, 'emailmile_add_workflow_steps', {
       workflowId: 'wf-1',
       steps: [
         {type: 'SEND_EMAIL', name: 'Welcome', templateId: 'tpl-1'},
@@ -701,7 +701,7 @@ describe('editing the graph', () => {
   it('updates only the settings passed', async () => {
     const {api, client, close} = await linear();
 
-    const result = await call(client, 'plunk_update_workflow_step', {
+    const result = await call(client, 'emailmile_update_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Wait').id,
       amount: 3,
@@ -717,10 +717,10 @@ describe('editing the graph', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'DELAY', amount: 1, unit: 'days'});
+    await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'DELAY', amount: 1, unit: 'days'});
     expect(api.stepNamed('Wait 1 day')).toBeDefined();
 
-    await call(client, 'plunk_update_workflow_step', {workflowId: 'wf-1', stepId: 's1', amount: 3});
+    await call(client, 'emailmile_update_workflow_step', {workflowId: 'wf-1', stepId: 's1', amount: 3});
 
     expect(api.stepNamed('Wait 3 days').config).toEqual({amount: 3, unit: 'days'});
 
@@ -731,7 +731,7 @@ describe('editing the graph', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {
+    await call(client, 'emailmile_add_workflow_step', {
       workflowId: 'wf-1',
       type: 'CONDITION',
       name: 'Plan',
@@ -739,7 +739,7 @@ describe('editing the graph', () => {
       branches: [{name: 'Pro', operator: 'equals', value: 'pro'}],
     });
 
-    const result = await call(client, 'plunk_update_workflow_step', {
+    const result = await call(client, 'emailmile_update_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Plan').id,
       value: 'team',
@@ -754,7 +754,7 @@ describe('editing the graph', () => {
   it('swaps the template on the step relation and in its config', async () => {
     const {api, client, close} = await linear();
 
-    await call(client, 'plunk_update_workflow_step', {
+    await call(client, 'emailmile_update_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Welcome').id,
       templateId: 'tpl-9',
@@ -769,7 +769,7 @@ describe('editing the graph', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_steps', {
+    await call(client, 'emailmile_add_workflow_steps', {
       workflowId: 'wf-1',
       steps: [
         {key: 'c', type: 'CONDITION', name: 'Check', field: 'data.plan', operator: 'exists'},
@@ -777,7 +777,7 @@ describe('editing the graph', () => {
       ],
     });
 
-    const result = await call(client, 'plunk_update_workflow_step', {
+    const result = await call(client, 'emailmile_update_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Check').id,
       branches: [{name: 'Pro', operator: 'equals', value: 'pro'}],
@@ -792,7 +792,7 @@ describe('editing the graph', () => {
   it('reconnects around a deleted step', async () => {
     const {api, client, close} = await linear();
 
-    const result = await call(client, 'plunk_delete_workflow_step', {
+    const result = await call(client, 'emailmile_delete_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Wait').id,
     });
@@ -807,7 +807,7 @@ describe('editing the graph', () => {
   async function conditionWithBranch() {
     const api = fakeApi();
     const session = await connect();
-    await call(session.client, 'plunk_add_workflow_steps', {
+    await call(session.client, 'emailmile_add_workflow_steps', {
       workflowId: 'wf-1',
       steps: [
         {type: 'CONDITION', name: 'Check', field: 'data.plan', operator: 'exists'},
@@ -822,7 +822,7 @@ describe('editing the graph', () => {
     const {api, client, close} = await conditionWithBranch();
     const writes = api.writes().length;
 
-    const result = await call(client, 'plunk_delete_workflow_step', {
+    const result = await call(client, 'emailmile_delete_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Check').id,
     });
@@ -837,7 +837,7 @@ describe('editing the graph', () => {
   it('detaches a condition without deleting the steps below it', async () => {
     const {api, client, close} = await conditionWithBranch();
 
-    const result = await call(client, 'plunk_delete_workflow_step', {
+    const result = await call(client, 'emailmile_delete_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Check').id,
       downstream: 'detach',
@@ -854,7 +854,7 @@ describe('editing the graph', () => {
   it('deletes everything below a step only when asked, and says what went', async () => {
     const {api, client, close} = await conditionWithBranch();
 
-    const result = await call(client, 'plunk_delete_workflow_step', {
+    const result = await call(client, 'emailmile_delete_workflow_step', {
       workflowId: 'wf-1',
       stepId: api.stepNamed('Check').id,
       downstream: 'delete',
@@ -870,7 +870,7 @@ describe('editing the graph', () => {
   it('refuses to connect a step that already leads somewhere', async () => {
     const {api, client, close} = await linear();
 
-    const result = await call(client, 'plunk_connect_workflow_steps', {
+    const result = await call(client, 'emailmile_connect_workflow_steps', {
       workflowId: 'wf-1',
       fromStepId: api.stepNamed('Welcome').id,
       toStepId: api.stepNamed('Follow-up').id,
@@ -886,7 +886,7 @@ describe('editing the graph', () => {
     const api = fakeApi();
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_steps', {
+    await call(client, 'emailmile_add_workflow_steps', {
       workflowId: 'wf-1',
       steps: [
         {key: 'c', type: 'CONDITION', name: 'Check', field: 'data.plan', operator: 'exists'},
@@ -895,7 +895,7 @@ describe('editing the graph', () => {
       ],
     });
 
-    const result = await call(client, 'plunk_disconnect_workflow_steps', {
+    const result = await call(client, 'emailmile_disconnect_workflow_steps', {
       workflowId: 'wf-1',
       fromStepId: api.stepNamed('Check').id,
       branch: 'no',
@@ -913,7 +913,7 @@ describe('workflow lifecycle', () => {
     const api = fakeApi({enabled: true});
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_delete_workflow', {id: 'wf-1'});
+    const result = await call(client, 'emailmile_delete_workflow', {id: 'wf-1'});
 
     expect(result.isError).toBe(true);
     expect(api.writes()).toHaveLength(0);
@@ -925,9 +925,9 @@ describe('workflow lifecycle', () => {
     const api = fakeApi({enabled: true});
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
+    await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
 
-    const prompt = await rawToolCall('plunk_update_workflow', {id: 'wf-1', eventName: 'user.upgraded'});
+    const prompt = await rawToolCall('emailmile_update_workflow', {id: 'wf-1', eventName: 'user.upgraded'});
 
     expect(prompt).toContain('confirm_workflow_update');
     expect(prompt).toContain('user.upgraded');
@@ -940,9 +940,9 @@ describe('workflow lifecycle', () => {
     const api = fakeApi({enabled: true});
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
+    await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
 
-    const prompt = await rawToolCall('plunk_update_workflow', {id: 'wf-1', throttle: '24h'});
+    const prompt = await rawToolCall('emailmile_update_workflow', {id: 'wf-1', throttle: '24h'});
 
     expect(prompt).toContain('confirm_workflow_update');
     expect(api.calls.filter((c) => c.method === 'PATCH' && c.path === '/workflows/wf-1')).toHaveLength(0);
@@ -954,7 +954,7 @@ describe('workflow lifecycle', () => {
     fakeApi();
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_update_workflow', {id: 'wf-1', throttle: {window: '24h', key: 'org_123'}});
+    const result = await call(client, 'emailmile_update_workflow', {id: 'wf-1', throttle: {window: '24h', key: 'org_123'}});
 
     expect(result.isError).toBe(true);
 
@@ -965,8 +965,8 @@ describe('workflow lifecycle', () => {
     const api = fakeApi({enabled: true});
     const {client, close} = await connect();
 
-    await call(client, 'plunk_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
-    const result = await call(client, 'plunk_update_workflow', {id: 'wf-1', name: 'Welcome v2'});
+    await call(client, 'emailmile_add_workflow_step', {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'tpl-1'});
+    const result = await call(client, 'emailmile_update_workflow', {id: 'wf-1', name: 'Welcome v2'});
 
     expect(result.isError).toBeFalsy();
     expect(api.writes().at(-1)).toEqual({method: 'PATCH', path: '/workflows/wf-1', body: {name: 'Welcome v2'}});
@@ -980,8 +980,8 @@ describe('workflow lifecycle', () => {
     });
     const {client, close} = await connect();
 
-    const finished = await call(client, 'plunk_cancel_workflow_executions', {id: 'wf-1', executionId: 'done'});
-    const waiting = await call(client, 'plunk_cancel_workflow_executions', {id: 'wf-1', executionId: 'live'});
+    const finished = await call(client, 'emailmile_cancel_workflow_executions', {id: 'wf-1', executionId: 'done'});
+    const waiting = await call(client, 'emailmile_cancel_workflow_executions', {id: 'wf-1', executionId: 'live'});
 
     expect(finished.isError).toBe(true);
     expect(finished.text).toContain('COMPLETED');
@@ -1010,7 +1010,7 @@ describe('workflow lifecycle', () => {
       throw new Error(`unexpected ${path}`);
     });
 
-    const prompt = await rawToolCall('plunk_start_workflow_execution', {id: 'wf-1', email: 'me@example.com'});
+    const prompt = await rawToolCall('emailmile_start_workflow_execution', {id: 'wf-1', email: 'me@example.com'});
 
     expect(prompt).toContain('confirm_workflow_start');
     expect(prompt).toContain('me@example.com');
@@ -1018,7 +1018,7 @@ describe('workflow lifecycle', () => {
   });
 
   it('starts without asking when confirmation is waived', async () => {
-    process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS = 'true';
+    process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS = 'true';
     const bodies: unknown[] = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       const path = new URL(String(url)).pathname;
@@ -1038,7 +1038,7 @@ describe('workflow lifecycle', () => {
     });
     const {client, close} = await connect();
 
-    const result = await call(client, 'plunk_start_workflow_execution', {
+    const result = await call(client, 'emailmile_start_workflow_execution', {
       id: 'wf-1',
       contactId: 'c-1',
       context: {plan: 'pro'},

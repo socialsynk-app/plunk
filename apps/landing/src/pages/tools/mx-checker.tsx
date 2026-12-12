@@ -183,14 +183,14 @@ export default function MxCheckerPage() {
   return (
     <>
       <NextSeo
-        title="MX Record Checker | Free MX Lookup Tool | Plunk"
+        title="MX Record Checker | Free MX Lookup Tool | Emailmile"
         description="Free MX record checker. Look up the mail exchange records for any domain, see server priority, and diagnose email delivery problems. No sign-up required."
-        canonical="https://www.useplunk.com/tools/mx-checker"
+        canonical="https://emailmile.com/tools/mx-checker"
         openGraph={{
-          title: 'MX Record Checker | Free MX Lookup Tool | Plunk',
+          title: 'MX Record Checker | Free MX Lookup Tool | Emailmile',
           description: 'Look up MX records for any domain. Check mail server priority, redundancy, and diagnose delivery problems. Free, no sign-up.',
-          url: 'https://www.useplunk.com/tools/mx-checker',
-          images: [{url: 'https://www.useplunk.com/api/og?title=MX+Record+Checker&tag=Tool', alt: 'Plunk MX Checker', width: 1200, height: 630}],
+          url: 'https://emailmile.com/tools/mx-checker',
+          images: [{url: 'https://emailmile.com/api/og?title=MX+Record+Checker&tag=Tool', alt: 'Emailmile MX Checker', width: 1200, height: 630}],
         }}
       />
 
@@ -304,7 +304,7 @@ export default function MxCheckerPage() {
           <FeatureCTA
             title={'Email that reaches the inbox.'}
             body={
-              'Plunk handles SPF, DKIM, and DMARC setup and keeps your sending reputation clean so email lands in the inbox.'
+              'Emailmile handles SPF, DKIM, and DMARC setup and keeps your sending reputation clean so email lands in the inbox.'
             }
             secondary={{href: '/tools/spf-checker', label: 'Check SPF record'}}
           />

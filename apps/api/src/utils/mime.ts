@@ -25,7 +25,7 @@ export function htmlToPlainText(html: string): string {
       // Tracking pixels and spacer images carry no meaning, and their alt text (when
       // they have any) is noise in a reading order.
       {selector: 'img', format: 'skip'},
-      // Plunk's editor emits table-based layout, not tabular data. Rendering those as
+      // Emailmile's editor emits table-based layout, not tabular data. Rendering those as
       // ASCII tables would turn a normal email into a wall of pipes and dashes.
       {selector: 'table', format: 'block'},
       {selector: 'td', format: 'block'},

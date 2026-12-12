@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `${BRAND}’s free plan covers 3,000 emails a month with no daily cap, transactional and marketing alike.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want to read the code that sends your email',
     'You want open-source code you can read and audit',
     'You have a large or fast-growing contact list',

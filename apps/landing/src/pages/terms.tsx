@@ -11,14 +11,14 @@ export default function TermsOfService() {
     <LegalLayout
       path={'/terms'}
       title={'Terms of Service'}
-      description={'The agreement between you and Plunk for using the hosted Plunk email platform.'}
+      description={'The agreement between you and Emailmile for using the hosted Emailmile email platform.'}
       lastUpdated={TERMS_VERSION}
     >
       <LegalSection id={'about'} number={1} title={'About these terms'}>
         <p>
           These Terms of Service (the “Terms”) are a contract between you and {ENTITY.name}, registered in Belgium under
-          enterprise number {ENTITY.enterpriseNumber}, with business address {ENTITY.address}, trading as Plunk
-          (“Plunk”, “we”, “us”). They apply to the hosted Plunk service at useplunk.com, including the dashboard, the
+          enterprise number {ENTITY.enterpriseNumber}, with business address {ENTITY.address}, trading as Emailmile
+          (“Emailmile”, “we”, “us”). They apply to the hosted Emailmile service at emailmile.com, including the dashboard, the
           API and our other sending and receiving services (the “Service”).
         </p>
         <p>
@@ -178,8 +178,7 @@ export default function TermsOfService() {
         <Clause number={'6.1'} title={'Free plan'}>
           <p>
             The free plan includes a limited number of emails per month, as shown on our{' '}
-            <Link href={'/pricing'}>pricing page</Link>. Emails sent on the free plan may carry a small “Powered by
-            Plunk” mark.
+            <Link href={'/pricing'}>pricing page</Link>. Emails do not carry an Emailmile mark on either plan.
           </p>
         </Clause>
         <Clause number={'6.2'} title={'Paid plan'}>
@@ -267,7 +266,7 @@ export default function TermsOfService() {
             </p>
             <p>
               I hereby give notice that I withdraw from my contract for the provision of the following service: the
-              Plunk hosted email platform.
+              Emailmile hosted email platform.
             </p>
             <p>
               Account created on / paid plan activated on: [date]
@@ -329,7 +328,7 @@ export default function TermsOfService() {
         <p>
           We and our licensors own the Service and everything we provide as part of it, other than Customer Data. The
           source code is licensed under the AGPL, and nothing in these Terms restricts your rights under that licence.
-          The Plunk name and logo are our trademarks. Do not use them in a way that suggests we endorse or are
+          The Emailmile name and logo are our trademarks. Do not use them in a way that suggests we endorse or are
           affiliated with you.
         </p>
       </LegalSection>

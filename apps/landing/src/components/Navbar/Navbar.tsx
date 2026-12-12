@@ -173,9 +173,9 @@ export default function Navbar() {
               <div className="flex flex-shrink-0 items-center">
                 <Link href={'/'} className={'flex items-center gap-x-3'}>
                   <div className={'relative h-8 w-8'}>
-                    <Image src={logo} alt={'Plunk logo'} fill className={'object-contain'} />
+                    <Image src={logo} alt={'Emailmile logo'} fill className={'object-contain'} />
                   </div>
-                  <span className={'sr-only'}>Plunk</span>
+                  <span className={'sr-only'}>Emailmile</span>
                 </Link>
               </div>
               <div className="hidden items-center gap-8 md:flex">
@@ -265,13 +265,6 @@ export default function Navbar() {
                     )}
                   </AnimatePresence>
                 </div>
-
-                <Link
-                  href={'/made-by-humans'}
-                  className={'text-ui font-medium text-neutral-600 transition hover:text-neutral-900'}
-                >
-                  By humans
-                </Link>
 
                 <Link
                   href={'/pricing'}
@@ -386,14 +379,6 @@ export default function Navbar() {
                     </li>
                   ))}
                 </ul>
-
-                <Link
-                  href={'/made-by-humans'}
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-4 py-3 text-ui font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
-                >
-                  By humans
-                </Link>
 
                 <Link
                   href={'/pricing'}

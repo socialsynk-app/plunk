@@ -36,7 +36,7 @@ export interface Comparison {
   /** Exactly three, most important first. */
   differences: [Difference, Difference, Difference];
   /** Who should pick which. Three short lines each, written to be fair. */
-  choosePlunk: string[];
+  chooseEmailmile: string[];
   chooseThem: string[];
   table: ComparisonRow[];
   faqs: FAQ[];
@@ -64,14 +64,14 @@ function ChooseColumn({title, items, strong}: {title: string; items: string[]; s
 }
 
 /**
- * Every "Plunk vs X" page, in one order: the difference in a sentence, the
+ * Every "Emailmile vs X" page, in one order: the difference in a sentence, the
  * three differences that matter shown as tiles, who should pick which, the
  * full table as evidence, then questions. The content is per page; the
  * hierarchy is not.
  */
 export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
   const still = useReducedMotion();
-  const url = `https://www.useplunk.com/vs/${c.slug}`;
+  const url = `https://emailmile.com/vs/${c.slug}`;
 
   return (
     <>
@@ -85,7 +85,7 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
           url,
           images: [
             {
-              url: `https://www.useplunk.com/api/og?title=${encodeURIComponent(c.seo.ogImageTitle).replace(/%20/g, '+')}&tag=Comparison`,
+              url: `https://emailmile.com/api/og?title=${encodeURIComponent(c.seo.ogImageTitle).replace(/%20/g, '+')}&tag=Comparison`,
               alt: `${BRAND} vs ${c.name}`,
               width: 1200,
               height: 630,
@@ -95,8 +95,8 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
       />
       <BreadcrumbJsonLd
         itemListElements={[
-          {position: 1, name: 'Home', item: 'https://www.useplunk.com'},
-          {position: 2, name: 'Comparisons', item: 'https://www.useplunk.com/vs'},
+          {position: 1, name: 'Home', item: 'https://emailmile.com'},
+          {position: 2, name: 'Comparisons', item: 'https://emailmile.com/vs'},
           {position: 3, name: `${BRAND} vs ${c.name}`, item: url},
         ]}
       />
@@ -122,7 +122,7 @@ export function ComparisonPage({comparison: c}: {comparison: Comparison}) {
             transition={{duration: 0.5, ease: [0.23, 1, 0.32, 1]}}
             className={'mt-14 grid gap-4 md:grid-cols-2'}
           >
-            <ChooseColumn title={`Choose ${BRAND} if`} items={c.choosePlunk} strong />
+            <ChooseColumn title={`Choose ${BRAND} if`} items={c.chooseEmailmile} strong />
             <ChooseColumn title={`Choose ${c.name} if`} items={c.chooseThem} strong={false} />
           </motion.div>
         </section>

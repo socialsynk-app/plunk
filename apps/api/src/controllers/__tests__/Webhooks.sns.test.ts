@@ -302,7 +302,7 @@ describe('Webhooks - SES event notifications', () => {
 
   /**
    * A valid signature only proves AWS delivered a message, not which account published it.
-   * Only topics in the account Plunk sends from may be trusted.
+   * Only topics in the account Emailmile sends from may be trusted.
    */
   describe('SNS topic origin', () => {
     afterEach(() => {

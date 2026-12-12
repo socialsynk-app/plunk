@@ -4,8 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Plunk is a Turborepo monorepo containing multiple applications and shared packages for a platform service. The project
-uses Yarn workspaces with Node.js 20+ requirement.
+Emailmile is a fork of [useplunk/plunk](https://github.com/useplunk/plunk) (AGPL-3.0, branch `next`). The hosted product at emailmile.com sends through our own MTA (`MAIL_TRANSPORT=mta`), not Amazon SES. The `ses` transport stays in the tree for a deployment that still uses SES. Do not delete it, and do not make SES the only path.
+
+The MTA policy, IP pools, DKIM private key, and host install are not in this repo. They are in the sibling `platform/` directory (private repo `pankajrathi95/emailmile`). Read `platform/README.md` before changing inject, webhooks, or DNS. Public docs must not grow a how-to for that host. Package imports stay `@plunk/*`.
+
+This tree is a Turborepo. Yarn 4.9.1, Node 24+.
 
 ## Scale & Performance Requirements
 
@@ -67,9 +70,9 @@ to run them separately (e.g., for debugging), use `dev:server` and `dev:worker` 
   - HTTP API endpoints for the platform
   - Background cron jobs (workflow processor, domain verification)
   - **Worker process** (separate): BullMQ worker for processing email, campaign, and workflow queues
-- **web**: Next.js app (Pages Router) - Main platform (next-app.useplunk.com)
-- **landing**: Next.js app (Pages Router) - Marketing site (www.useplunk.com)
-- **wiki**: Next.js app - Documentation site (docs.useplunk.com)
+- **web**: Next.js app (Pages Router) - Main platform (next-app.emailmile.com)
+- **landing**: Next.js app (Pages Router) - Marketing site (www.emailmile.com)
+- **wiki**: Next.js app - Documentation site (docs.emailmile.com)
 
 ### Background Job Architecture
 
@@ -149,7 +152,7 @@ Required for builds and deployment (see turbo.json and .env.example):
 - Stripe (optional): `STRIPE_SK`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_EMAIL_USAGE`,
   `STRIPE_METER_EVENT_NAME`
 - Notifications (optional): `NTFY_URL` (ntfy.sh topic URL or self-hosted server for system notifications)
-- Platform Email Notifications (optional): `PLUNK_API_KEY` (enables email notifications to users for critical events like
+- Platform Email Notifications (optional): `EMAILMILE_API_KEY` (enables email notifications to users for critical events like
   project disabled, billing limits, etc. If not set, only ntfy notifications are sent)
 - User Management (optional):
   - `DISABLE_SIGNUPS` (default: false) - When set to true, prevents new user signups via the API

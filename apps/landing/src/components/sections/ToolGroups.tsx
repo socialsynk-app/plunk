@@ -4,7 +4,7 @@ import React from 'react';
 export interface ToolGroup {
   title: string;
   description: string;
-  /** Tool names without the `plunk_` prefix. */
+  /** Tool names without the `emailmile_` prefix. */
   read: string[];
   write: string[];
   /** Shown in the write column when `write` is empty: where that work happens instead. */

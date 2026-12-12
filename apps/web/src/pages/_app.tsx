@@ -117,13 +117,13 @@ export default function WithProviders(props: AppProps) {
           shouldRetryOnError: false,
         }}
       >
-        <DefaultSeo titleTemplate="%s | Plunk" defaultTitle="Plunk | Email Platform Dashboard" />
+        <DefaultSeo titleTemplate="%s | Emailmile" defaultTitle="Emailmile | Email Platform Dashboard" />
 
         <Script
           defer
           src="https://analytics.driaug.com/script.js"
           data-website-id="5880df93-9025-41ae-8e33-7c3da865f764"
-          data-domains="next-app.useplunk.com"
+          data-domains="next-app.emailmile.com"
         />
 
         {/* "user": framer-motion drops transform animations (keeps opacity) when the OS asks for reduced motion. */}
@@ -158,7 +158,7 @@ function Root(props: AppProps) {
       // (e.g. contact email set by NextSeo after the API response arrives).
       setTimeout(() => {
         const titleLabel = document.title.split(' | ')[0]?.trim();
-        if (titleLabel && titleLabel !== 'Plunk' && titleLabel !== fallback) {
+        if (titleLabel && titleLabel !== 'Emailmile' && titleLabel !== fallback) {
           addRecentPage({label: titleLabel, href: pathname});
         }
       }, 800);

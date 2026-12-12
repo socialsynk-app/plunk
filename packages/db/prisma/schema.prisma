@@ -697,7 +697,7 @@ model Email {
   /// which is the recipient override when one is set, not necessarily `contact.email`.
   ///
   /// AWS itself excludes simulator mail from bounce rates, complaint rates, sending quotas
-  /// and reputation metrics, so Plunk's security rates exclude it from both the numerator
+  /// and reputation metrics, so Emailmile's security rates exclude it from both the numerator
   /// and the denominator. The events themselves are untouched: the webhook fires, the
   /// activity feed shows the bounce, the contact is still suppressed.
   simulated Boolean @default(false)

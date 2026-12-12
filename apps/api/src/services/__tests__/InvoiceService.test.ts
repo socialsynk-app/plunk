@@ -88,7 +88,7 @@ describe('InvoiceService lifecycle', () => {
   beforeEach(async () => {
     sendEmailMock.mockClear();
     platformEnabled = true;
-    process.env.PLUNK_FROM_ADDRESS = 'billing@example.test';
+    process.env.EMAILMILE_FROM_ADDRESS = 'billing@example.test';
     const {user, project} = await factories.createUserWithProject();
     projectId = project.id;
     await prisma.membership.update({where: {userId_projectId: {userId: user.id, projectId}}, data: {role: Role.OWNER}});

@@ -91,7 +91,7 @@ describe('Webhooks - MtaEvent per MTA record', () => {
     egress_pool: 'shared-mkt',
     egress_source: 'mkt-1',
     response: {code: 250, content: 'ok'},
-    meta: {plunk_email_id: emailId, tenant: projectId},
+    meta: {emailmile_email_id: emailId, tenant: projectId},
     ...extra,
   });
 

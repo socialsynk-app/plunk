@@ -15,7 +15,7 @@ import {
 import type {FAQ} from '../../components';
 
 /**
- * People search "Plunk alternatives" while deciding. This is the honest
+ * People search "Emailmile alternatives" while deciding. This is the honest
  * answer: when each alternative is the better pick, linking to the full
  * comparison.
  */
@@ -44,39 +44,39 @@ const alternatives: {name: string; slug: string; pickIf: string}[] = [
 
 const faqs: FAQ[] = [
   {
-    question: 'What is the best alternative to Plunk?',
+    question: 'What is the best alternative to Emailmile?',
     answer:
-      'It depends on what you need Plunk to stop doing. For transactional email only, Resend and Postmark are strong picks. For another open-source option, useSend. For multi-channel messaging, Customer.io. If you need transactional, campaigns and workflows on one contact list, those tools each cover part of it.',
+      'It depends on what you need Emailmile to stop doing. For transactional email only, Resend and Postmark are strong picks. For another open-source option, useSend. For multi-channel messaging, Customer.io. If you need transactional, campaigns and workflows on one contact list, those tools each cover part of it.',
   },
   {
-    question: 'Is there a free alternative to Plunk?',
-    answer: 'Most alternatives have a free tier, and Plunk’s own free plan includes 3,000 emails a month.',
+    question: 'Is there a free alternative to Emailmile?',
+    answer: 'Most alternatives have a free tier, and Emailmile’s own free plan includes 3,000 emails a month.',
   },
   {
-    question: 'Is there an open-source alternative to Plunk?',
+    question: 'Is there an open-source alternative to Emailmile?',
     answer:
-      'useSend is the closest: open source, AGPL-licensed and built on Amazon SES. Listmonk and Mautic are open-source newsletter and marketing tools, without a transactional email API like Plunk’s.',
+      'useSend is the closest: open source, AGPL-licensed and built on Amazon SES. Listmonk and Mautic are open-source newsletter and marketing tools, without a transactional email API like Emailmile’s.',
   },
 ];
 
 export default function PlunkAlternatives() {
-  const url = 'https://www.useplunk.com/alternatives/plunk';
+  const url = 'https://emailmile.com/alternatives/plunk';
 
   return (
     <>
       <NextSeo
-        title="Plunk Alternatives: When Another Tool Fits Better | Plunk"
-        description="An honest list of Plunk alternatives, including Resend, useSend, Loops and Postmark, with when each is the better choice and how they compare."
+        title="Emailmile Alternatives: When Another Tool Fits Better | Emailmile"
+        description="An honest list of Emailmile alternatives, including Resend, useSend, Loops and Postmark, with when each is the better choice and how they compare."
         canonical={url}
         openGraph={{
-          title: 'Plunk Alternatives: When Another Tool Fits Better',
+          title: 'Emailmile Alternatives: When Another Tool Fits Better',
           description:
-            'An honest list of Plunk alternatives, including Resend, useSend, Loops and Postmark, with when each is the better choice.',
+            'An honest list of Emailmile alternatives, including Resend, useSend, Loops and Postmark, with when each is the better choice.',
           url,
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Plunk+Alternatives&tag=Comparison',
-              alt: 'Plunk alternatives',
+              url: 'https://emailmile.com/api/og?title=Emailmile+Alternatives&tag=Comparison',
+              alt: 'Emailmile alternatives',
               width: 1200,
               height: 630,
             },
@@ -85,9 +85,9 @@ export default function PlunkAlternatives() {
       />
       <BreadcrumbJsonLd
         itemListElements={[
-          {position: 1, name: 'Home', item: 'https://www.useplunk.com'},
-          {position: 2, name: 'Comparisons', item: 'https://www.useplunk.com/vs'},
-          {position: 3, name: 'Plunk alternatives', item: url},
+          {position: 1, name: 'Home', item: 'https://emailmile.com'},
+          {position: 2, name: 'Comparisons', item: 'https://emailmile.com/vs'},
+          {position: 3, name: 'Emailmile alternatives', item: url},
         ]}
       />
 
@@ -97,13 +97,13 @@ export default function PlunkAlternatives() {
         <FeatureHero
           title={
             <>
-              Plunk alternatives,
+              Emailmile alternatives,
               <br />
               honestly compared
             </>
           }
           subtitle={
-            'Plunk is not the right tool for everyone. These are the alternatives we would point you to, and when each one is the better choice.'
+            'Emailmile is not the right tool for everyone. These are the alternatives we would point you to, and when each one is the better choice.'
           }
           docsHref={'/vs'}
           docsLabel={'All comparisons'}
@@ -138,7 +138,7 @@ export default function PlunkAlternatives() {
         </FeatureSection>
 
         <FeatureSection
-          title={'When Plunk is the better fit'}
+          title={'When Emailmile is the better fit'}
           intro={
             'Transactional email, campaigns and workflows on one contact list, at $0.25 per 1,000 emails, open source and hosted in the EU.'
           }
@@ -148,7 +148,7 @@ export default function PlunkAlternatives() {
 
         <FAQSection faqs={faqs} schemaId={'faq-plunk-alternatives'} />
 
-        <FeatureCTA title={'Try Plunk alongside what you use now.'} />
+        <FeatureCTA title={'Try Emailmile alongside what you use now.'} />
       </main>
 
       <Footer />

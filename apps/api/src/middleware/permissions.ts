@@ -77,7 +77,7 @@ export function dashboardOnly(_req: Request, res: Response, next: NextFunction) 
     return next(
       new HttpException(
         403,
-        'This endpoint is only available from the Plunk dashboard. API keys cannot call it.',
+        'This endpoint is only available from the Emailmile dashboard. API keys cannot call it.',
         ErrorCode.DASHBOARD_ONLY,
       ),
     );

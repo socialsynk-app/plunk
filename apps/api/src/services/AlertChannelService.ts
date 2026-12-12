@@ -153,7 +153,7 @@ const COLOR = {CRITICAL: 0xd92d20, WARNING: 0xf79009, RESOLVED: 0x12b76a} as con
 const colorOf = (n: AlertNotification) => (n.kind === 'resolved' ? COLOR.RESOLVED : COLOR[n.severity]);
 const titleOf = (n: AlertNotification) =>
   n.kind === 'test'
-    ? 'Test alert from Plunk admin'
+    ? 'Test alert from Emailmile admin'
     : n.kind === 'resolved'
       ? `Resolved: ${n.ruleName} (${n.subjectLabel})`
       : `${n.severity === 'CRITICAL' ? 'Critical' : 'Warning'}: ${n.ruleName} (${n.subjectLabel})`;
@@ -177,7 +177,7 @@ export function slackPayload(n: AlertNotification) {
         title_link: n.link ?? undefined,
         text: n.message,
         fields,
-        footer: n.link ? `View alerts: ${n.link}` : 'Plunk admin',
+        footer: n.link ? `View alerts: ${n.link}` : 'Emailmile admin',
       },
     ],
   };
@@ -214,9 +214,9 @@ export function emailParts(n: AlertNotification) {
 /** Send one notification to one channel. Throws on failure; the message never includes the target URL. */
 export async function deliver(channel: Pick<AlertChannel, 'type' | 'target' | 'name'>, n: AlertNotification): Promise<void> {
   if (channel.type === 'EMAIL') {
-    if (!isPlatformEmailEnabled()) throw new Error('Platform email is not configured (PLUNK_API_KEY, PLUNK_FROM_ADDRESS)');
+    if (!isPlatformEmailEnabled()) throw new Error('Platform email is not configured (EMAILMILE_API_KEY, EMAILMILE_FROM_ADDRESS)');
     const {subject, body} = emailParts(n);
-    await sendEmail({to: channel.target, from: process.env.PLUNK_FROM_ADDRESS as string, subject, body});
+    await sendEmail({to: channel.target, from: (process.env.EMAILMILE_FROM_ADDRESS || process.env.PLUNK_FROM_ADDRESS) as string, subject, body});
     return;
   }
   const url = assertPublicUrl(channel.target);

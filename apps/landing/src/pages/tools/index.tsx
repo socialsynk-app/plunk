@@ -61,18 +61,18 @@ export default function ToolsIndex() {
   return (
     <>
       <NextSeo
-        title="Free Email Tools | SPF, DMARC, DKIM, MX Checker & More | Plunk"
+        title="Free Email Tools | SPF, DMARC, DKIM, MX Checker & More | Emailmile"
         description="Free email developer tools: MX record checker, email headers analyzer, SPF checker, DMARC checker, DKIM checker, spam checker, and email validator. No sign-up required."
-        canonical="https://www.useplunk.com/tools"
+        canonical="https://emailmile.com/tools"
         openGraph={{
-          title: 'Free Email Tools | SPF, DMARC, DKIM, MX Checker & More | Plunk',
+          title: 'Free Email Tools | SPF, DMARC, DKIM, MX Checker & More | Emailmile',
           description:
             'Free email developer tools: MX record checker, email headers analyzer, SPF checker, DMARC checker, DKIM checker, spam checker, and email validator. No sign-up required.',
-          url: 'https://www.useplunk.com/tools',
+          url: 'https://emailmile.com/tools',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Free+Email+Developer+Tools&tag=Tool',
-              alt: 'Plunk Email Tools',
+              url: 'https://emailmile.com/api/og?title=Free+Email+Developer+Tools&tag=Tool',
+              alt: 'Emailmile Email Tools',
               width: 1200,
               height: 630,
             },
@@ -129,8 +129,8 @@ export default function ToolsIndex() {
           ))}
 
           <FeatureCTA
-            title={'When the records check out, send with Plunk.'}
-            body={'Plunk sets up SPF and DKIM with you and tracks your sending reputation from the first email.'}
+            title={'When the records check out, send with Emailmile.'}
+            body={'Emailmile sets up SPF and DKIM with you and tracks your sending reputation from the first email.'}
           />
         </main>
       </div>

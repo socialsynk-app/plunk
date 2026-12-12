@@ -1,9 +1,9 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import {PlunkApiError, PlunkClient} from '../client.js';
+import {EmailmileApiError, EmailmileClient} from '../client.js';
 
 function client() {
-  return new PlunkClient('https://api.example.com', () => ({apiKey: 'sk_test'}));
+  return new EmailmileClient('https://api.example.com', () => ({apiKey: 'sk_test'}));
 }
 
 function mockFetch(status: number, body: unknown, headers: Record<string, string> = {}) {
@@ -19,7 +19,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('PlunkClient', () => {
+describe('EmailmileClient', () => {
   it('sends the secret key as a bearer token', async () => {
     const spy = mockFetch(200, {ok: true});
 
@@ -44,9 +44,9 @@ describe('PlunkClient', () => {
   it('surfaces Retry-After on a rate limit so the agent can back off', async () => {
     mockFetch(429, {error: {code: 'RATE_LIMIT_EXCEEDED', message: 'Rate limit exceeded.'}}, {'Retry-After': '12'});
 
-    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as PlunkApiError);
+    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as EmailmileApiError);
 
-    expect(error).toBeInstanceOf(PlunkApiError);
+    expect(error).toBeInstanceOf(EmailmileApiError);
     expect(error.retryAfterSeconds).toBe(12);
     expect(error.message).toMatch(/wait 12s/i);
   });
@@ -62,7 +62,7 @@ describe('PlunkClient', () => {
       },
     });
 
-    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as PlunkApiError);
+    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as EmailmileApiError);
 
     expect(error.message).toContain('email: must be a valid email');
   });
@@ -70,15 +70,15 @@ describe('PlunkClient', () => {
   it('explains a 401 in terms of the key that is configured', async () => {
     mockFetch(401, {error: {code: 'INVALID_API_KEY', message: 'Invalid secret API key.'}});
 
-    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as PlunkApiError);
+    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as EmailmileApiError);
 
-    expect(error.message).toMatch(/PLUNK_API_KEY/);
+    expect(error.message).toMatch(/EMAILMILE_API_KEY/);
   });
 
   it('refuses a public-key call when no public key is configured', async () => {
     const error = await client()
       .request({path: '/v1/track', usePublicKey: true})
-      .catch((e: unknown) => e as PlunkApiError);
+      .catch((e: unknown) => e as EmailmileApiError);
 
     expect(error.code).toBe('MISSING_PUBLIC_KEY');
   });
@@ -86,7 +86,7 @@ describe('PlunkClient', () => {
   it('reports an unreachable instance against the configured URL', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('ECONNREFUSED'));
 
-    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as PlunkApiError);
+    const error = await client().request({path: '/contacts'}).catch((e: unknown) => e as EmailmileApiError);
 
     expect(error.code).toBe('NETWORK_ERROR');
     expect(error.message).toContain('https://api.example.com');

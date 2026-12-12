@@ -7,7 +7,7 @@ import {htmlToPlainText} from './mime.js';
  * Matched against the style attribute after lower-casing and stripping whitespace, and
  * anchored on declaration boundaries so `line-height:0` never reads as `height:0`.
  *
- * `font-size:0` is deliberately absent: MJML-style layouts (including Plunk's own badge)
+ * `font-size:0` is deliberately absent: MJML-style layouts (including Emailmile's own badge)
  * set it on wrapper cells and reset it on the children, so treating it as hidden would
  * throw away legitimate visible content.
  */

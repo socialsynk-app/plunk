@@ -27,7 +27,7 @@ export default function EmailClickThroughRate() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/email-click-through-rate"
+      canonical="https://emailmile.com/guides/email-click-through-rate"
       cta={'Send email people click.'}
       figure={
         <SnippetTile align={'bleed-right'} className={'min-h-[26rem] py-10'}>

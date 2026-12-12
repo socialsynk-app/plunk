@@ -161,7 +161,7 @@ export function collectReferences(source: string): References {
   const withoutRaw = source.replace(/\{%-?\s*raw\s*-?%\}[\s\S]*?\{%-?\s*endraw\s*-?%\}/g, ' ');
 
   for (const match of withoutRaw.matchAll(/\{\{([\s\S]*?)\}\}/g)) {
-    // Plunk's legacy `?? fallback` is a literal string, not a second variable.
+    // Emailmile's legacy `?? fallback` is a literal string, not a second variable.
     const expression = (match[1] ?? '').split('??')[0] ?? '';
     referenced.push(...identifiersIn(expression));
   }

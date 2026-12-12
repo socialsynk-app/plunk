@@ -21,7 +21,7 @@ import {WIKI_URI} from '../lib/constants';
 
 /**
  * For "open source email marketing" searches. The reader is comparing
- * open-source projects, so the page says plainly how Plunk differs from the
+ * open-source projects, so the page says plainly how Emailmile differs from the
  * others, and that we run it for you.
  *
  * Facts about the other projects are kept to language, license, focus and
@@ -55,7 +55,7 @@ const extras: ChecklistItem[] = [
 ];
 
 const projects: React.ReactNode[][] = [
-  ['Plunk', 'Transactional email, campaigns and workflows', 'TypeScript', 'AGPL-3.0', 'Yes'],
+  ['Emailmile', 'Transactional email, campaigns and workflows', 'TypeScript', 'AGPL-3.0', 'Yes'],
   ['listmonk', 'Newsletters and mailing lists', 'Go', 'AGPL-3.0', 'No'],
   ['Mautic', 'Marketing automation suite', 'PHP', 'GPL-3.0', 'Through third parties'],
   ['phpList', 'Newsletter management', 'PHP', 'AGPL-3.0', 'Yes'],
@@ -64,7 +64,7 @@ const projects: React.ReactNode[][] = [
 
 const faqs: FAQ[] = [
   {
-    question: 'Is Plunk really open source?',
+    question: 'Is Emailmile really open source?',
     answer:
       'Yes. The whole platform is published on GitHub under the GNU AGPL-3.0: the API, the dashboard, the SMTP server, the workers and the documentation. You can read it, run it and change it.',
   },
@@ -74,9 +74,9 @@ const faqs: FAQ[] = [
       'No. We run the platform, the sending infrastructure and IP warmup for you, at $0.25 per 1,000 emails with unlimited contacts, or on a free plan with 3,000 emails a month.',
   },
   {
-    question: 'How is Plunk different from listmonk or Mautic?',
+    question: 'How is Emailmile different from listmonk or Mautic?',
     answer:
-      'listmonk is a fast, focused newsletter and mailing-list manager. Mautic is a broad PHP marketing automation suite. Plunk is built for product teams: a transactional email API, campaigns and event-triggered workflows on the same contacts.',
+      'listmonk is a fast, focused newsletter and mailing-list manager. Mautic is a broad PHP marketing automation suite. Emailmile is built for product teams: a transactional email API, campaigns and event-triggered workflows on the same contacts.',
   },
 ];
 
@@ -84,18 +84,18 @@ export default function OpenSourceEmailPlatform() {
   return (
     <>
       <NextSeo
-        title="Open-Source Email Marketing & Transactional Platform | Plunk"
+        title="Open-Source Email Marketing & Transactional Platform | Emailmile"
         description="Open-source email software for transactional email, campaigns and workflows. Fully managed, at $0.25 per 1,000 emails with unlimited contacts."
-        canonical="https://www.useplunk.com/open-source-email-platform"
+        canonical="https://emailmile.com/open-source-email-platform"
         openGraph={{
-          title: 'Open-Source Email Marketing & Transactional Platform | Plunk',
+          title: 'Open-Source Email Marketing & Transactional Platform | Emailmile',
           description:
             'Open-source email software for transactional email, campaigns and workflows. Fully managed, at $0.25 per 1,000 emails with unlimited contacts.',
-          url: 'https://www.useplunk.com/open-source-email-platform',
+          url: 'https://emailmile.com/open-source-email-platform',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Open-Source+Email+Platform&tag=Open+source',
-              alt: 'Plunk, the open-source email platform',
+              url: 'https://emailmile.com/api/og?title=Open-Source+Email+Platform&tag=Open+source',
+              alt: 'Emailmile, the open-source email platform',
               width: 1200,
               height: 630,
             },
@@ -130,7 +130,7 @@ export default function OpenSourceEmailPlatform() {
         >
           <GuideTable head={['Project', 'Built for', 'Language', 'License', 'Official hosting']} rows={projects} />
           <p className={'max-w-[65ch] text-ui text-neutral-600'}>
-            Looking at a hosted tool instead? See how Plunk compares to{' '}
+            Looking at a hosted tool instead? See how Emailmile compares to{' '}
             <Link href={'/vs/usesend'} className={'text-neutral-900 underline underline-offset-4'}>
               useSend
             </Link>

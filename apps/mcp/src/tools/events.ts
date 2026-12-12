@@ -1,13 +1,13 @@
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 
 import {jsonResult, register, runTool, type ToolContext} from './shared.js';
 
-export function registerEventTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerEventTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_track_event',
+    'emailmile_track_event',
     {
       title: 'Track event',
       description: [
@@ -15,7 +15,7 @@ export function registerEventTools(ctx: ToolContext, client: PlunkClient): void 
         'what trigger automation workflows, so this is how you start an automated sequence for someone.',
         'The contact is created if they do not exist yet.',
         '',
-        '**NOT for:** Sending an email directly (use `plunk_send_email`). Tracking an event only',
+        '**NOT for:** Sending an email directly (use `emailmile_send_email`). Tracking an event only',
         'records it — any email that follows comes from a workflow triggered by the event.',
         '',
         '**Returns:** The recorded event and the contact it was attached to.',

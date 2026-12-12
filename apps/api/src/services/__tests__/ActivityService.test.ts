@@ -177,7 +177,7 @@ describe('ActivityService - email activity', () => {
     expect(data.map(activity => activity.id)).toEqual([`${email.id}_delivered`]);
   });
 
-  it("leaves Plunk's own email events out of the feed", async () => {
+  it("leaves Emailmile's own email events out of the feed", async () => {
     const email = await createEmail({clickedAt: new Date()});
     await prisma.event.createMany({
       data: [

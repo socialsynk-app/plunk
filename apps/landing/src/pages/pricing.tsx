@@ -14,7 +14,7 @@ import type {FAQ} from '../components';
 import {motion} from 'framer-motion';
 import {BRAND, SALES_EMAIL} from '../lib/brand';
 import {DASHBOARD_URI} from '../lib/constants';
-import {X, Check, Server} from 'lucide-react';
+import {Check, Server} from 'lucide-react';
 
 /**
  * Everything on every plan, grouped the way people shop for it, as short tick
@@ -84,7 +84,7 @@ const faqs: FAQ[] = [
   {
     question: 'Are the first 3,000 emails free on the paid plan?',
     answer:
-      'No. They are two separate plans. The paid plan bills every email at $0.25 per 1,000 from the first one and removes the Plunk branding.',
+      'No. They are two separate plans. The paid plan bills every email at $0.25 per 1,000 from the first one.',
   },
   {
     question: 'Can I cap what I spend?',
@@ -111,22 +111,22 @@ export default function Pricing() {
   return (
     <>
       <NextSeo
-        canonical="https://www.useplunk.com/pricing"
-        title={'Plunk Pricing | The Open-Source Email Platform'}
+        canonical="https://emailmile.com/pricing"
+        title={'Emailmile Pricing | The Open-Source Email Platform'}
         description={
           'Email pricing at $0.25 per 1,000 emails with unlimited contacts. The free plan includes 3,000 emails a month across transactional, workflow, and campaign email, with no daily cap.'
         }
         openGraph={{
-          url: 'https://www.useplunk.com/pricing',
-          title: 'Plunk Pricing | The Open-Source Email Platform',
+          url: 'https://emailmile.com/pricing',
+          title: 'Emailmile Pricing | The Open-Source Email Platform',
           description:
             'Transparent email pricing at $0.25 per 1,000 emails with no contact limits. Free plan includes 3,000 emails/month. No hidden fees.',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Simple%2C+Honest+Pricing&description=%240.25+per+1%2C000+emails.+No+contact+limits.+Free+to+start.',
+              url: 'https://emailmile.com/api/og?title=Simple%2C+Honest+Pricing&description=%240.25+per+1%2C000+emails.+No+contact+limits.+Free+to+start.',
               width: 1200,
               height: 630,
-              alt: 'Plunk Pricing',
+              alt: 'Emailmile Pricing',
             },
           ],
         }}
@@ -145,10 +145,6 @@ export default function Pricing() {
               >
                 Simple, transparent pricing
               </h1>
-              <p className={'mx-auto mt-6 max-w-2xl text-lead text-neutral-600'}>
-                Free plan: 3,000 emails per month, no daily cap. Paid plan: $0.25 per 1,000 emails. Unlimited contacts,
-                no hidden fees.
-              </p>
             </div>
           </div>
         </section>
@@ -182,10 +178,6 @@ export default function Pricing() {
                       {item}
                     </li>
                   ))}
-                  <li className={'flex items-center gap-3 text-ui text-neutral-500'}>
-                    <X className={'h-4 w-4 flex-shrink-0'} />
-                    Plunk branding on emails
-                  </li>
                 </ul>
 
                 <motion.a
@@ -215,7 +207,6 @@ export default function Pricing() {
                 <ul className={'mt-8 flex-1 space-y-3'}>
                   {[
                     'Everything in Free',
-                    'No Plunk branding',
                     'Unlimited emails',
                     'Spend limits per category',
                     'No monthly fee or contract',
@@ -257,7 +248,7 @@ export default function Pricing() {
               </div>
               <div>
                 <p className={'mb-6 text-ui text-neutral-500'}>For the same plan, others charge</p>
-                <PriceComparison rows={PRICE_ROWS} note={'Based on plans matching Plunk at 10,000 emails per month.'} />
+                <PriceComparison rows={PRICE_ROWS} note={'Based on plans matching Emailmile at 10,000 emails per month.'} />
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import {Button} from '@plunk/ui';
 import type {ProjectSecurityMetrics, SecurityLevel} from '@plunk/types';
-import {AlertTriangle, Ban, MailCheck, Sparkles} from 'lucide-react';
+import {AlertTriangle, Ban, MailCheck} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import Link from 'next/link';
 import type {ReactNode} from 'react';
@@ -159,31 +159,18 @@ function verifyEmailNotice(action: ReactNode): Notice {
   };
 }
 
-const UPSELL_NOTICE: Notice = {
-  tone: 'neutral',
-  icon: Sparkles,
-  title: 'Send emails without Plunk branding',
-  body: 'Emails on the free plan include a “Powered by Plunk” badge. Upgrade to remove it.',
-  action: (
-    <Button asChild size="sm">
-      <Link href="/settings?tab=billing">Upgrade</Link>
-    </Button>
-  ),
-};
-
 interface HomeNoticeProps {
   project: {disabled: boolean; disabledReason?: string | null; subscription?: string | null} | null | undefined;
   securityMetrics: ProjectSecurityMetrics | undefined;
   emailVerificationRequired: boolean;
-  billingEnabled: boolean;
 }
 
 /**
  * The single notice shown above the dashboard. Only the most pressing one renders, so a
  * paused project never competes with an upsell and the owner gets one clear next step:
- * disabled → critical rates → unverified email → elevated rates → branding upsell.
+ * disabled → critical rates → unverified email → elevated rates.
  */
-export function HomeNotice({project, securityMetrics, emailVerificationRequired, billingEnabled}: HomeNoticeProps) {
+export function HomeNotice({project, securityMetrics, emailVerificationRequired}: HomeNoticeProps) {
   const [isResending, setIsResending] = useState(false);
 
   async function handleResendVerification() {
@@ -219,8 +206,6 @@ export function HomeNotice({project, securityMetrics, emailVerificationRequired,
     );
   } else if (security) {
     notice = security;
-  } else if (!project.subscription && billingEnabled) {
-    notice = UPSELL_NOTICE;
   }
 
   if (!notice) return null;

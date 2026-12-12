@@ -3,7 +3,7 @@ import {ArrowUpRight} from 'lucide-react';
 import {DISCORD_URL, WEBSITE_URL} from '@/lib/layout.shared';
 
 const links = [
-  {label: 'useplunk.com', href: WEBSITE_URL},
+  {label: 'emailmile.com', href: WEBSITE_URL},
   {label: 'Discord', href: DISCORD_URL},
 ];
 

@@ -13,7 +13,7 @@ import {PublicReports} from '../PublicReports.js';
 
 vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
-  return {...actual, PLUNK_ENABLED: false, ADMIN_REQUIRE_2FA: false};
+  return {...actual, EMAILMILE_ENABLED: false, ADMIN_REQUIRE_2FA: false};
 });
 
 const prisma = getPrismaClient();

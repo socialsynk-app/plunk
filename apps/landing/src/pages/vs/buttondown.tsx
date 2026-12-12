@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: 'Build welcome and re-engagement sequences with triggers, delays and conditions. On Buttondown, automations are a paid add-on.',
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You send transactional email as well as newsletters',
     'You have a large list but send infrequently',
     'You want automated sequences and segments that update themselves',

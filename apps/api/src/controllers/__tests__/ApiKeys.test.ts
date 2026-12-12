@@ -12,7 +12,7 @@ import {Actions} from '../Actions';
 import {Projects} from '../Projects';
 import {Users} from '../Users';
 
-// Notices go to real addresses through PLUNK_API_KEY otherwise.
+// Notices go to real addresses through EMAILMILE_API_KEY otherwise.
 const sendPlatformEmail = vi.hoisted(() => vi.fn());
 vi.mock('@plunk/email', async importOriginal => ({
   ...(await importOriginal<typeof import('@plunk/email')>()),
@@ -88,7 +88,7 @@ describe('API key management', () => {
     expect(res.status).toBe(201);
     expect(res.headers['Cache-Control']).toBe('no-store');
     const {key, id} = res.body.data;
-    expect(key).toMatch(/^sk_plunk_/);
+    expect(key).toMatch(/^sk_emailmile_/);
 
     const row = await prisma.apiKey.findUnique({where: {id}});
     expect(row).toMatchObject({hash: hashApiKey(key), lastFour: key.slice(-4), fullAccess: true, format: 'V1'});

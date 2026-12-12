@@ -332,7 +332,7 @@ export default function Account() {
           onOpenChange={setShowDeleteDialog}
           onConfirm={handleDeleteAccount}
           title="Delete your account?"
-          description={`This permanently deletes ${user.email}. It can’t be undone, and you’d need to sign up again to use Plunk.`}
+          description={`This permanently deletes ${user.email}. It can’t be undone, and you’d need to sign up again to use Emailmile.`}
           confirmPhrase="DELETE"
           confirmText="Delete account"
           loadingText="Deleting…"

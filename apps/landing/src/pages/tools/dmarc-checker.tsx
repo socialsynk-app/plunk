@@ -223,14 +223,14 @@ export default function DmarcCheckerPage() {
   return (
     <>
       <NextSeo
-        title="DMARC Record Checker | Free DMARC Lookup & Validator | Plunk"
+        title="DMARC Record Checker | Free DMARC Lookup & Validator | Emailmile"
         description="Free DMARC record checker. Look up and validate your domain's DMARC policy, check reporting configuration, and get step-by-step advice to strengthen email security."
-        canonical="https://www.useplunk.com/tools/dmarc-checker"
+        canonical="https://emailmile.com/tools/dmarc-checker"
         openGraph={{
-          title: 'DMARC Record Checker | Free DMARC Lookup & Validator | Plunk',
+          title: 'DMARC Record Checker | Free DMARC Lookup & Validator | Emailmile',
           description: 'Free DMARC record checker. Validate your DMARC policy and get actionable advice to protect your domain from spoofing.',
-          url: 'https://www.useplunk.com/tools/dmarc-checker',
-          images: [{url: 'https://www.useplunk.com/api/og?title=Free+DMARC+Record+Checker&tag=Tool', alt: 'Plunk DMARC Checker', width: 1200, height: 630}],
+          url: 'https://emailmile.com/tools/dmarc-checker',
+          images: [{url: 'https://emailmile.com/api/og?title=Free+DMARC+Record+Checker&tag=Tool', alt: 'Emailmile DMARC Checker', width: 1200, height: 630}],
         }}
       />
 
@@ -364,7 +364,7 @@ export default function DmarcCheckerPage() {
 
           <FeatureCTA
             title={'Email that reaches the inbox.'}
-            body={'Plunk walks you through SPF, DKIM, and DMARC setup and monitors your sending reputation over time.'}
+            body={'Emailmile walks you through SPF, DKIM, and DMARC setup and monitors your sending reputation over time.'}
             secondary={{href: '/guides/what-is-dmarc', label: 'What is DMARC?'}}
           />
         </main>

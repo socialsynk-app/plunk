@@ -93,7 +93,7 @@ describe('MfaService', () => {
     it('does not count at login until the first code is confirmed', async () => {
       const {secret, uri} = await MfaService.startTotpSetup(userId, 'user@example.com');
 
-      expect(uri).toContain('otpauth://totp/Plunk:user%40example.com');
+      expect(uri).toContain('otpauth://totp/Emailmile:user%40example.com');
       expect(uri).toContain(`secret=${secret}`);
       expect(await MfaService.isEnabled(userId)).toBe(false);
 

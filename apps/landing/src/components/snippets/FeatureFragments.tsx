@@ -234,7 +234,7 @@ export function InboundAutoReplyFragment() {
 
 /* ---------- SMTP ---------- */
 
-/** Things that already speak SMTP, all sending through Plunk. */
+/** Things that already speak SMTP, all sending through Emailmile. */
 export function SmtpClientsFragment() {
   return (
     <UICard className={'w-full max-w-xs divide-y divide-neutral-100'}>

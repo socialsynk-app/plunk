@@ -199,7 +199,7 @@ function ResetPasswordStep({initialEmail, onBack}: {initialEmail: string; onBack
         title="Check your email"
         description={
           <>
-            If <span className="font-medium text-neutral-900">{email}</span> has a Plunk account, a link to set a new
+            If <span className="font-medium text-neutral-900">{email}</span> has an Emailmile account, a link to set a new
             password is on its way.
           </>
         }
@@ -359,7 +359,7 @@ export default function Login() {
     <>
       <NextSeo title="Log in" />
       <AuthLayout
-        title="Log in to Plunk"
+        title="Log in to Emailmile"
         footer={
           // Continuing with Google, GitHub or Authentik here creates an account for a new user, who
           // never sees the signup page.

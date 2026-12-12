@@ -330,7 +330,7 @@ export function DifferenceTiles({items}: {items: Difference[]}) {
   );
 }
 
-/** The homepage's three: how Plunk differs from email tools in general. */
+/** The homepage's three: how Emailmile differs from email tools in general. */
 export function DifferenceSnippets() {
   return <DifferenceTiles items={homepageDifferences} />;
 }

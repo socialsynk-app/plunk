@@ -51,7 +51,7 @@ export function Layout({email, children}: {email: string; children: ReactNode}) 
       <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r border-neutral-200 bg-white">
         <div className="flex items-center gap-2 px-4 py-4">
           <Mail className="h-5 w-5" aria-hidden />
-          <span className="text-sm font-semibold">Plunk admin</span>
+          <span className="text-sm font-semibold">Emailmile admin</span>
         </div>
         <nav aria-label="Admin" className="flex-1 space-y-0.5 overflow-y-auto px-2">
           {NAV.map(({href, label, icon: Icon}) => (

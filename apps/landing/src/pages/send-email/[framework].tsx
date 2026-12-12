@@ -21,7 +21,7 @@ import {WIKI_URI} from '../../lib/constants';
 
 const steps: Step[] = [
   {title: 'Create a project', body: 'Sign up for free and create a secret key in the project settings.'},
-  {title: 'Verify your domain', body: 'Add the DNS records Plunk shows you. It checks them and tells you when you can send.'},
+  {title: 'Verify your domain', body: 'Add the DNS records Emailmile shows you. It checks them and tells you when you can send.'},
   {title: 'Send', body: 'Use the API or your framework’s mailer, below. Every email shows up in the dashboard.'},
 ];
 
@@ -41,8 +41,8 @@ function ExampleSection({title, example}: {title: string; example: Example & {in
  * mailer over SMTP, whichever is the natural default first.
  */
 export default function SendEmailWith({framework: f}: {framework: Framework}) {
-  const url = `https://www.useplunk.com/send-email/${f.slug}`;
-  const title = `How to Send Email with ${f.name} | Plunk`;
+  const url = `https://emailmile.com/send-email/${f.slug}`;
+  const title = `How to Send Email with ${f.name} | Emailmile`;
   const description = `Send transactional email from ${f.name} with one API call or over SMTP. Copy-paste examples, no SDK to install, $0.25 per 1,000 emails.`;
   const api = <ExampleSection title={'Send with the API'} example={f.api} />;
   const smtp = <ExampleSection title={`Send with ${f.name} over SMTP`} example={f.smtp} />;
@@ -60,7 +60,7 @@ export default function SendEmailWith({framework: f}: {framework: Framework}) {
           url,
           images: [
             {
-              url: `https://www.useplunk.com/api/og?title=${encodeURIComponent(`Send email with ${f.name}`)}&tag=Guide`,
+              url: `https://emailmile.com/api/og?title=${encodeURIComponent(`Send email with ${f.name}`)}&tag=Guide`,
               alt: `Send email with ${f.name}`,
               width: 1200,
               height: 630,
@@ -70,8 +70,8 @@ export default function SendEmailWith({framework: f}: {framework: Framework}) {
       />
       <BreadcrumbJsonLd
         itemListElements={[
-          {position: 1, name: 'Home', item: 'https://www.useplunk.com'},
-          {position: 2, name: 'Send email', item: 'https://www.useplunk.com/send-email'},
+          {position: 1, name: 'Home', item: 'https://emailmile.com'},
+          {position: 2, name: 'Send email', item: 'https://emailmile.com/send-email'},
           {position: 3, name: f.name, item: url},
         ]}
       />

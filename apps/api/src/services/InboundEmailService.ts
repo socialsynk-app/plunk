@@ -25,7 +25,7 @@ export interface InboundMessage {
   extraEventData?: Record<string, unknown>;
 }
 
-/** Parse raw RFC 822 into the sanitized HTML Plunk stores. Undefined when there is no body. */
+/** Parse raw RFC 822 into the sanitized HTML Emailmile stores. Undefined when there is no body. */
 export async function sanitizedHtmlFromRaw(raw: Buffer): Promise<string | undefined> {
   try {
     const parsed = await simpleParser(raw);

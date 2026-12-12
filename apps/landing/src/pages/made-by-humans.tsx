@@ -6,20 +6,24 @@ import Image from 'next/image';
 import dries from '../../public/assets/dries.png';
 import Link from 'next/link';
 
+export function getStaticProps() {
+  return {notFound: true};
+}
+
 export default function Index() {
   return (
     <>
       <NextSeo
-        canonical="https://www.useplunk.com/made-by-humans"
+        canonical="https://emailmile.com/made-by-humans"
         title={'Made By Humans | The Open-Source Email Platform'}
         description={
-          'Meet the independent team building Plunk. No VC funding, no aggressive growth tactics—just a transparent, human-centered email platform built with care.'
+          'Meet the independent team building Emailmile. No VC funding, no aggressive growth tactics—just a transparent, human-centered email platform built with care.'
         }
         openGraph={{
-          url: 'https://www.useplunk.com/made-by-humans',
+          url: 'https://emailmile.com/made-by-humans',
           title: 'Made By Humans | The Open-Source Email Platform',
           description:
-            'Meet the independent team building Plunk. No VC funding, no aggressive growth tactics—just a transparent, human-centered email platform built with care.',
+            'Meet the independent team building Emailmile. No VC funding, no aggressive growth tactics—just a transparent, human-centered email platform built with care.',
         }}
       />
 
@@ -41,7 +45,7 @@ export default function Index() {
                 by a person.
               </h1>
               <p className={'mt-6 max-w-2xl text-lead text-neutral-600'}>
-                Plunk is an indie SaaS run by a human. No VC funding, no aggressive growth tactics. Just a platform built
+                Emailmile is an indie SaaS run by a human. No VC funding, no aggressive growth tactics. Just a platform built
                 with care.
               </p>
             </div>
@@ -67,14 +71,14 @@ export default function Index() {
                 </h2>
                 <div className={'mt-6 space-y-4 text-lg leading-relaxed text-neutral-600'}>
                   <p>
-                    Plunk is a small, independent SaaS run by a human. I am not a big corporation, nor am I backed by
+                    Emailmile is a small, independent SaaS run by a human. I am not a big corporation, nor am I backed by
                     millions of dollars in venture capital. I am just a person who loves building software and helping
                     others.
                   </p>
                   <p>
-                    I build Plunk because I believe that email is still one of the most effective ways to communicate
+                    I build Emailmile because I believe that email is still one of the most effective ways to communicate
                     with your customers. On top of that, I believe that email should be easy to use and accessible to
-                    everyone. Every change I make in Plunk starts from this fundamental belief.
+                    everyone. Every change I make in Emailmile starts from this fundamental belief.
                   </p>
                 </div>
               </motion.div>
@@ -141,7 +145,7 @@ export default function Index() {
                 <div className={'flex items-center gap-6'}>
                   <Image
                     src={dries}
-                    alt={'Dries Augustyns, Founder of Plunk'}
+                    alt={'Dries Augustyns, Founder of Emailmile'}
                     className={'h-16 w-16 rounded-full'}
                     width={64}
                     height={64}
@@ -169,7 +173,7 @@ export default function Index() {
                         </g>
                       </g>
                     </svg>
-                    <div className="mt-1 text-ui text-neutral-500">Founder of Plunk</div>
+                    <div className="mt-1 text-ui text-neutral-500">Founder of Emailmile</div>
                   </div>
                 </div>
               </motion.div>

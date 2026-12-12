@@ -41,7 +41,7 @@ const comparison: Comparison = {
       copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. Bento is closed source.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want to send email from your own product through an API',
     'You want to pay per email instead of a subscription',
     'You want open-source code you can read and audit',

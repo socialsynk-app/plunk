@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `Customer.io combines profiles, messages and feature tiers in its pricing. ${BRAND} bills per email sent, with every feature included.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want event-driven email running this week',
     'You want pricing you can work out yourself',
     'You want open-source code you can read and audit',

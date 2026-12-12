@@ -13,7 +13,7 @@ const workerId = process.env.VITEST_POOL_ID || '1';
 
 if (process.env.DATABASE_URL) {
   const url = new URL(process.env.DATABASE_URL);
-  const baseDb = url.pathname.replace(/^\//, '') || 'plunk_test';
+  const baseDb = url.pathname.replace(/^\//, '') || 'emailmile_test';
   url.pathname = `/${baseDb}_w${workerId}`;
   process.env.DATABASE_URL = url.toString();
   // Mirror onto DIRECT_DATABASE_URL so prisma migrate uses the same worker DB.
@@ -54,7 +54,7 @@ for (const [key, value] of Object.entries(TEST_ENV_DEFAULTS)) {
   }
 }
 
-// API rate limiting ships disabled so that upgrading Plunk never starts refusing a
+// API rate limiting ships disabled so that upgrading Emailmile never starts refusing a
 // self-hoster's existing traffic. The suite has to exercise it regardless, so it is
 // forced on here rather than defaulted above — otherwise the rate limit tests would
 // assert against a middleware that returns immediately, and still pass.

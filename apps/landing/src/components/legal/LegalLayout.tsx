@@ -34,7 +34,7 @@ interface LegalLayoutProps {
  * numbered headings are the navigation; there is no other chrome.
  */
 export function LegalLayout({path, title, description, lastUpdated, children}: LegalLayoutProps) {
-  const canonical = `https://www.useplunk.com${path}`;
+  const canonical = `https://emailmile.com${path}`;
   const updated = new Date(lastUpdated).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -45,10 +45,10 @@ export function LegalLayout({path, title, description, lastUpdated, children}: L
   return (
     <>
       <NextSeo
-        title={`${title} | Plunk`}
+        title={`${title} | Emailmile`}
         description={description}
         canonical={canonical}
-        openGraph={{url: canonical, title: `${title} | Plunk`, description}}
+        openGraph={{url: canonical, title: `${title} | Emailmile`, description}}
       />
 
       <div className={'print:hidden'}>

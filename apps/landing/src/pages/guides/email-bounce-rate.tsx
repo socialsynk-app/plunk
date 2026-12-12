@@ -55,7 +55,7 @@ export default function EmailBounceRate() {
       }
       lastUpdated="2025-12-20"
       readTime="6 min"
-      canonical="https://www.useplunk.com/guides/email-bounce-rate"
+      canonical="https://emailmile.com/guides/email-bounce-rate"
       faqs={faqs}
       cta={'Keep bounces off your sender record.'}
       figure={

@@ -14,7 +14,7 @@ import type {
 } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
-import {PlunkApiError} from '../client.js';
+import {EmailmileApiError} from '../client.js';
 import {activeProject, type ProjectRouter} from '../projects.js';
 
 export type ToolResult = CallToolResult | InputRequiredResult;
@@ -47,11 +47,11 @@ export async function runTool(fn: () => Promise<ToolResult>): Promise<ToolResult
   try {
     return await fn();
   } catch (error) {
-    if (error instanceof PlunkApiError) {
-      return errorResult(`Plunk API error (${error.status}${error.code ? ` ${error.code}` : ''}): ${error.message}`);
+    if (error instanceof EmailmileApiError) {
+      return errorResult(`Emailmile API error (${error.status}${error.code ? ` ${error.code}` : ''}): ${error.message}`);
     }
 
-    return errorResult(`Unexpected error calling Plunk: ${(error as Error).message}`);
+    return errorResult(`Unexpected error calling Emailmile: ${(error as Error).message}`);
   }
 }
 
@@ -63,7 +63,7 @@ export async function runTool(fn: () => Promise<ToolResult>): Promise<ToolResult
  * back through the elicitation round-trip, so it originates with the user.
  *
  * Clients that cannot elicit therefore cannot send. That is the safe direction
- * for mass email, and `PLUNK_ALLOW_UNCONFIRMED_SENDS=true` exists as a
+ * for mass email, and `EMAILMILE_ALLOW_UNCONFIRMED_SENDS=true` exists as a
  * documented escape hatch for headless automation.
  */
 export function requireConfirmation(
@@ -71,7 +71,7 @@ export function requireConfirmation(
   key: string,
   message: string,
 ): InputRequiredResult | undefined {
-  if (process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS === 'true') {
+  if (process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS === 'true' || process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS === 'true') {
     return undefined;
   }
 
@@ -155,7 +155,7 @@ export function register<InputArgs extends StandardSchemaWithJSON>(
   const inputSchema = baseSchema.extend({
     project: z
       .enum(names as [string, ...string[]])
-      .describe(`Which Plunk project to act on: ${names.join(', ')}. Ask the user if it is unclear.`),
+      .describe(`Which Emailmile project to act on: ${names.join(', ')}. Ask the user if it is unclear.`),
   });
 
   // A schema-less handler is called as `(extra)`; one with a schema as `(args, extra)`.

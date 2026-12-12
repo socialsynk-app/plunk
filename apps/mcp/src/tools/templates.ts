@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 import {EMAIL_TYPES} from '../schemas.js';
 
 import {jsonResult, pageHint, register, runTool, type ToolContext} from './shared.js';
@@ -14,21 +14,21 @@ interface TemplateList {
   totalPages: number;
 }
 
-export function registerTemplateTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerTemplateTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_list_templates',
+    'emailmile_list_templates',
     {
       title: 'List templates',
       description: [
         '**Purpose:** List reusable email templates in the project.',
         '',
-        '**NOT for:** Listing campaigns (use `plunk_list_campaigns`). A template is reusable content;',
+        '**NOT for:** Listing campaigns (use `emailmile_list_campaigns`). A template is reusable content;',
         'a campaign is one send to an audience.',
         '',
         '**Returns:** A page of templates with their IDs, names, subjects and types.',
         '',
-        '**When to use:** Before `plunk_send_email` with a `template`, to find the right template ID.',
+        '**When to use:** Before `emailmile_send_email` with a `template`, to find the right template ID.',
         '',
         '**Key trigger phrases:** "what templates do I have", "list my templates"',
       ].join('\n'),
@@ -57,11 +57,11 @@ export function registerTemplateTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_create_template',
+    'emailmile_create_template',
     {
       title: 'Create template',
       description: [
-        '**Purpose:** Create a reusable email template. Templates can be rendered by `plunk_send_email`',
+        '**Purpose:** Create a reusable email template. Templates can be rendered by `emailmile_send_email`',
         'and reused by automation workflows.',
         '',
         '**NOT for:** Sending anything. Creating a template sends no email to anyone.',

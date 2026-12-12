@@ -28,7 +28,7 @@ export default function McpPage() {
     {
       id: 'claude-code',
       label: 'Claude Code',
-      code: `claude mcp add plunk \\\n  --env PLUNK_API_KEY=${secret} \\\n  --env PLUNK_API_URL=${API_URI} \\\n  -- npx -y @plunk/mcp`,
+      code: `claude mcp add emailmile \\\n  --env EMAILMILE_API_KEY=${secret} \\\n  --env EMAILMILE_API_URL=${API_URI} \\\n  -- npx -y @plunk/mcp`,
     },
     {
       id: 'json',
@@ -39,7 +39,7 @@ export default function McpPage() {
             plunk: {
               command: 'npx',
               args: ['-y', '@plunk/mcp'],
-              env: {PLUNK_API_KEY: secret, PLUNK_API_URL: API_URI},
+              env: {EMAILMILE_API_KEY: secret, EMAILMILE_API_URL: API_URI},
             },
           },
         },
@@ -50,7 +50,7 @@ export default function McpPage() {
     {
       id: 'read-only',
       label: 'Read-only',
-      code: `claude mcp add plunk \\\n  --env PLUNK_API_KEY=${secret} \\\n  --env PLUNK_API_URL=${API_URI} \\\n  --env PLUNK_READ_ONLY=true \\\n  -- npx -y @plunk/mcp`,
+      code: `claude mcp add emailmile \\\n  --env EMAILMILE_API_KEY=${secret} \\\n  --env EMAILMILE_API_URL=${API_URI} \\\n  --env EMAILMILE_READ_ONLY=true \\\n  -- npx -y @plunk/mcp`,
     },
   ];
 

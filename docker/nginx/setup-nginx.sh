@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-# Nginx Setup Script for Plunk
+# Nginx Setup Script for Emailmile
 # Configures nginx reverse proxy with subdomain-based routing
 
 echo "🔧 Configuring nginx reverse proxy..."

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import {useMemo, useState} from 'react';
 import {LANDING_URI, WIKI_URI} from '../lib/constants';
 import type {ProjectSetupState} from '../lib/hooks/useProjectSetupState';
-import {useConfig} from '../lib/hooks/useConfig';
 import {CopiedSwap} from './CopiedSwap';
 
 interface QuickStartStep {
@@ -27,7 +26,7 @@ function HelpResources() {
   const [copied, setCopied] = useState(false);
 
   const copyEmail = () => {
-    void navigator.clipboard.writeText('support@useplunk.com');
+    void navigator.clipboard.writeText('support@emailmile.com');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -84,8 +83,6 @@ export function QuickStart({setupState, isLoading}: QuickStartProps) {
     return Math.floor((now.getTime() - lastSent.getTime()) / (1000 * 60 * 60 * 24));
   }, [setupState]);
 
-  const {data: config} = useConfig();
-  const billingEnabled = config?.features.billing.enabled ?? false;
 
   if (isLoading || !setupState) {
     return (
@@ -175,20 +172,7 @@ export function QuickStart({setupState, isLoading}: QuickStartProps) {
     });
   }
 
-  // Priority 5: Subscription (nice to have, lower priority)
-  if (billingEnabled && !setupState.hasSubscription) {
-    allSteps.push({
-      id: 'subscription',
-      icon: Shield,
-      title: 'Upgrade your plan',
-      description: 'Remove Plunk branding from your emails.',
-      link: '/settings?tab=billing',
-      linkText: 'Upgrade',
-      isCompleted: false,
-    });
-  }
-
-  // Priority 6: Re-engagement (show if they've been inactive)
+  // Re-engagement (show if they've been inactive)
   if (hasSentCampaign && !hasRecentCampaign && daysSinceLastCampaign !== null && daysSinceLastCampaign > 30) {
     allSteps.push({
       id: 'campaign-reengagement',

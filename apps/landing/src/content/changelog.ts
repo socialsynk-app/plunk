@@ -1,7 +1,7 @@
 import {WIKI_URI} from '../lib/constants';
 
 /**
- * Everything worth announcing since Plunk Next launched, newest first.
+ * Everything worth announcing since Emailmile Next launched, newest first.
  *
  * One source of truth for both the `/changelog` page and its markdown variant,
  * so the two can never disagree about what shipped. Dates are the day the work
@@ -15,7 +15,7 @@ import {WIKI_URI} from '../lib/constants';
  * Copy rules, so a new entry reads like the rest:
  * - Title: names the capability in sentence case. No leading "A", no wordplay.
  * - Description: one or two sentences, active voice, present tense. Say what
- *   you can do or what Plunk now does, using the product's own nouns (contact,
+ *   you can do or what Emailmile now does, using the product's own nouns (contact,
  *   campaign, event, workflow step), not synonyms like "recipient".
  * - Numerals for quantities, serial comma, US spelling (except literals such
  *   as the `CANCELLED` status).
@@ -62,7 +62,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-03',
     title: 'Two-factor authentication',
     description:
-      'Protect your account with an authenticator app. After your password, Plunk asks for a 6-digit code, and 10 one-time recovery codes get you in if you lose your phone. Plunk emails you whenever two-factor authentication changes on your account.',
+      'Protect your account with an authenticator app. After your password, Emailmile asks for a 6-digit code, and 10 one-time recovery codes get you in if you lose your phone. Emailmile emails you whenever two-factor authentication changes on your account.',
     href: `${WIKI_URI}/two-factor-authentication`,
     artifact: 'twoFactor',
   },
@@ -101,7 +101,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-10-24',
     title: 'Open rates that count real readers',
     description:
-      'Inboxes like Gmail open some emails automatically, before anyone reads them. Plunk now tells those apart and only counts the open when a contact actually reads your email, so open rates, segments, and workflows reflect real engagement. Expect open rates to look lower, and closer to the truth.',
+      'Inboxes like Gmail open some emails automatically, before anyone reads them. Emailmile now tells those apart and only counts the open when a contact actually reads your email, so open rates, segments, and workflows reflect real engagement. Expect open rates to look lower, and closer to the truth.',
     href: `${WIKI_URI}/tracking#open-tracking`,
     artifact: 'opens',
   },
@@ -128,7 +128,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-10-23',
     title: 'Use your own one-click unsubscribe endpoint',
     description:
-      "Mark a link in your email with data-plunk-one-click and the inbox's unsubscribe button points at it instead of Plunk's, so headless emails can keep your own preference center.",
+      "Mark a link in your email with data-plunk-one-click and the inbox's unsubscribe button points at it instead of Emailmile's, so headless emails can keep your own preference center.",
     href: `${WIKI_URI}/unsubscribe-pages#using-your-own-one-click-unsubscribe-endpoint`,
     tag: 'data-plunk-one-click',
   },
@@ -139,7 +139,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     description:
       'Give your agent a secret key per project, and every tool takes the project it acts on. Confirmation prompts name the project too.',
     href: `${WIKI_URI}/mcp-server#several-projects`,
-    tag: 'PLUNK_API_KEY_ACME',
+    tag: 'EMAILMILE_API_KEY_ACME',
   },
   {
     kind: 'major',
@@ -156,7 +156,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     description:
       'Your agent can create workflows with every step type, connect branches, and check a workflow for errors. It asks you to confirm before enabling one that sends email.',
     href: '/features/mcp',
-    tag: 'plunk_check_workflow',
+    tag: 'emailmile_check_workflow',
   },
 
   // September 2026
@@ -197,7 +197,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-09-21',
     title: 'Plain text alternative on every email',
     description:
-      'Plunk sends a plain text version alongside the HTML of every email, generated from your content. Spam filters score HTML-only messages more harshly, so this lifts deliverability without any change to your code.',
+      'Emailmile sends a plain text version alongside the HTML of every email, generated from your content. Spam filters score HTML-only messages more harshly, so this lifts deliverability without any change to your code.',
     href: `${WIKI_URI}/list-hygiene#plain-text-alternative`,
     tag: 'text/plain',
   },
@@ -206,7 +206,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-09-11',
     title: 'Snooze instead of unsubscribing',
     description:
-      'Contacts can pause your emails for 2 weeks, 1 month, 6 months, or 1 year instead of leaving for good. Plunk resubscribes them automatically when the snooze ends.',
+      'Contacts can pause your emails for 2 weeks, 1 month, 6 months, or 1 year instead of leaving for good. Emailmile resubscribes them automatically when the snooze ends.',
     href: `${WIKI_URI}/contacts`,
     artifact: 'snooze',
   },
@@ -239,7 +239,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     kind: 'minor',
     date: '2026-08-21',
     title: 'Subscribe and unsubscribe events',
-    description: 'Plunk tracks an event whenever a contact subscribes or unsubscribes, so workflows can trigger on it.',
+    description: 'Emailmile tracks an event whenever a contact subscribes or unsubscribes, so workflows can trigger on it.',
     tag: 'contact.unsubscribed',
   },
   {
@@ -301,7 +301,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     kind: 'minor',
     date: '2026-07-10',
     title: '90-day email body retention',
-    description: 'Plunk deletes rendered email bodies after 90 days. Stats and activity are kept.',
+    description: 'Emailmile deletes rendered email bodies after 90 days. Stats and activity are kept.',
     href: `${WIKI_URI}/data-retention`,
     tag: 'RETENTION_DAYS = 90',
   },
@@ -397,7 +397,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-04-19',
     title: 'Guided onboarding',
     description:
-      'New projects start with a short checklist based on what you use Plunk for: campaigns, transactional email, or automations.',
+      'New projects start with a short checklist based on what you use Emailmile for: campaigns, transactional email, or automations.',
     artifact: 'onboarding',
   },
   {
@@ -419,7 +419,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     kind: 'minor',
     date: '2026-04-02',
     title: 'Headless templates',
-    description: 'Send your own HTML without the Plunk footer. Unsubscribed contacts are still skipped.',
+    description: 'Send your own HTML without the Emailmile footer. Unsubscribed contacts are still skipped.',
     href: `${WIKI_URI}/templates`,
     tag: 'type: HEADLESS',
   },
@@ -540,7 +540,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2025-12-21',
     title: 'Translated unsubscribe and preference pages',
     description:
-      'Set a language per project, or per contact with a locale field, and these pages follow it. Plunk supports 17 languages today.',
+      'Set a language per project, or per contact with a locale field, and these pages follow it. Emailmile supports 17 languages today.',
     artifact: 'locales',
   },
   {
@@ -555,7 +555,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2025-12-11',
     title: 'Security center',
     description:
-      "See your project's bounce and complaint rates next to Plunk's thresholds, with a warning well before a rate is high enough to disable the project.",
+      "See your project's bounce and complaint rates next to Emailmile's thresholds, with a warning well before a rate is high enough to disable the project.",
     artifact: 'security',
   },
   {

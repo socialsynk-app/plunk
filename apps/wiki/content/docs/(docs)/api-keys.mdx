@@ -9,7 +9,7 @@ A project has one public key and any number of secret keys. Both go in the same 
 | Key    | Prefix      | What it can call                                     | Where it belongs              |
 | ------ | ----------- | ---------------------------------------------------- | ----------------------------- |
 | Public | `pk_`       | `POST /v1/track` only                                | Browser and mobile code       |
-| Secret | `sk_plunk_` | Every other public endpoint, within its permissions | Your server, never the client |
+| Secret | `sk_emailmile_` | Every other public endpoint, within its permissions | Your server, never the client |
 
 The project comes from the key, so API requests don't take a project ID.
 
@@ -24,7 +24,7 @@ When you create a key, you choose:
 - Sending domains: any verified domain, or only the ones you pick. Keys that can't send, such as read-only keys, don't have this setting.
 - An expiry: never, 30 days, 90 days, 1 year, or a date.
 
-The key is shown once, right after you create it. Plunk stores only its hash and last four characters, so neither you nor Plunk support can see it again. Copy it into your server's environment variables or secret manager before you close the dialog.
+The key is shown once, right after you create it. Emailmile stores only its hash and last four characters, so neither you nor Emailmile support can see it again. Copy it into your server's environment variables or secret manager before you close the dialog.
 
 If your account has [two-factor authentication](/two-factor-authentication) on, creating, rolling and revoking a key asks for a code from your authenticator app. After a correct code you aren't asked again for 5 minutes in that browser session.
 
@@ -32,7 +32,7 @@ Members can see the list of keys (name, last four characters, access, domains, e
 
 ### Key format
 
-New secret keys look like `sk_plunk_` followed by 49 letters and digits. The last six characters are a checksum, so Plunk rejects a mistyped key before it looks anything up. Keys created before this format (`sk_` followed by hex) keep working.
+New secret keys look like `sk_emailmile_` followed by 49 letters and digits. The last six characters are a checksum, so Emailmile rejects a mistyped key before it looks anything up. Keys created before this format (`sk_` followed by hex) keep working.
 
 ## Use a key
 
@@ -41,8 +41,8 @@ New secret keys look like `sk_plunk_` followed by 49 letters and digits. The las
 <Tab value="cURL">
 
 ```bash
-curl https://next-api.useplunk.com/v1/send \
-  -H "Authorization: Bearer $PLUNK_SECRET_KEY" \
+curl https://emailmile.com/v1/send \
+  -H "Authorization: Bearer $EMAILMILE_SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "to": "user@example.com", "subject": "Hello", "body": "<p>Hi</p>" }'
 ```
@@ -52,10 +52,10 @@ curl https://next-api.useplunk.com/v1/send \
 <Tab value="Node.js">
 
 ```javascript
-const response = await fetch('https://next-api.useplunk.com/v1/send', {
+const response = await fetch('https://emailmile.com/v1/send', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${process.env.PLUNK_SECRET_KEY}`,
+    'Authorization': `Bearer ${process.env.EMAILMILE_SECRET_KEY}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
@@ -75,9 +75,9 @@ import os
 import requests
 
 response = requests.post(
-    'https://next-api.useplunk.com/v1/send',
+    'https://emailmile.com/v1/send',
     headers={
-        'Authorization': f"Bearer {os.environ['PLUNK_SECRET_KEY']}",
+        'Authorization': f"Bearer {os.environ['EMAILMILE_SECRET_KEY']}",
         'Content-Type': 'application/json',
     },
     json={

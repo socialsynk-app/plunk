@@ -1,6 +1,6 @@
 ---
 name: Feature requests
-about: Use this template to suggest new features for Plunk
+about: Use this template to suggest new features for Emailmile
 title: ''
 labels: enhancement
 assignees: ''

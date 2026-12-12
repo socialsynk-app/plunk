@@ -16,7 +16,7 @@ import {
   ADMIN_EMAILS,
   LANDING_URI,
   NODE_ENV,
-  PLUNK_ENABLED,
+  EMAILMILE_ENABLED,
   PORT,
   RATE_LIMIT_CONTACTS_PER_SECOND,
   RATE_LIMIT_ENABLED,
@@ -496,8 +496,8 @@ void prisma.$connect().then(async () => {
     },
     {
       name: 'Platform emails',
-      enabled: PLUNK_ENABLED,
-      details: PLUNK_ENABLED ? 'Platform email notifications enabled' : 'PLUNK_API_KEY not configured',
+      enabled: EMAILMILE_ENABLED,
+      details: EMAILMILE_ENABLED ? 'Platform email notifications enabled' : 'EMAILMILE_API_KEY not configured',
     },
     {
       name: 'API rate limiting',

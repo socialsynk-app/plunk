@@ -63,7 +63,7 @@ export function generateTotpSecret(): string {
 }
 
 export function otpauthUrl(email: string, secret: string): string {
-  return `otpauth://totp/Plunk%20Admin:${encodeURIComponent(email)}?secret=${secret}&issuer=Plunk%20Admin`;
+  return `otpauth://totp/Emailmile%20Admin:${encodeURIComponent(email)}?secret=${secret}&issuer=Emailmile%20Admin`;
 }
 
 // The TOTP secret is stored encrypted with a key derived from JWT_SECRET.

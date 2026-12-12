@@ -102,7 +102,7 @@ const faqs: FAQ[] = [
   {
     question: 'What can trigger a workflow?',
     answer:
-      'Any event you send Plunk from your own code, plus inbound email and contact changes. If your product can make an HTTP request when something happens, it can start a workflow.',
+      'Any event you send Emailmile from your own code, plus inbound email and contact changes. If your product can make an HTTP request when something happens, it can start a workflow.',
   },
   {
     question: 'Can a workflow branch on what someone did?',
@@ -125,18 +125,18 @@ export default function WorkflowsFeature() {
   return (
     <>
       <NextSeo
-        title="Email Workflow Automation | Plunk"
+        title="Email Workflow Automation | Emailmile"
         description="Build email automation from the events you already track. Triggers, delays, branching conditions and webhooks in a visual builder."
-        canonical="https://www.useplunk.com/features/workflows"
+        canonical="https://emailmile.com/features/workflows"
         openGraph={{
-          title: 'Email Workflow Automation - Automate Your Email Marketing | Plunk',
+          title: 'Email Workflow Automation - Automate Your Email Marketing | Emailmile',
           description:
             'Build email automation from the events you already track. Triggers, delays, branching conditions and webhooks in a visual builder.',
-          url: 'https://www.useplunk.com/features/workflows',
+          url: 'https://emailmile.com/features/workflows',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Email+Workflow+Automation&tag=Feature',
-              alt: 'Plunk Email Workflow Automation',
+              url: 'https://emailmile.com/api/og?title=Email+Workflow+Automation&tag=Feature',
+              alt: 'Emailmile Email Workflow Automation',
               width: 1200,
               height: 630,
             },
@@ -155,7 +155,7 @@ export default function WorkflowsFeature() {
             </>
           }
           subtitle={
-            'Send Plunk an event when something happens in your product. The emails, the waiting and the branching happen here.'
+            'Send Emailmile an event when something happens in your product. The emails, the waiting and the branching happen here.'
           }
           docsHref={`${WIKI_URI}/workflows`}
           docsLabel={'Workflow docs'}

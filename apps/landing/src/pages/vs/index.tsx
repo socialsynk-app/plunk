@@ -17,15 +17,15 @@ export default function CompetitorsIndex() {
       <NextSeo
         title={`Resend, Mailgun & SendGrid Alternatives | ${BRAND}`}
         description={`Looking for a Resend, Mailgun, or SendGrid alternative? ${BRAND} is open source with transactional email, campaigns, and automation at $0.25 per 1,000 emails.`}
-        canonical="https://www.useplunk.com/vs"
+        canonical="https://emailmile.com/vs"
         openGraph={{
           title: `Resend, Mailgun & SendGrid Alternatives | ${BRAND}`,
           description:
             'Open-source alternative to Resend, Mailgun, and SendGrid. Transactional + marketing emails in one platform at $0.25 per 1,000 emails.',
-          url: 'https://www.useplunk.com/vs',
+          url: 'https://emailmile.com/vs',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Best+Email+Platform+Alternatives&tag=Comparison',
+              url: 'https://emailmile.com/api/og?title=Best+Email+Platform+Alternatives&tag=Comparison',
               alt: `${BRAND} vs Competitors`,
               width: 1200,
               height: 630,

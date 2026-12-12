@@ -64,7 +64,7 @@ function RecoveryCodesStep({
 
   const download = () => {
     const body = [
-      `Plunk recovery codes for ${email}`,
+      `Emailmile recovery codes for ${email}`,
       `Created ${new Date().toLocaleString()}`,
       '',
       ...codes,

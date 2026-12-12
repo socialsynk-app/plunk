@@ -45,7 +45,7 @@ export function isAutomaticOpen(open?: {isBotEvent?: unknown} | null): boolean {
  * Whether SES dropped the message because the recipient is on the account-level suppression
  * list, rather than reporting something the recipient's mailbox did.
  *
- * Every Plunk project sends through one SES account. Once an address lands on that account's
+ * Every Emailmile project sends through one SES account. Once an address lands on that account's
  * suppression list -- one real spam report or hard bounce, in any project -- SES accepts each
  * later message to it, does not send it, and immediately publishes a Bounce or Complaint with
  * this subtype. Treating that as a fresh complaint would charge the sending project with a
@@ -585,7 +585,7 @@ export class Webhooks {
   /**
    * Receive an MTA log record.
    *
-   * Opens and clicks stay on Plunk's own tracking routes. This is delivery, bounce,
+   * Opens and clicks stay on Emailmile's own tracking routes. This is delivery, bounce,
    * complaint, and expiration only. A 5xx asks the MTA to retry. A 4xx does not.
    */
   @Post('mta')
@@ -598,8 +598,8 @@ export class Webhooks {
   /**
    * Receive one inbound message from the mail server's SMTP listener.
    *
-   * The body is the raw RFC 822 message. Envelope recipients come in `X-Plunk-Rcpt`
-   * (comma separated) and the envelope sender in `X-Plunk-Mail-From`, because the
+   * The body is the raw RFC 822 message. Envelope recipients come in `X-Emailmile-Rcpt`
+   * (comma separated) and the envelope sender in `X-Emailmile-Mail-From`, because the
    * headers inside the message do not always name them. Same bearer as the log hook.
    * Recipients that are signed `unsub+` addresses unsubscribe their contact instead (see
    * {@link MailUnsubscribeService}). 2xx tells the mail server the message is handled. 5xx is retried.
@@ -813,7 +813,7 @@ export class Webhooks {
 
           // Verification invoices are bookkeeping for a charge the verification job already
           // handled; they neither settle debt nor deserve an alert.
-          if (invoice.metadata?.plunk_purpose === 'card_verification') {
+          if (invoice.metadata?.emailmile_purpose === 'card_verification') {
             break;
           }
 

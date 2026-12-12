@@ -14,8 +14,8 @@ interface ProjectDisabledPaymentEmailProps {
 export function ProjectDisabledPaymentEmail({
   projectName = 'My Project',
   projectId = 'proj_example123',
-  dashboardUrl = 'https://next-app.useplunk.com',
-  landingUrl = 'https://www.useplunk.com',
+  dashboardUrl = 'https://emailmile.com',
+  landingUrl = 'https://emailmile.com',
 }: ProjectDisabledPaymentEmailProps) {
   return (
     <EmailLayout>

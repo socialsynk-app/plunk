@@ -5,7 +5,7 @@ import {API_URI} from '../../lib/constants';
 
 export type AuthMethod = 'email' | 'google' | 'github' | 'authentik';
 
-const STORAGE_KEY = 'plunk_last_auth_method';
+const STORAGE_KEY = 'emailmile_last_auth_method';
 
 export function rememberAuthMethod(method: AuthMethod) {
   localStorage.setItem(STORAGE_KEY, method);

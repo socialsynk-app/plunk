@@ -40,7 +40,7 @@ const comparison: Comparison = {
       copy: 'Add your domain, add three DNS records and send through the REST API. MailerLite is built UI first, with the API alongside.',
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You have a large list and do not want to pay for every subscriber',
     'You keep email templates in code and send through an API',
     'You want open-source code you can read and audit',

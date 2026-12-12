@@ -308,7 +308,7 @@ export function TeamSettings({projectId, currentUserRole, currentUserId}: TeamSe
             <AccountDialogShell
               icon={UserPlus}
               title="Add a team member"
-              description="They need a Plunk account first. Once added, they see this project when they sign in."
+              description="They need an Emailmile account first. Once added, they see this project when they sign in."
               onSubmit={() => void form.handleSubmit(handleAddMember)()}
               footer={
                 <>
@@ -419,7 +419,7 @@ export function TeamSettings({projectId, currentUserRole, currentUserId}: TeamSe
         onOpenChange={open => !open && setMemberToRemove(null)}
         onConfirm={handleRemoveMember}
         title={`Remove ${memberToRemove?.email}?`}
-        description="They lose access to this project immediately. Their Plunk account is not affected."
+        description="They lose access to this project immediately. Their Emailmile account is not affected."
         icon={UserMinus}
         confirmText="Remove member"
         loadingText="Removing…"

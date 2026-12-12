@@ -4,11 +4,11 @@ import {describe, expect, it} from 'vitest';
 import {API_KEY_PATTERN, generateApiKey, hashApiKey, lastFour, parseApiKey} from '../api-keys.js';
 
 describe('generateApiKey', () => {
-  it('produces fixed-length sk_plunk_ keys that pass their own checksum', () => {
+  it('produces fixed-length sk_emailmile_ keys that pass their own checksum', () => {
     for (let i = 0; i < 200; i++) {
       const key = generateApiKey();
       expect(key).toMatch(API_KEY_PATTERN);
-      expect(key).toHaveLength('sk_plunk_'.length + 49);
+      expect(key).toHaveLength('sk_emailmile_'.length + 49);
       expect(parseApiKey(key)).toEqual({format: 'V1'});
     }
   });
@@ -22,7 +22,7 @@ describe('generateApiKey', () => {
 describe('parseApiKey', () => {
   it('rejects a V1 key with one character changed', () => {
     const key = generateApiKey();
-    const i = 'sk_plunk_'.length + 10;
+    const i = 'sk_emailmile_'.length + 10;
     const swapped = key[i] === 'a' ? 'b' : 'a';
     const tampered = key.slice(0, i) + swapped + key.slice(i + 1);
     expect(parseApiKey(tampered)).toEqual({format: 'INVALID'});
@@ -57,6 +57,6 @@ describe('hashApiKey', () => {
 
 describe('lastFour', () => {
   it('returns the final four characters', () => {
-    expect(lastFour('sk_plunk_abcdWXYZ')).toBe('WXYZ');
+    expect(lastFour('sk_emailmile_abcdWXYZ')).toBe('WXYZ');
   });
 });

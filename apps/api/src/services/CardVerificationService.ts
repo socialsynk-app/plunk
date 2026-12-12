@@ -167,8 +167,8 @@ export class CardVerificationService {
           confirm: true,
           description: 'Card verification',
           metadata: {
-            plunk_project_id: projectId,
-            plunk_purpose: 'card_verification',
+            emailmile_project_id: projectId,
+            emailmile_purpose: 'card_verification',
           },
         },
         // Derived from the attempt, so a redelivered webhook or a sweep retry returns the
@@ -526,7 +526,7 @@ export class CardVerificationService {
           auto_advance: false,
           pending_invoice_items_behavior: 'exclude',
           description: 'Card verification. Credited in full to your account balance and applied to your usage.',
-          metadata: {plunk_project_id: projectId, plunk_purpose: 'card_verification'},
+          metadata: {emailmile_project_id: projectId, emailmile_purpose: 'card_verification'},
         },
         {idempotencyKey: `card-verification-invoice-${attemptKey}`},
       );

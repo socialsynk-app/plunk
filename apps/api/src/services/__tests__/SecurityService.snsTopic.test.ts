@@ -8,7 +8,7 @@ vi.mock('../SESService', () => ({
 }));
 
 /**
- * An SNS message is only trusted when its topic is in the AWS account Plunk sends from. The
+ * An SNS message is only trusted when its topic is in the AWS account Emailmile sends from. The
  * signature alone proves AWS delivered it, not that it came from this installation's topic.
  */
 describe('SecurityService - SNS topic origin', () => {

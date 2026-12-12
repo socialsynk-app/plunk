@@ -9,7 +9,7 @@
 
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 
 import {resolveContact} from './contacts.js';
 import {errorResult, jsonResult, pageHint, register, requireConfirmation, runTool, type ToolContext} from './shared.js';
@@ -61,7 +61,7 @@ interface Execution {
 
 const EXECUTION_STATUSES = ['RUNNING', 'WAITING', 'COMPLETED', 'EXITED', 'FAILED', 'CANCELLED'] as const;
 
-async function getWorkflow(client: PlunkClient, id: string): Promise<Workflow> {
+async function getWorkflow(client: EmailmileClient, id: string): Promise<Workflow> {
   return client.request<Workflow>({path: `/workflows/${encodeURIComponent(id)}`});
 }
 
@@ -118,7 +118,7 @@ const branchInput = z.object({
 
 /** Per-type step arguments. Each step type reads only its own; others are rejected. */
 const stepConfigShape = {
-  templateId: z.string().optional().describe('SEND_EMAIL: template to send (find it with plunk_list_templates).'),
+  templateId: z.string().optional().describe('SEND_EMAIL: template to send (find it with emailmile_list_templates).'),
   recipientEmail: z
     .string()
     .optional()
@@ -139,7 +139,7 @@ const stepConfigShape = {
     .optional()
     .describe(
       'CONDITION: what to test — contact.email, contact.subscribed, data.<field> (contact data) or ' +
-        'event.<field> (data of the event that started the workflow). See plunk_list_workflow_fields.',
+        'event.<field> (data of the event that started the workflow). See emailmile_list_workflow_fields.',
     ),
   operator: z
     .enum(CONDITION_OPERATORS)
@@ -230,7 +230,7 @@ type AddStepOutcome = {step: WorkflowStep; message: string} | {error: string};
  * needs a branch. If linking fails the new step is removed again, so a failed
  * call leaves the graph as it was.
  */
-async function addStep(client: PlunkClient, workflow: Workflow, spec: StepSpec): Promise<AddStepOutcome> {
+async function addStep(client: EmailmileClient, workflow: Workflow, spec: StepSpec): Promise<AddStepOutcome> {
   const built = buildStepConfig(spec.type, spec);
 
   if ('error' in built) {
@@ -262,7 +262,7 @@ async function addStep(client: PlunkClient, workflow: Workflow, spec: StepSpec):
       step,
       message:
         `Added ${spec.type} step "${name}" (id: ${step.id}), not connected. ` +
-        'Connect it with plunk_connect_workflow_steps.',
+        'Connect it with emailmile_connect_workflow_steps.',
     };
   }
 
@@ -272,7 +272,7 @@ async function addStep(client: PlunkClient, workflow: Workflow, spec: StepSpec):
     const found = findStep(workflow, spec.after);
 
     if (!found) {
-      return {error: `No step with id "${spec.after}" in this workflow. Call plunk_get_workflow to see its steps.`};
+      return {error: `No step with id "${spec.after}" in this workflow. Call emailmile_get_workflow to see its steps.`};
     }
 
     from = found;
@@ -331,7 +331,7 @@ async function addStep(client: PlunkClient, workflow: Workflow, spec: StepSpec):
     return {
       error:
         `${stepLabel(from)} already leads to ${targetLabel}, and an EXIT step cannot go in between because ` +
-        'everything after it would be cut off. Disconnect them first (plunk_disconnect_workflow_steps) or ' +
+        'everything after it would be cut off. Disconnect them first (emailmile_disconnect_workflow_steps) or ' +
         'add the EXIT at an open position.',
     };
   }
@@ -381,8 +381,8 @@ async function addStep(client: PlunkClient, workflow: Workflow, spec: StepSpec):
       return {
         error:
           `Inserted condition "${name}" (id: ${step.id}) but could not move ${targetLabel} onto branch ` +
-          `"${continueOn}": ${(error as Error).message}. Connect it with plunk_connect_workflow_steps, then ` +
-          'check the result with plunk_check_workflow.',
+          `"${continueOn}": ${(error as Error).message}. Connect it with emailmile_connect_workflow_steps, then ` +
+          'check the result with emailmile_check_workflow.',
       };
     }
   }
@@ -408,17 +408,17 @@ function nextHint(type: BuildableStepType, step: WorkflowStep, config: Record<st
 }
 
 
-export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerWorkflowTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_list_workflows',
+    'emailmile_list_workflows',
     {
       title: 'List workflows',
       description: [
         '**Purpose:** List automation workflows — sequences that run for a contact when they trigger',
         'an event — and whether each one is enabled.',
         '',
-        '**NOT for:** Listing campaigns (use `plunk_list_campaigns`). A campaign is one send to an',
+        '**NOT for:** Listing campaigns (use `emailmile_list_campaigns`). A campaign is one send to an',
         'audience; a workflow runs per contact, every time its trigger event is tracked.',
         '',
         '**Returns:** A page of workflows with IDs, names, `enabled`, `triggerConfig.eventName`, and',
@@ -451,15 +451,15 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_get_workflow',
+    'emailmile_get_workflow',
     {
       title: 'Get workflow',
       description: [
         '**Purpose:** Fetch one workflow in full: its trigger event, every step, and the transitions',
         'that connect them.',
         '',
-        '**NOT for:** Seeing which contacts are in the workflow — use `plunk_list_workflow_executions`.',
-        'For a compact view plus problems that would break it at run time, use `plunk_check_workflow`.',
+        '**NOT for:** Seeing which contacts are in the workflow — use `emailmile_list_workflow_executions`.',
+        'For a compact view plus problems that would break it at run time, use `emailmile_check_workflow`.',
         '',
         '**Returns:** A numbered outline of the flow, then the workflow with `steps[]`. Each step has',
         '`type` (TRIGGER, SEND_EMAIL, DELAY, WAIT_FOR_EVENT, CONDITION, EXIT, WEBHOOK, UPDATE_CONTACT),',
@@ -469,7 +469,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         '**Key trigger phrases:** "show me the workflow", "what does this automation do"',
       ].join('\n'),
       inputSchema: z.object({
-        id: z.string().describe('The workflow ID, as returned by plunk_list_workflows.'),
+        id: z.string().describe('The workflow ID, as returned by emailmile_list_workflows.'),
       }),
       annotations: {readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true},
     },
@@ -488,7 +488,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_check_workflow',
+    'emailmile_check_workflow',
     {
       title: 'Check workflow',
       description: [
@@ -500,7 +500,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         'with more than one exit, and steps not connected to the trigger.',
         '',
         '**Returns:** `outline` (one line per step with its exits and id) and `issues[]` with',
-        '`severity` error | warning. `plunk_set_workflow_enabled` refuses to enable while errors remain.',
+        '`severity` error | warning. `emailmile_set_workflow_enabled` refuses to enable while errors remain.',
         '',
         '**Key trigger phrases:** "is the workflow ok", "review the automation", "check before enabling"',
       ].join('\n'),
@@ -527,7 +527,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_list_workflow_fields',
+    'emailmile_list_workflow_fields',
     {
       title: 'List workflow condition fields',
       description: [
@@ -558,14 +558,14 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_list_workflow_executions',
+    'emailmile_list_workflow_executions',
     {
       title: 'List workflow executions',
       description: [
         '**Purpose:** List the runs of one workflow — one execution per contact that entered it — with',
         'their status and the step each one is on.',
         '',
-        '**NOT for:** Listing workflows themselves (use `plunk_list_workflows`).',
+        '**NOT for:** Listing workflows themselves (use `emailmile_list_workflows`).',
         '',
         '**Returns:** A page of executions, newest first, each with `status`, `contact` (id, email) and',
         '`currentStep`.',
@@ -597,7 +597,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_get_workflow_execution',
+    'emailmile_get_workflow_execution',
     {
       title: 'Get workflow execution',
       description: [
@@ -611,7 +611,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
       ].join('\n'),
       inputSchema: z.object({
         id: z.string().describe('The workflow ID.'),
-        executionId: z.string().describe('The execution ID, from plunk_list_workflow_executions.'),
+        executionId: z.string().describe('The execution ID, from emailmile_list_workflow_executions.'),
       }),
       annotations: {readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true},
     },
@@ -630,7 +630,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_create_workflow',
+    'emailmile_create_workflow',
     {
       title: 'Create workflow',
       description: [
@@ -638,12 +638,12 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         'event. It is created **disabled**, with only its trigger step.',
         '',
         '**NOT for:** Sending anything now. Nothing runs until the workflow has steps and is enabled',
-        'with `plunk_set_workflow_enabled`.',
+        'with `emailmile_set_workflow_enabled`.',
         '',
         '**Returns:** The workflow and its `triggerStep`.',
         '',
-        '**Next steps:** add steps with `plunk_add_workflow_steps` (many at once) or',
-        '`plunk_add_workflow_step`, review with `plunk_check_workflow`, then enable it.',
+        '**Next steps:** add steps with `emailmile_add_workflow_steps` (many at once) or',
+        '`emailmile_add_workflow_step`, review with `emailmile_check_workflow`, then enable it.',
         '',
         '**Segment triggers:** a contact entering or leaving a segment tracks',
         '`segment.<segment-slug>.entry` / `.exit`, which can be used as the event name.',
@@ -656,7 +656,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         eventName: z
           .string()
           .min(1)
-          .describe('Event that starts the workflow for a contact, e.g. "user.signup" (see plunk_track_event).'),
+          .describe('Event that starts the workflow for a contact, e.g. "user.signup" (see emailmile_track_event).'),
         allowReentry: z
           .boolean()
           .optional()
@@ -667,7 +667,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
     },
     async ({name, description, eventName, allowReentry, throttle}) =>
       runTool(async () => {
-        // Always created disabled: enabling goes through plunk_set_workflow_enabled
+        // Always created disabled: enabling goes through emailmile_set_workflow_enabled
         // so it gets the same confirmation as any other send.
         const created = await client.request<Workflow>({
           method: 'POST',
@@ -681,8 +681,8 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         const triggerStep = workflow.steps?.find((step) => step.type === 'TRIGGER');
 
         return jsonResult(
-          `Workflow created (id: ${created.id}), disabled. Add steps with plunk_add_workflow_steps, then ` +
-            'enable it with plunk_set_workflow_enabled.',
+          `Workflow created (id: ${created.id}), disabled. Add steps with emailmile_add_workflow_steps, then ` +
+            'enable it with emailmile_set_workflow_enabled.',
           {...workflow, triggerStep},
         );
       }),
@@ -690,15 +690,15 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_update_workflow',
+    'emailmile_update_workflow',
     {
       title: 'Update workflow',
       description: [
         '**Purpose:** Rename a workflow, edit its description, change the event that starts it,',
         'allow / forbid re-entry, or limit how often a contact can enter (`throttle`).',
         '',
-        '**NOT for:** Turning it on or off (use `plunk_set_workflow_enabled`) or editing steps (use',
-        '`plunk_update_workflow_step`).',
+        '**NOT for:** Turning it on or off (use `emailmile_set_workflow_enabled`) or editing steps (use',
+        '`emailmile_update_workflow_step`).',
         '',
         '**Note:** on an enabled workflow that sends email, changing the trigger event, allowing',
         're-entry or removing a throttle changes who receives it, so it asks the user to confirm',
@@ -764,15 +764,15 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_duplicate_workflow',
+    'emailmile_duplicate_workflow',
     {
       title: 'Duplicate workflow',
       description: [
         '**Purpose:** Copy a workflow with all its steps and connections, e.g. to make a variant for',
         'another language or audience. The copy is disabled and has no runs.',
         '',
-        '**Returns:** The new workflow. Change its trigger with `plunk_update_workflow` and its',
-        'templates with `plunk_update_workflow_step`.',
+        '**Returns:** The new workflow. Change its trigger with `emailmile_update_workflow` and its',
+        'templates with `emailmile_update_workflow_step`.',
       ].join('\n'),
       inputSchema: z.object({
         id: z.string().describe('The workflow to copy.'),
@@ -795,7 +795,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
           } catch (error) {
             return errorResult(
               `Created disabled copy "${copy.name ?? copy.id}" (id: ${copy.id}) but could not rename or ` +
-                `re-trigger it: ${(error as Error).message}. Retry with plunk_update_workflow.`,
+                `re-trigger it: ${(error as Error).message}. Retry with emailmile_update_workflow.`,
             );
           }
         }
@@ -808,14 +808,14 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_delete_workflow',
+    'emailmile_delete_workflow',
     {
       title: 'Delete workflow',
       description: [
         '**Purpose:** Permanently delete a workflow and its steps. Cannot be undone.',
         '',
-        'Only disabled workflows can be deleted here: disable it with `plunk_set_workflow_enabled`',
-        'first. The API also refuses while runs are in progress (`plunk_cancel_workflow_executions`).',
+        'Only disabled workflows can be deleted here: disable it with `emailmile_set_workflow_enabled`',
+        'first. The API also refuses while runs are in progress (`emailmile_cancel_workflow_executions`).',
       ].join('\n'),
       inputSchema: z.object({
         id: z.string().describe('The workflow ID.'),
@@ -829,7 +829,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         if (workflow.enabled) {
           return errorResult(
             `Workflow "${workflow.name ?? id}" is enabled. ` +
-              'Disable it with plunk_set_workflow_enabled before deleting it.',
+              'Disable it with emailmile_set_workflow_enabled before deleting it.',
           );
         }
 
@@ -841,12 +841,12 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_add_workflow_step',
+    'emailmile_add_workflow_step',
     {
       title: 'Add workflow step',
       description: [
         '**Purpose:** Add one step to a workflow and connect it. To build several steps, prefer',
-        '`plunk_add_workflow_steps`.',
+        '`emailmile_add_workflow_steps`.',
         '',
         "**Step types** (pass only that type's arguments):",
         '- `SEND_EMAIL` — `templateId`; optional `recipientEmail` for a fixed address.',
@@ -904,14 +904,14 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_add_workflow_steps',
+    'emailmile_add_workflow_steps',
     {
       title: 'Add workflow steps',
       description: [
         '**Purpose:** Build a workflow in one call: add a list of steps, each connected after the',
         'previous one unless it says otherwise.',
         '',
-        '**Each item** takes the same arguments as `plunk_add_workflow_step` plus an optional `key`.',
+        '**Each item** takes the same arguments as `emailmile_add_workflow_step` plus an optional `key`.',
         "`after` may name an earlier item's `key` or an existing step ID. An item following a",
         'CONDITION must say which `branch` it continues on, and so must the first item of each other',
         'branch, e.g. `{after: "check", branch: "no", ...}`.',
@@ -984,14 +984,14 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_update_workflow_step',
+    'emailmile_update_workflow_step',
     {
       title: 'Update workflow step',
       description: [
         "**Purpose:** Change a step's name or settings: swap the template, change a delay, edit a",
         'condition or the fields a contact update sets. Only the arguments passed change.',
         '',
-        '**NOT for:** Changing the trigger event (use `plunk_update_workflow` with `eventName`) or the',
+        '**NOT for:** Changing the trigger event (use `emailmile_update_workflow` with `eventName`) or the',
         'step type (add a new step and delete this one).',
         '',
         '**Note:** settings cannot change while an enabled workflow has runs in progress; disable it',
@@ -1036,7 +1036,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         if (!(STEP_TYPES as readonly string[]).includes(step.type)) {
           return errorResult(
             step.type === 'TRIGGER'
-              ? 'The trigger step follows the workflow: change its event with plunk_update_workflow eventName.'
+              ? 'The trigger step follows the workflow: change its event with emailmile_update_workflow eventName.'
               : `A ${step.type} step cannot be edited here.`,
           );
         }
@@ -1062,7 +1062,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
             const names = dropped.map(({branch}) => `"${branch}"`).join(', ');
             return errorResult(
               `Branch ${names} still leads to a step but the new condition has no such branch. Keep its id in ` +
-                '`branches`, or disconnect it first with plunk_disconnect_workflow_steps.',
+                '`branches`, or disconnect it first with emailmile_disconnect_workflow_steps.',
             );
           }
         }
@@ -1087,7 +1087,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_delete_workflow_step',
+    'emailmile_delete_workflow_step',
     {
       title: 'Delete workflow step',
       description: [
@@ -1168,7 +1168,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_connect_workflow_steps',
+    'emailmile_connect_workflow_steps',
     {
       title: 'Connect workflow steps',
       description: [
@@ -1215,7 +1215,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
           return errorResult(
             `${stepLabel(from)}${branch ? ` branch "${branch}"` : ''} already leads to ` +
               `${current ? stepLabel(current) : existing.toStepId}. ` +
-              'Disconnect it first with plunk_disconnect_workflow_steps.',
+              'Disconnect it first with emailmile_disconnect_workflow_steps.',
           );
         }
 
@@ -1234,7 +1234,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_disconnect_workflow_steps',
+    'emailmile_disconnect_workflow_steps',
     {
       title: 'Disconnect workflow steps',
       description: [
@@ -1247,7 +1247,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
       ].join('\n'),
       inputSchema: z.object({
         workflowId: z.string().describe('The workflow ID.'),
-        transitionId: z.string().optional().describe('The transition ID, from plunk_get_workflow.'),
+        transitionId: z.string().optional().describe('The transition ID, from emailmile_get_workflow.'),
         fromStepId: z.string().optional().describe('Step whose outgoing connection to remove.'),
         branch: z.string().optional().describe('When fromStepId is a CONDITION: which branch.'),
       }),
@@ -1302,7 +1302,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_set_workflow_enabled',
+    'emailmile_set_workflow_enabled',
     {
       title: 'Enable or disable workflow',
       description: [
@@ -1311,7 +1311,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         '**Enabling** means every contact who triggers the workflow event from now on enters it and',
         'receives its emails. If the workflow has email steps this asks the user to confirm first.',
         'Events tracked before it was enabled do not start it. Enabling is refused while',
-        '`plunk_check_workflow` reports errors.',
+        '`emailmile_check_workflow` reports errors.',
         '',
         '**Disabling** stops new contacts from entering. Executions already in progress continue to',
         'the end.',
@@ -1374,7 +1374,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_start_workflow_execution',
+    'emailmile_start_workflow_execution',
     {
       title: 'Start workflow for a contact',
       description: [
@@ -1383,7 +1383,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
         '',
         '**NOT for:** Starting it for many contacts. Track the trigger event instead.',
         '',
-        '**Returns:** The new execution. Follow it with `plunk_get_workflow_execution`.',
+        '**Returns:** The new execution. Follow it with `emailmile_get_workflow_execution`.',
       ].join('\n'),
       inputSchema: z.object({
         id: z.string().describe('The workflow ID. It must be enabled.'),
@@ -1437,7 +1437,7 @@ export function registerWorkflowTools(ctx: ToolContext, client: PlunkClient): vo
 
   register(
     ctx,
-    'plunk_cancel_workflow_executions',
+    'emailmile_cancel_workflow_executions',
     {
       title: 'Cancel workflow executions',
       description: [

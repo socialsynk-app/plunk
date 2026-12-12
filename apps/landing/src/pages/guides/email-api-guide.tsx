@@ -14,7 +14,7 @@ import {
 } from '../../components/guides';
 import {DeliveryTimeline, EventList, RequestCard, SnippetTile, UICard} from '../../components/snippets';
 
-const ENDPOINT = 'https://next-api.useplunk.com/v1/send';
+const ENDPOINT = 'https://emailmile.com/v1/send';
 
 /**
  * The same request in every language the page is searched for. All of them are
@@ -41,7 +41,7 @@ const response = await fetch('${ENDPOINT}', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    Authorization: \`Bearer \${process.env.PLUNK_API_KEY}\`,
+    Authorization: \`Bearer \${process.env.EMAILMILE_API_KEY}\`,
   },
   body: JSON.stringify({
     to: 'ana@acme.com',
@@ -69,7 +69,7 @@ import requests
 
 response = requests.post(
     '${ENDPOINT}',
-    headers={'Authorization': f"Bearer {os.environ['PLUNK_API_KEY']}"},
+    headers={'Authorization': f"Bearer {os.environ['EMAILMILE_API_KEY']}"},
     json={
         'to': 'ana@acme.com',
         'subject': 'Welcome to Acme',
@@ -95,7 +95,7 @@ curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
         'Content-Type: application/json',
-        'Authorization: Bearer ' . getenv('PLUNK_API_KEY'),
+        'Authorization: Bearer ' . getenv('EMAILMILE_API_KEY'),
     ],
     CURLOPT_POSTFIELDS => json_encode([
         'to' => 'ana@acme.com',
@@ -121,7 +121,7 @@ uri = URI('${ENDPOINT}')
 
 request = Net::HTTP::Post.new(uri)
 request['Content-Type'] = 'application/json'
-request['Authorization'] = "Bearer #{ENV['PLUNK_API_KEY']}"
+request['Authorization'] = "Bearer #{ENV['EMAILMILE_API_KEY']}"
 request.body = {
   to: 'ana@acme.com',
   subject: 'Welcome to Acme',
@@ -157,7 +157,7 @@ func main() {
 
     req, _ := http.NewRequest("POST", "${ENDPOINT}", bytes.NewBuffer(payload))
     req.Header.Set("Content-Type", "application/json")
-    req.Header.Set("Authorization", "Bearer "+os.Getenv("PLUNK_API_KEY"))
+    req.Header.Set("Authorization", "Bearer "+os.Getenv("EMAILMILE_API_KEY"))
 
     resp, err := http.DefaultClient.Do(req)
     if err != nil {
@@ -183,7 +183,7 @@ export default function EmailAPIGuide() {
       }
       lastUpdated="2025-12-20"
       readTime="8 min"
-      canonical="https://www.useplunk.com/guides/email-api-guide"
+      canonical="https://emailmile.com/guides/email-api-guide"
       cta={'Send your first email in minutes.'}
       figure={
         <SnippetTile align={'bleed-right'} className={'min-h-[26rem] py-10'}>
@@ -262,7 +262,7 @@ export default function EmailAPIGuide() {
 
       <GuideSection id={'code-examples'} title={'Code examples'}>
         <p>
-          The same request to Plunk’s send endpoint in six languages. Only <code>to</code>, <code>subject</code> and{' '}
+          The same request to Emailmile’s send endpoint in six languages. Only <code>to</code>, <code>subject</code> and{' '}
           <code>body</code> are required.
         </p>
         <CodeExamples />

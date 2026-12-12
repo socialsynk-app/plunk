@@ -6,7 +6,7 @@ icon: Timer
 
 Some emails are triggered far more often than they should arrive. A user close to their plan limit hits that limit on every request; a failing integration fails every minute. Emailing on every occurrence spams them, and the usual fix is a cache in your own app of who was told what, and when.
 
-`delivery.throttle` moves that bookkeeping into the send. Call `POST /v1/send` every time it happens; Plunk sends the email when the recipient hasn't had it within the window, and skips it when they have.
+`delivery.throttle` moves that bookkeeping into the send. Call `POST /v1/send` every time it happens; Emailmile sends the email when the recipient hasn't had it within the window, and skips it when they have.
 
 import {Tab, Tabs} from 'fumadocs-ui/components/tabs';
 
@@ -14,7 +14,7 @@ import {Tab, Tabs} from 'fumadocs-ui/components/tabs';
 <Tab value="cURL">
 
 ```bash
-curl -X POST https://next-api.useplunk.com/v1/send \
+curl -X POST https://emailmile.com/v1/send \
   -H "Authorization: Bearer sk_your_secret_key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -29,7 +29,7 @@ curl -X POST https://next-api.useplunk.com/v1/send \
 <Tab value="Node.js">
 
 ```javascript
-await fetch('https://next-api.useplunk.com/v1/send', {
+await fetch('https://emailmile.com/v1/send', {
   method: 'POST',
   headers: {
     Authorization: 'Bearer sk_your_secret_key',
@@ -51,7 +51,7 @@ await fetch('https://next-api.useplunk.com/v1/send', {
 import requests
 
 requests.post(
-    "https://next-api.useplunk.com/v1/send",
+    "https://emailmile.com/v1/send",
     headers={"Authorization": "Bearer sk_your_secret_key"},
     json={
         "to": "ana@acme.com",
@@ -151,7 +151,7 @@ See [Usage limit warnings](/recipes/usage-limit-warnings) for the motivating exa
 
 ## When the hold is released early
 
-The notification is held from the moment Plunk accepts the send. It is released, so the next send can go out straight away, when the email never reaches the recipient:
+The notification is held from the moment Emailmile accepts the send. It is released, so the next send can go out straight away, when the email never reaches the recipient:
 
 - the send was refused (for example the [billing limit](/billing) was reached),
 - the email failed before it was handed to the mail server,

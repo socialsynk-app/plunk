@@ -9,7 +9,7 @@ import {EventService} from './EventService.js';
 export type EngagementKind = 'open' | 'click';
 
 /**
- * Record one open or click from Plunk's own tracking routes.
+ * Record one open or click from Emailmile's own tracking routes.
  *
  * This is the same write the SNS `Open` and `Click` branches make: first-seen timestamp,
  * counter, status through `nextStatus` so a complaint is never walked back to OPENED, the

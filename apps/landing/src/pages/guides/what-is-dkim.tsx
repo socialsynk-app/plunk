@@ -31,7 +31,7 @@ const faqs: FAQ[] = [
   {
     question: 'How do I set up DKIM?',
     answer:
-      'There are three steps: generate a DKIM key pair for your domain (most email providers do this for you), publish the public key in DNS at selector._domainkey.yourdomain.com, and have your mail server or email provider sign outgoing email with the private key. Plunk handles the keys and signing when you add your domain; you only add the DNS records.',
+      'There are three steps: generate a DKIM key pair for your domain (most email providers do this for you), publish the public key in DNS at selector._domainkey.yourdomain.com, and have your mail server or email provider sign outgoing email with the private key. Emailmile handles the keys and signing when you add your domain; you only add the DNS records.',
   },
   {
     question: 'What is the difference between DKIM and SPF?',
@@ -59,7 +59,7 @@ export default function WhatIsDKIM() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/what-is-dkim"
+      canonical="https://emailmile.com/guides/what-is-dkim"
       faqs={faqs}
       cta={'Every email signed, from the first send.'}
       figure={
@@ -257,7 +257,7 @@ export default function WhatIsDKIM() {
             },
             {
               title: 'Publish the public key',
-              body: 'Add the record your provider gives you at selector._domainkey.yourdomain.com. Some providers, Plunk included, give you CNAME records that point to keys they host, so they can rotate them for you.',
+              body: 'Add the record your provider gives you at selector._domainkey.yourdomain.com. Some providers, Emailmile included, give you CNAME records that point to keys they host, so they can rotate them for you.',
             },
             {
               title: 'Sign outgoing email',
@@ -274,10 +274,10 @@ export default function WhatIsDKIM() {
             },
           ]}
         />
-        <InfoBox type={'success'} title={'Plunk signs every email for you'}>
+        <InfoBox type={'success'} title={'Emailmile signs every email for you'}>
           <p>
-            When you add a domain, Plunk generates the keys, shows the exact records to add and verifies them. Every
-            email you send through Plunk is then signed with DKIM, with nothing to configure.
+            When you add a domain, Emailmile generates the keys, shows the exact records to add and verifies them. Every
+            email you send through Emailmile is then signed with DKIM, with nothing to configure.
           </p>
         </InfoBox>
       </GuideSection>

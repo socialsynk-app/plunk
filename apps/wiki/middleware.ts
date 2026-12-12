@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // Self-hosted installs serve these docs under their own domain. Only the official
-// deployment may be indexed, otherwise every install competes with docs.useplunk.com in search.
+// deployment may be indexed, otherwise every install competes with docs.emailmile.com in search.
 // Compared by hostname on purpose: the full-URL placeholder is rewritten at container startup.
 const WIKI_URI = process.env.NEXT_PUBLIC_WIKI_URI || 'http://localhost:1000';
-const INDEXABLE = new URL(WIKI_URI).hostname === 'docs.useplunk.com';
+const INDEXABLE = new URL(WIKI_URI).hostname === 'docs.emailmile.com';
 
 function withRobots(response: NextResponse, noindex = false): NextResponse {
   if (noindex || !INDEXABLE) {

@@ -44,7 +44,7 @@ describe('SMTP key checks', () => {
     const revoked = await factories.createApiKey({projectId, revokedAt: new Date()});
     const expired = await factories.createApiKey({projectId, expiresAt: new Date(Date.now() - 1000)});
 
-    for (const password of [revoked.key, expired.key, 'sk_unknown', 'pk_public', 'sk_plunk_' + 'x'.repeat(49)]) {
+    for (const password of [revoked.key, expired.key, 'sk_unknown', 'pk_public', 'sk_emailmile_' + 'x'.repeat(49)]) {
       expect((await refusal(authenticateSmtpKey(password))).responseCode).toBe(535);
     }
   });

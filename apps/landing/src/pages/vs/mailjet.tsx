@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. Mailjet is closed source.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want onboarding and drip sequences that run on their own',
     'Your sending volume changes and you do not want a monthly tier',
     'You want open-source code you can read and audit',

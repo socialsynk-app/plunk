@@ -1,12 +1,12 @@
 import {CHANGELOG, formatDay, groupByMonth} from './changelog';
 
 export const MARKDOWN_PAGES: Record<string, string> = {
-  'index': `# Plunk — The Open-Source Email Platform
+  'index': `# Emailmile — The Open-Source Email Platform
 
 Transactional emails, marketing campaigns, and workflow automation — in one platform.
 Open source, $0.25 per 1,000 emails, no contact limits.
 
-[Get started free](https://next-app.useplunk.com/auth/signup) | [Read the docs](https://docs.useplunk.com)
+[Get started free](https://emailmile.com/auth/signup) | [Read the docs](https://emailmile.com)
 
 ---
 
@@ -26,24 +26,24 @@ Open source, $0.25 per 1,000 emails, no contact limits.
 
 One tool in place of Resend, SendGrid, Mailchimp, Customer.io, and Mailgun.
 
-- [Plunk vs Resend](/vs/resend)
-- [Plunk vs SendGrid](/vs/sendgrid)
-- [Plunk vs Mailchimp](/vs/mailchimp)
-- [Plunk vs Customer.io](/vs/customerio)
-- [Plunk vs Mailgun](/vs/mailgun)
+- [Emailmile vs Resend](/vs/resend)
+- [Emailmile vs SendGrid](/vs/sendgrid)
+- [Emailmile vs Mailchimp](/vs/mailchimp)
+- [Emailmile vs Customer.io](/vs/customerio)
+- [Emailmile vs Mailgun](/vs/mailgun)
 
 ---
 
-## Why Plunk
+## Why Emailmile
 
 ### Setup — < 5 min
-Most email platforms take days to configure. Plunk is running in under five minutes — domain, DKIM, and first send included.
+Most email platforms take days to configure. Emailmile is running in under five minutes — domain, DKIM, and first send included.
 
 ### Pricing — 0 limits
-Other platforms charge more as your list grows. Plunk stores unlimited contacts for free and bills only on send.
+Other platforms charge more as your list grows. Emailmile stores unlimited contacts for free and bills only on send.
 
 ### Ownership — AGPL-3.0
-Closed-source platforms own your stack. Plunk is fully inspectable, and you can export your data any time.
+Closed-source platforms own your stack. Emailmile is fully inspectable, and you can export your data any time.
 
 ---
 
@@ -85,22 +85,22 @@ Every interaction flows into a single contact record — transactional, campaign
 - **Hosting**: EU-hosted, GDPR compliant
 - **Community**: 5,000+ GitHub stars
 
-[View on GitHub](https://github.com/useplunk/plunk)
+[View on GitHub](https://github.com/socialsynk-app/plunk)
 
 ---
 
 ## Pricing comparison
 
-**Plunk: $0.25 / 1,000 emails**
+**Emailmile: $0.25 / 1,000 emails**
 
 | Provider | Price / 1,000 emails |
 |----------|--------------|
-| Plunk | $0.25 |
+| Emailmile | $0.25 |
 | Mailgun | $3.00 |
 | SendGrid | $2.00 |
 | Mailchimp | $4.00 |
 
-*Based on plans matching Plunk at 10,000 emails per month. Other providers' prices are as published in USD.*
+*Based on plans matching Emailmile at 10,000 emails per month. Other providers' prices are as published in USD.*
 
 [Full pricing details](/pricing)
 
@@ -111,7 +111,7 @@ Every interaction flows into a single contact record — transactional, campaign
 > "Transparent and intuitive UI, extremely easy setup & automation and great support."
 > — Artur Czemiel, Founder at GraphQL Editor
 
-> "I've been using Plunk for building & sending out marketing emails and genuinely love it!"
+> "I've been using Emailmile for building & sending out marketing emails and genuinely love it!"
 > — Joe Ashwell, Founder at UnwindHR
 
 > "I loved the ease of use, beautiful UI and great UX. Everything simply works."
@@ -123,38 +123,36 @@ Every interaction flows into a single contact record — transactional, campaign
 > "Simple to use, efficient and no regrets!"
 > — Noah Di Gesu, Founder at Smoothey
 
-> "Lots of care put into Plunk"
+> "Lots of care put into Emailmile"
 > — Jonni Lundy, Founding Operations Manager at Resend
 
 ---
 
 ## FAQ
 
-**How is Plunk different from other email automation tools?**
-Plunk is built for SaaS businesses, indie hackers, and developers. Create complex automated email flows and trigger them from anywhere through a single API call.
+**How is Emailmile different from other email automation tools?**
+Emailmile is built for SaaS businesses, indie hackers, and developers. Create complex automated email flows and trigger them from anywhere through a single API call.
 
-**Can I use Plunk for transactional emails?**
-Yes. Plunk handles transactional emails — sign-ups, cancellations, plan changes — alongside marketing emails in the same platform.
+**Can I use Emailmile for transactional emails?**
+Yes. Emailmile handles transactional emails — sign-ups, cancellations, plan changes — alongside marketing emails in the same platform.
 
-**Can I use Plunk for newsletters?**
-Yes. Plunk lets you send newsletters and broadcast emails to your full list or any segment.
+**Can I use Emailmile for newsletters?**
+Yes. Emailmile lets you send newsletters and broadcast emails to your full list or any segment.
 
-**What programming languages does Plunk support?**
-Any language capable of HTTP requests. Plunk provides a REST API that works with any HTTP client, plus SMTP for frameworks that already send mail.
+**What programming languages does Emailmile support?**
+Any language capable of HTTP requests. Emailmile provides a REST API that works with any HTTP client, plus SMTP for frameworks that already send mail.
 
-**How much does Plunk cost?**
+**How much does Emailmile cost?**
 Free plan includes 3,000 emails/month, with no daily cap. Paid plan is $0.25 per 1,000 emails with no contact limits.
 
 ---
 
 Start sending in 5 minutes. Free plan available. No contact limits, no surprises.
 
-[Create free account](https://next-app.useplunk.com/auth/signup) | [Read the docs](https://docs.useplunk.com)
+[Create free account](https://emailmile.com/auth/signup) | [Read the docs](https://emailmile.com)
 `,
 
-  'pricing': `# Plunk Pricing — Simple, Transparent
-
-Free plan: 3,000 emails/month, no daily cap. Paid plan: $0.25 per 1,000 emails. Unlimited contacts, no hidden fees.
+  'pricing': `# Emailmile Pricing — Simple, Transparent
 
 ---
 
@@ -173,9 +171,8 @@ Includes:
 - Custom domains
 - Click & open tracking
 - Unlimited contacts
-- Plunk branding on emails (removed on paid)
 
-[Start for free](https://next-app.useplunk.com/auth/signup)
+[Start for free](https://emailmile.com/auth/signup)
 
 ---
 
@@ -184,11 +181,10 @@ Includes:
 **$0.25 / 1,000 emails** — No base fee
 
 Includes everything in Free, plus:
-- No Plunk branding
 - Monthly spend cap
 - Unlimited emails
 
-[Get started](https://next-app.useplunk.com/auth/signup)
+[Get started](https://emailmile.com/auth/signup)
 
 ---
 
@@ -214,14 +210,14 @@ No feature tiers, no add-ons, no surprises.
 
 Start sending in 5 minutes. Free plan, no credit card required.
 
-[Create free account](https://next-app.useplunk.com/auth/signup) | [See pricing](https://www.useplunk.com/pricing)
+[Create free account](https://emailmile.com/auth/signup) | [See pricing](https://emailmile.com/pricing)
 `,
 
-  'features/workflows': `# Workflow Automation — Plunk
+  'features/workflows': `# Workflow Automation — Emailmile
 
 Visual builder for complex email sequences with triggers, delays, and conditional logic. No code required.
 
-[Get started free](https://next-app.useplunk.com/auth/signup) | [Documentation](https://docs.useplunk.com)
+[Get started free](https://emailmile.com/auth/signup) | [Documentation](https://emailmile.com)
 
 ---
 
@@ -247,11 +243,11 @@ Workflows are automated email sequences that trigger based on events in your app
 [Back to features](/features) | [Pricing](/pricing)
 `,
 
-  'features/segments': `# Dynamic Segments — Plunk
+  'features/segments': `# Dynamic Segments — Emailmile
 
 Real-time audience segmentation based on contact data and behavior.
 
-[Get started free](https://next-app.useplunk.com/auth/signup)
+[Get started free](https://emailmile.com/auth/signup)
 
 ---
 
@@ -270,17 +266,17 @@ Segments are dynamic groups of contacts that update automatically as contact dat
 [Back to features](/features) | [Pricing](/pricing)
 `,
 
-  'features/inbound-email': `# Inbound Email — Plunk
+  'features/inbound-email': `# Inbound Email — Emailmile
 
 Receive and process incoming emails with webhook notifications.
 
-[Get started free](https://next-app.useplunk.com/auth/signup)
+[Get started free](https://emailmile.com/auth/signup)
 
 ---
 
 ## What is inbound email?
 
-Inbound email lets your application receive emails sent to your Plunk domain. When a message arrives, Plunk parses it and delivers the content to your webhook endpoint in real time.
+Inbound email lets your application receive emails sent to your Emailmile domain. When a message arrives, Emailmile parses it and delivers the content to your webhook endpoint in real time.
 
 ## Capabilities
 
@@ -292,17 +288,17 @@ Inbound email lets your application receive emails sent to your Plunk domain. Wh
 [Back to features](/features) | [Pricing](/pricing)
 `,
 
-  'features/email-editor': `# Email Editor — Plunk
+  'features/email-editor': `# Email Editor — Emailmile
 
 Design beautiful emails with a drag-and-drop builder or write in Markdown.
 
-[Get started free](https://next-app.useplunk.com/auth/signup)
+[Get started free](https://emailmile.com/auth/signup)
 
 ---
 
 ## What is the email editor?
 
-Plunk's email editor lets you build professional emails without writing HTML. Choose from the visual drag-and-drop builder or write in Markdown — both export to responsive HTML email.
+Emailmile's email editor lets you build professional emails without writing HTML. Choose from the visual drag-and-drop builder or write in Markdown — both export to responsive HTML email.
 
 ## Capabilities
 
@@ -315,42 +311,42 @@ Plunk's email editor lets you build professional emails without writing HTML. Ch
 [Back to features](/features) | [Pricing](/pricing)
 `,
 
-  'features/smtp': `# SMTP — Plunk
+  'features/smtp': `# SMTP — Emailmile
 
-Send emails through Plunk using standard SMTP — no API changes required.
+Send emails through Emailmile using standard SMTP — no API changes required.
 
-[Get started free](https://next-app.useplunk.com/auth/signup)
+[Get started free](https://emailmile.com/auth/signup)
 
 ---
 
 ## SMTP access
 
-Plunk provides SMTP credentials so you can send emails from any application or framework that supports standard SMTP. Drop in your Plunk credentials and start sending immediately — no code changes needed beyond configuration.
+Emailmile provides SMTP credentials so you can send emails from any application or framework that supports standard SMTP. Drop in your Emailmile credentials and start sending immediately — no code changes needed beyond configuration.
 
 ## Details
 
 - **Host**: SMTP endpoint provided in your dashboard
 - **Port**: 587 (TLS) or 465 (SSL)
-- **Authentication**: Username and password from your Plunk project
+- **Authentication**: Username and password from your Emailmile project
 - **Compatible with**: Any language, framework, or tool that supports SMTP
 
-[Back to features](/features) | [Pricing](/pricing) | [Documentation](https://docs.useplunk.com)
+[Back to features](/features) | [Pricing](/pricing) | [Documentation](https://emailmile.com)
 `,
 
-  'features/mcp': `# MCP Server — Plunk
+  'features/mcp': `# MCP Server — Emailmile
 
-Connect Plunk to Claude, Cursor, and any Model Context Protocol client. Forty-five tools for transactional email, contacts, segments, campaigns, and workflows.
+Connect Emailmile to Claude, Cursor, and any Model Context Protocol client. Forty-five tools for transactional email, contacts, segments, campaigns, and workflows.
 
-[Get started free](https://next-app.useplunk.com/auth/signup) | [Documentation](https://docs.useplunk.com/mcp-server)
+[Get started free](https://emailmile.com/auth/signup) | [Documentation](https://emailmile.com/mcp-server)
 
 ---
 
 ## Setup
 
-The server is published as \`@plunk/mcp\`. You need a secret key (\`sk_plunk_…\`). Create one in Settings → General → API keys, with only the permissions the agent needs.
+The server is published as \`@plunk/mcp\`. You need a secret key (\`sk_emailmile_…\`). Create one in Settings → General → API keys, with only the permissions the agent needs.
 
 \`\`\`bash
-claude mcp add plunk --env PLUNK_API_KEY=sk_your_key -- npx -y @plunk/mcp
+claude mcp add emailmile --env EMAILMILE_API_KEY=sk_your_key -- npx -y @plunk/mcp
 \`\`\`
 
 For Claude Desktop, Cursor, or any other client, add it to your MCP config:
@@ -358,11 +354,11 @@ For Claude Desktop, Cursor, or any other client, add it to your MCP config:
 \`\`\`json
 {
   "mcpServers": {
-    "plunk": {
+    "emailmile": {
       "command": "npx",
       "args": ["-y", "@plunk/mcp"],
       "env": {
-        "PLUNK_API_KEY": "sk_your_key"
+        "EMAILMILE_API_KEY": "sk_your_key"
       }
     }
   }
@@ -371,19 +367,19 @@ For Claude Desktop, Cursor, or any other client, add it to your MCP config:
 
 ## Tools
 
-**Read-only** — the only tools registered when \`PLUNK_READ_ONLY=true\`: \`plunk_list_contacts\`, \`plunk_get_contact\`, \`plunk_get_email\`, \`plunk_verify_email\`, \`plunk_list_templates\`, \`plunk_list_campaigns\`, \`plunk_get_campaign\`, \`plunk_get_campaign_stats\`, \`plunk_list_segments\`, \`plunk_list_domains\`, \`plunk_check_domain\`, \`plunk_list_workflows\`, \`plunk_get_workflow\`, \`plunk_check_workflow\`, \`plunk_list_workflow_fields\`, \`plunk_list_workflow_executions\`, \`plunk_get_workflow_execution\`
+**Read-only** — the only tools registered when \`EMAILMILE_READ_ONLY=true\`: \`emailmile_list_contacts\`, \`emailmile_get_contact\`, \`emailmile_get_email\`, \`emailmile_verify_email\`, \`emailmile_list_templates\`, \`emailmile_list_campaigns\`, \`emailmile_get_campaign\`, \`emailmile_get_campaign_stats\`, \`emailmile_list_segments\`, \`emailmile_list_domains\`, \`emailmile_check_domain\`, \`emailmile_list_workflows\`, \`emailmile_get_workflow\`, \`emailmile_check_workflow\`, \`emailmile_list_workflow_fields\`, \`emailmile_list_workflow_executions\`, \`emailmile_get_workflow_execution\`
 
-**Writing**: \`plunk_create_contact\`, \`plunk_update_contact\`, \`plunk_subscribe_contact\`, \`plunk_unsubscribe_contact\`, \`plunk_delete_contact\`, \`plunk_send_email\`, \`plunk_reschedule_email\`, \`plunk_cancel_email\`, \`plunk_track_event\`, \`plunk_create_template\`, \`plunk_create_campaign\`, \`plunk_test_campaign\`, \`plunk_send_campaign\`, \`plunk_cancel_campaign\`, \`plunk_create_segment\`, \`plunk_create_workflow\`, \`plunk_update_workflow\`, \`plunk_duplicate_workflow\`, \`plunk_delete_workflow\`, \`plunk_add_workflow_step\`, \`plunk_add_workflow_steps\`, \`plunk_update_workflow_step\`, \`plunk_delete_workflow_step\`, \`plunk_connect_workflow_steps\`, \`plunk_disconnect_workflow_steps\`, \`plunk_set_workflow_enabled\`, \`plunk_start_workflow_execution\`, \`plunk_cancel_workflow_executions\`
+**Writing**: \`emailmile_create_contact\`, \`emailmile_update_contact\`, \`emailmile_subscribe_contact\`, \`emailmile_unsubscribe_contact\`, \`emailmile_delete_contact\`, \`emailmile_send_email\`, \`emailmile_reschedule_email\`, \`emailmile_cancel_email\`, \`emailmile_track_event\`, \`emailmile_create_template\`, \`emailmile_create_campaign\`, \`emailmile_test_campaign\`, \`emailmile_send_campaign\`, \`emailmile_cancel_campaign\`, \`emailmile_create_segment\`, \`emailmile_create_workflow\`, \`emailmile_update_workflow\`, \`emailmile_duplicate_workflow\`, \`emailmile_delete_workflow\`, \`emailmile_add_workflow_step\`, \`emailmile_add_workflow_steps\`, \`emailmile_update_workflow_step\`, \`emailmile_delete_workflow_step\`, \`emailmile_connect_workflow_steps\`, \`emailmile_disconnect_workflow_steps\`, \`emailmile_set_workflow_enabled\`, \`emailmile_start_workflow_execution\`, \`emailmile_cancel_workflow_executions\`
 
-Workflows are created disabled. The agent adds steps (emails, delays, yes/no and multi-branch conditions), and \`plunk_check_workflow\` reports anything that would fail at run time; enabling is refused while such errors remain.
+Workflows are created disabled. The agent adds steps (emails, delays, yes/no and multi-branch conditions), and \`emailmile_check_workflow\` reports anything that would fail at run time; enabling is refused while such errors remain.
 
 ## Safety
 
 - **Sends ask you first.** Sending a campaign, or an email to more than one recipient, prompts you and shows the recipient count. Enabling a workflow that sends email asks too. The confirmation comes from you through your MCP client, not from the model.
-- **Read-only mode is structural.** With \`PLUNK_READ_ONLY=true\` the mutating tools are never registered, so they cannot be invoked at all.
+- **Read-only mode is structural.** With \`EMAILMILE_READ_ONLY=true\` the mutating tools are never registered, so they cannot be invoked at all.
 - **Account actions are out of reach.** Billing, project deletion, team members and API keys require a dashboard session, so no tool can touch them.
 
-[Back to features](/features) | [Pricing](/pricing) | [Documentation](https://docs.useplunk.com/mcp-server)
+[Back to features](/features) | [Pricing](/pricing) | [Documentation](https://emailmile.com/mcp-server)
 `,
   'changelog': changelogMarkdown(),
 };
@@ -398,13 +394,13 @@ function changelogMarkdown() {
     return `## ${month.label}\n\n${lines.join('\n')}`;
   });
 
-  return `# Changelog | Plunk
+  return `# Changelog | Emailmile
 
-Features and improvements we have shipped, newest first. Plunk is open source, so the full commit history is on GitHub: https://github.com/useplunk/plunk/commits/next
+Features and improvements we have shipped, newest first. Emailmile is open source, so the full commit history is on GitHub: https://github.com/socialsynk-app/plunk/commits/next
 
 ${months.join('\n\n')}
 
-[Pricing](/pricing) | [Documentation](https://docs.useplunk.com)
+[Pricing](/pricing) | [Documentation](https://emailmile.com)
 `;
 }
 

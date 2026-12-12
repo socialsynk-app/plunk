@@ -9,13 +9,13 @@ import {ALTERNATIVES, ALTERNATIVES_UPDATED, TOOLS, getAlternativesPage} from '..
 import type {AlternativesPage} from '../../content/alternatives';
 
 /**
- * "X alternatives" is a different search from "Plunk vs X": the reader wants
- * the field, not one head-to-head. Each page lists Plunk first, says so, and
+ * "X alternatives" is a different search from "Emailmile vs X": the reader wants
+ * the field, not one head-to-head. Each page lists Emailmile first, says so, and
  * links every tool that has one to its full comparison.
  */
 export default function Alternatives({page}: {page: AlternativesPage}) {
-  const url = `https://www.useplunk.com/alternatives/${page.slug}`;
-  const title = `${page.picks.length} Best ${page.name} Alternatives (${ALTERNATIVES_UPDATED.split(' ')[1]}), Compared | Plunk`;
+  const url = `https://emailmile.com/alternatives/${page.slug}`;
+  const title = `${page.picks.length} Best ${page.name} Alternatives (${ALTERNATIVES_UPDATED.split(' ')[1]}), Compared | Emailmile`;
   const description = `The best ${page.name} alternatives for developers and SaaS teams, with what each is best for and how it is priced. Updated ${ALTERNATIVES_UPDATED}.`;
   const picks = page.picks.map(key => ({key, ...TOOLS[key]}));
 
@@ -31,7 +31,7 @@ export default function Alternatives({page}: {page: AlternativesPage}) {
           url,
           images: [
             {
-              url: `https://www.useplunk.com/api/og?title=${encodeURIComponent(`${page.name} Alternatives`)}&tag=Comparison`,
+              url: `https://emailmile.com/api/og?title=${encodeURIComponent(`${page.name} Alternatives`)}&tag=Comparison`,
               alt: `${page.name} alternatives`,
               width: 1200,
               height: 630,
@@ -41,8 +41,8 @@ export default function Alternatives({page}: {page: AlternativesPage}) {
       />
       <BreadcrumbJsonLd
         itemListElements={[
-          {position: 1, name: 'Home', item: 'https://www.useplunk.com'},
-          {position: 2, name: 'Comparisons', item: 'https://www.useplunk.com/vs'},
+          {position: 1, name: 'Home', item: 'https://emailmile.com'},
+          {position: 2, name: 'Comparisons', item: 'https://emailmile.com/vs'},
           {position: 3, name: `${page.name} alternatives`, item: url},
         ]}
       />
@@ -72,7 +72,7 @@ export default function Alternatives({page}: {page: AlternativesPage}) {
           }
           subtitle={page.intro}
           docsHref={`/vs/${page.slug}`}
-          docsLabel={`Plunk vs ${page.name}`}
+          docsLabel={`Emailmile vs ${page.name}`}
         />
 
         <FeatureSection title={`Why teams look beyond ${page.name}`}>
@@ -90,7 +90,7 @@ export default function Alternatives({page}: {page: AlternativesPage}) {
 
         <FeatureSection
           title={`${picks.length} alternatives to ${page.name}`}
-          intro={`Plunk is first because we build it; the rest are in order of how often they fit teams leaving ${page.name}. Updated ${ALTERNATIVES_UPDATED}.`}
+          intro={`Emailmile is first because we build it; the rest are in order of how often they fit teams leaving ${page.name}. Updated ${ALTERNATIVES_UPDATED}.`}
         >
           <ol className={'divide-y divide-neutral-200 border-y border-neutral-200'}>
             {picks.map((tool, i) => {
@@ -133,7 +133,7 @@ export default function Alternatives({page}: {page: AlternativesPage}) {
             })}
           </ol>
           <p className={'mt-6 flex items-center gap-1.5 text-ui text-neutral-600'}>
-            Each row links to its full comparison with Plunk, or see{' '}
+            Each row links to its full comparison with Emailmile, or see{' '}
             <Link href={'/vs'} className={'inline-flex items-center gap-1 text-neutral-900 underline underline-offset-4'}>
               every comparison
               <ArrowUpRight aria-hidden className={'h-3.5 w-3.5'} />
@@ -143,7 +143,7 @@ export default function Alternatives({page}: {page: AlternativesPage}) {
 
         <FAQSection faqs={page.faqs} schemaId={`faq-alternatives-${page.slug}`} />
 
-        <FeatureCTA title={`Try Plunk alongside ${page.name}.`} />
+        <FeatureCTA title={`Try Emailmile alongside ${page.name}.`} />
       </main>
 
       <Footer />

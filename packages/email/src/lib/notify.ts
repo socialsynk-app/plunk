@@ -3,10 +3,10 @@ import type {ReactElement} from 'react';
 import {sendEmail} from './send';
 
 /**
- * Platform notification emails need both PLUNK_API_KEY and PLUNK_FROM_ADDRESS.
+ * Platform notification emails need both EMAILMILE_API_KEY and EMAILMILE_FROM_ADDRESS.
  */
 export function isPlatformEmailEnabled(): boolean {
-  return !!process.env.PLUNK_API_KEY && !!process.env.PLUNK_FROM_ADDRESS;
+  return !!(process.env.EMAILMILE_API_KEY || process.env.PLUNK_API_KEY) && !!(process.env.EMAILMILE_FROM_ADDRESS || process.env.PLUNK_FROM_ADDRESS);
 }
 
 /**
@@ -22,7 +22,7 @@ export async function sendPlatformEmail(to: string, subject: string, template: R
 
     await sendEmail({
       to,
-      from: process.env.PLUNK_FROM_ADDRESS as string,
+      from: (process.env.EMAILMILE_FROM_ADDRESS || process.env.PLUNK_FROM_ADDRESS) as string,
       subject,
       body: html,
     });

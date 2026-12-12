@@ -51,22 +51,22 @@ export function GuideLayout({
   children,
 }: GuideLayoutProps) {
   const guide = getGuide(slug);
-  const ogImage = `https://www.useplunk.com/api/og?title=${encodeURIComponent(guide.name)}&tag=Guide`;
+  const ogImage = `https://emailmile.com/api/og?title=${encodeURIComponent(guide.name)}&tag=Guide`;
   const updated = new Date(lastUpdated).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'});
 
   return (
     <>
       <NextSeo
-        title={`${title} | Plunk`}
+        title={`${title} | Emailmile`}
         description={description}
         canonical={canonical}
         openGraph={{
-          title: `${title} | Plunk`,
+          title: `${title} | Emailmile`,
           description,
           url: canonical,
           type: 'article',
           images: [{url: ogImage, alt: guide.name, width: 1200, height: 630}],
-          article: {publishedTime: lastUpdated, modifiedTime: lastUpdated, authors: ['Plunk']},
+          article: {publishedTime: lastUpdated, modifiedTime: lastUpdated, authors: ['Emailmile']},
         }}
       />
       <ArticleJsonLd
@@ -76,13 +76,13 @@ export function GuideLayout({
         images={[ogImage]}
         datePublished={lastUpdated}
         dateModified={lastUpdated}
-        authorName="Plunk"
+        authorName="Emailmile"
         description={description}
       />
       <BreadcrumbJsonLd
         itemListElements={[
-          {position: 1, name: 'Home', item: 'https://www.useplunk.com'},
-          {position: 2, name: 'Guides', item: 'https://www.useplunk.com/guides'},
+          {position: 1, name: 'Home', item: 'https://emailmile.com'},
+          {position: 2, name: 'Guides', item: 'https://emailmile.com/guides'},
           {position: 3, name: guide.name, item: canonical},
         ]}
       />

@@ -4,7 +4,7 @@ import {createHmac, timingSafeEqual} from 'node:crypto';
  * Open and click tracking for transports that do not track mail themselves.
  *
  * SES rewrites links and adds a pixel through its configuration set. An own mail server
- * does neither, so Plunk does it before the MIME is built: links go through
+ * does neither, so Emailmile does it before the MIME is built: links go through
  * `/t/c/<token>?u=<url>&s=<sig>` and a 1×1 pixel at `/t/o/<token>` is appended.
  *
  * The token is `<email id>.<hmac>`, so an id cannot be guessed or changed. The click

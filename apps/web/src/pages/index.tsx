@@ -47,7 +47,6 @@ import {useOnboardingPath} from '../lib/hooks/useOnboardingPath';
 import {useOnboardingStatus} from '../lib/hooks/useOnboardingStatus';
 import {useProjectSetupState} from '../lib/hooks/useProjectSetupState';
 import {useProjectSecurity} from '../lib/hooks/useProjectSecurity';
-import {useConfig} from '../lib/hooks/useConfig';
 import {useUser} from '../lib/hooks/useUser';
 
 function getGreeting(): string {
@@ -263,7 +262,6 @@ export default function Index() {
   const {totalContacts, totalEmailsSent, totalCampaigns, openRate, isLoading} = useDashboardStats();
   const {setupState, isLoading: isLoadingSetupState} = useProjectSetupState(activeProject?.id);
   const {securityMetrics} = useProjectSecurity(activeProject?.id);
-  const {data: config} = useConfig();
   const {data: user} = useUser();
   const onboardingStatus = useOnboardingStatus();
   const {path: onboardingPath} = useOnboardingPath(activeProject?.id);
@@ -338,7 +336,7 @@ export default function Index() {
     w.__plunkHi = true;
     // eslint-disable-next-line no-console
     console.log(
-      '%cPlunk%c  Built for developers who care about email.\nFound a rough edge? support@useplunk.com',
+      '%cPlunk%c  Built for developers who care about email.\nFound a rough edge? support@emailmile.com',
       'font: 600 14px ui-sans-serif, system-ui; color: #0a0a0a; background: #f5f5f5; padding: 2px 8px; border-radius: 4px;',
       'color: #525252; font: 12px ui-sans-serif, system-ui;',
     );
@@ -405,7 +403,6 @@ export default function Index() {
             project={activeProject}
             securityMetrics={securityMetrics}
             emailVerificationRequired={Boolean(user?.emailVerificationRequired)}
-            billingEnabled={Boolean(config?.features.billing.enabled)}
           />
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

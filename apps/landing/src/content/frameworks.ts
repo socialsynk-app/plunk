@@ -1,13 +1,13 @@
 /**
- * The "send email with X" pages. Plunk has no SDKs, so every example uses the
+ * The "send email with X" pages. Emailmile has no SDKs, so every example uses the
  * language's own HTTP client or the framework's own mailer over SMTP. That is
  * the honest pitch, too: nothing to install, nothing to keep up to date.
  *
- * SMTP is plunk / your secret key on next-smtp.useplunk.com, ports 587 (STARTTLS)
+ * SMTP is plunk / your secret key on smtp.emailmile.com, ports 587 (STARTTLS)
  * and 465 (TLS), as enforced in apps/smtp.
  */
 
-const ENDPOINT = 'https://next-api.useplunk.com/v1/send';
+const ENDPOINT = 'https://emailmile.com/v1/send';
 
 export interface Example {
   /** Shown as the code block title, e.g. "app/api/welcome/route.ts". */
@@ -32,7 +32,7 @@ const response = await fetch('${ENDPOINT}', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    Authorization: \`Bearer \${process.env.PLUNK_SECRET_KEY}\`,
+    Authorization: \`Bearer \${process.env.EMAILMILE_SECRET_KEY}\`,
   },
   body: JSON.stringify({
     to: 'ana@acme.com',
@@ -42,15 +42,15 @@ const response = await fetch('${ENDPOINT}', {
 });
 
 if (!response.ok) {
-  throw new Error(\`Plunk returned \${response.status}\`);
+  throw new Error(\`Emailmile returned \${response.status}\`);
 }`;
 
 const nodemailer = `import nodemailer from 'nodemailer';
 
 const transporter = nodemailer.createTransport({
-  host: 'next-smtp.useplunk.com',
+  host: 'smtp.emailmile.com',
   port: 587,
-  auth: {user: 'plunk', pass: process.env.PLUNK_SECRET_KEY},
+  auth: {user: 'emailmile', pass: process.env.EMAILMILE_SECRET_KEY},
 });
 
 await transporter.sendMail({
@@ -65,7 +65,7 @@ import requests
 
 response = requests.post(
     "${ENDPOINT}",
-    headers={"Authorization": f"Bearer {os.environ['PLUNK_SECRET_KEY']}"},
+    headers={"Authorization": f"Bearer {os.environ['EMAILMILE_SECRET_KEY']}"},
     json={
         "to": "ana@acme.com",
         "subject": "Welcome to Acme",
@@ -79,12 +79,12 @@ const sharedFaqs = [
   {
     question: 'Do I need an SDK?',
     answer:
-      'No. Plunk is a single HTTPS endpoint and a standard SMTP server, so the HTTP client and mailer your language already has are all you need. There is nothing to install and nothing to keep up to date.',
+      'No. Emailmile is a single HTTPS endpoint and a standard SMTP server, so the HTTP client and mailer your language already has are all you need. There is nothing to install and nothing to keep up to date.',
   },
   {
     question: 'Which address can I send from?',
     answer:
-      'Any address on a domain you have verified in Plunk. Adding a domain takes a few DNS records, and Plunk checks them for you.',
+      'Any address on a domain you have verified in Emailmile. Adding a domain takes a few DNS records, and Emailmile checks them for you.',
   },
   {
     question: 'How much does it cost?',
@@ -109,7 +109,7 @@ export const FRAMEWORKS: Framework[] = [
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: \`Bearer \${process.env.PLUNK_SECRET_KEY}\`,
+      Authorization: \`Bearer \${process.env.EMAILMILE_SECRET_KEY}\`,
     },
     body: JSON.stringify({
       to: email,
@@ -126,7 +126,7 @@ export const FRAMEWORKS: Framework[] = [
 }`,
     },
     smtp: {
-      intro: 'Already sending with Nodemailer, or using an auth library that takes SMTP settings? Point it at Plunk.',
+      intro: 'Already sending with Nodemailer, or using an auth library that takes SMTP settings? Point it at Emailmile.',
       title: 'lib/mail.ts',
       code: nodemailer,
     },
@@ -139,7 +139,7 @@ export const FRAMEWORKS: Framework[] = [
       {
         question: 'Does it work with NextAuth or Auth.js magic links?',
         answer:
-          'Yes. Their email provider takes SMTP settings: use next-smtp.useplunk.com on port 587, the username plunk and your secret key as the password.',
+          'Yes. Their email provider takes SMTP settings: use smtp.emailmile.com on port 587, the username emailmile and your secret key as the password.',
       },
       ...sharedFaqs,
     ],
@@ -191,9 +191,9 @@ message["Subject"] = "Welcome to Acme"
 message.set_content("Thanks for signing up.")
 message.add_alternative("<p>Thanks for signing up.</p>", subtype="html")
 
-with smtplib.SMTP("next-smtp.useplunk.com", 587) as smtp:
+with smtplib.SMTP("smtp.emailmile.com", 587) as smtp:
     smtp.starttls()
-    smtp.login("plunk", os.environ["PLUNK_SECRET_KEY"])
+    smtp.login("emailmile", os.environ["EMAILMILE_SECRET_KEY"])
     smtp.send_message(message)`,
     },
     faqs: [
@@ -207,7 +207,7 @@ with smtplib.SMTP("next-smtp.useplunk.com", 587) as smtp:
   {
     slug: 'django',
     name: 'Django',
-    intro: 'Point Django’s email backend at Plunk and send_mail, password resets and every other built-in email go through it.',
+    intro: 'Point Django’s email backend at Emailmile and send_mail, password resets and every other built-in email go through it.',
     primary: 'smtp',
     smtp: {
       intro: 'Set the SMTP backend in settings. Django’s own emails, like password resets, use it with no other changes.',
@@ -215,11 +215,11 @@ with smtplib.SMTP("next-smtp.useplunk.com", 587) as smtp:
       code: `import os
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "next-smtp.useplunk.com"
+EMAIL_HOST = "smtp.emailmile.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "plunk"
-EMAIL_HOST_PASSWORD = os.environ["PLUNK_SECRET_KEY"]
+EMAIL_HOST_USER = "emailmile"
+EMAIL_HOST_PASSWORD = os.environ["EMAILMILE_SECRET_KEY"]
 DEFAULT_FROM_EMAIL = "Acme <hello@acme.com>"
 
 # Anywhere in your app:
@@ -227,14 +227,14 @@ DEFAULT_FROM_EMAIL = "Acme <hello@acme.com>"
 # send_mail("Welcome to Acme", "Thanks for signing up.", None, ["ana@acme.com"])`,
     },
     api: {
-      intro: 'Use the API when you want Plunk templates or want the send to start a workflow.',
+      intro: 'Use the API when you want Emailmile templates or want the send to start a workflow.',
       title: 'emails.py',
       code: pythonRequests,
     },
     faqs: [
       {
-        question: 'Will Django password reset emails use Plunk?',
-        answer: 'Yes. Once EMAIL_BACKEND points at Plunk’s SMTP server, every email Django sends goes through Plunk, including password resets.',
+        question: 'Will Django password reset emails use Emailmile?',
+        answer: 'Yes. Once EMAIL_BACKEND points at Emailmile’s SMTP server, every email Django sends goes through Emailmile, including password resets.',
       },
       ...sharedFaqs,
     ],
@@ -242,22 +242,22 @@ DEFAULT_FROM_EMAIL = "Acme <hello@acme.com>"
   {
     slug: 'laravel',
     name: 'Laravel',
-    intro: 'Set Laravel’s SMTP mailer to Plunk in .env and your Mailables, notifications and password resets send through it.',
+    intro: 'Set Laravel’s SMTP mailer to Emailmile in .env and your Mailables, notifications and password resets send through it.',
     primary: 'smtp',
     smtp: {
       intro: 'Laravel’s SMTP mailer needs only these values. Port 587 negotiates TLS automatically.',
       title: '.env',
       code: `MAIL_MAILER=smtp
-MAIL_HOST=next-smtp.useplunk.com
+MAIL_HOST=smtp.emailmile.com
 MAIL_PORT=587
 MAIL_USERNAME=plunk
-MAIL_PASSWORD=your_plunk_secret_key
+MAIL_PASSWORD=your_emailmile_secret_key
 MAIL_FROM_ADDRESS=hello@acme.com
 MAIL_FROM_NAME="Acme"`,
     },
     api: {
-      intro: 'Use the API with Laravel’s HTTP client when you want Plunk templates or workflows.',
-      title: 'app/Services/Plunk.php',
+      intro: 'Use the API with Laravel’s HTTP client when you want Emailmile templates or workflows.',
+      title: 'app/Services/Emailmile.php',
       code: `use Illuminate\\Support\\Facades\\Http;
 
 Http::withToken(config('services.plunk.secret'))
@@ -270,8 +270,8 @@ Http::withToken(config('services.plunk.secret'))
     },
     faqs: [
       {
-        question: 'Do Laravel notifications work with Plunk?',
-        answer: 'Yes. Mail notifications use the default mailer, so once it points at Plunk they send through Plunk with no code changes.',
+        question: 'Do Laravel notifications work with Emailmile?',
+        answer: 'Yes. Mail notifications use the default mailer, so once it points at Emailmile they send through Emailmile with no code changes.',
       },
       ...sharedFaqs,
     ],
@@ -279,23 +279,23 @@ Http::withToken(config('services.plunk.secret'))
   {
     slug: 'rails',
     name: 'Ruby on Rails',
-    intro: 'Configure Action Mailer for SMTP and every mailer in your app sends through Plunk.',
+    intro: 'Configure Action Mailer for SMTP and every mailer in your app sends through Emailmile.',
     primary: 'smtp',
     smtp: {
       intro: 'Add the SMTP settings to your production environment. Your mailers stay exactly as they are.',
       title: 'config/environments/production.rb',
       code: `config.action_mailer.delivery_method = :smtp
 config.action_mailer.smtp_settings = {
-  address: "next-smtp.useplunk.com",
+  address: "smtp.emailmile.com",
   port: 587,
-  user_name: "plunk",
-  password: ENV["PLUNK_SECRET_KEY"],
+  user_name: "emailmile",
+  password: ENV["EMAILMILE_SECRET_KEY"],
   authentication: :plain,
   enable_starttls_auto: true
 }`,
     },
     api: {
-      intro: 'Use the API from Ruby’s standard library when you want Plunk templates or workflows.',
+      intro: 'Use the API from Ruby’s standard library when you want Emailmile templates or workflows.',
       title: 'app/services/plunk.rb',
       code: `require "net/http"
 require "json"
@@ -304,7 +304,7 @@ uri = URI("${ENDPOINT}")
 request = Net::HTTP::Post.new(
   uri,
   "Content-Type" => "application/json",
-  "Authorization" => "Bearer #{ENV["PLUNK_SECRET_KEY"]}"
+  "Authorization" => "Bearer #{ENV["EMAILMILE_SECRET_KEY"]}"
 )
 request.body = {
   to: "ana@acme.com",
@@ -313,12 +313,12 @@ request.body = {
 }.to_json
 
 response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
-raise "Plunk returned #{response.code}" unless response.is_a?(Net::HTTPSuccess)`,
+raise "Emailmile returned #{response.code}" unless response.is_a?(Net::HTTPSuccess)`,
     },
     faqs: [
       {
-        question: 'Does Devise use Plunk once Action Mailer is configured?',
-        answer: 'Yes. Devise sends through Action Mailer, so confirmation and password reset emails go through Plunk too.',
+        question: 'Does Devise use Emailmile once Action Mailer is configured?',
+        answer: 'Yes. Devise sends through Action Mailer, so confirmation and password reset emails go through Emailmile too.',
       },
       ...sharedFaqs,
     ],
@@ -345,7 +345,7 @@ if err != nil {
 	return err
 }
 req.Header.Set("Content-Type", "application/json")
-req.Header.Set("Authorization", "Bearer "+os.Getenv("PLUNK_SECRET_KEY"))
+req.Header.Set("Authorization", "Bearer "+os.Getenv("EMAILMILE_SECRET_KEY"))
 
 resp, err := http.DefaultClient.Do(req)
 if err != nil {
@@ -360,7 +360,7 @@ if resp.StatusCode >= 300 {
     smtp: {
       intro: 'net/smtp upgrades to TLS on port 587 automatically.',
       title: 'send_smtp.go',
-      code: `auth := smtp.PlainAuth("", "plunk", os.Getenv("PLUNK_SECRET_KEY"), "next-smtp.useplunk.com")
+      code: `auth := smtp.PlainAuth("", "emailmile", os.Getenv("EMAILMILE_SECRET_KEY"), "smtp.emailmile.com")
 
 message := []byte("From: Acme <hello@acme.com>\\r\\n" +
 	"To: ana@acme.com\\r\\n" +
@@ -368,27 +368,27 @@ message := []byte("From: Acme <hello@acme.com>\\r\\n" +
 	"Content-Type: text/html; charset=UTF-8\\r\\n\\r\\n" +
 	"<p>Thanks for signing up.</p>")
 
-err := smtp.SendMail("next-smtp.useplunk.com:587", auth, "hello@acme.com", []string{"ana@acme.com"}, message)`,
+err := smtp.SendMail("smtp.emailmile.com:587", auth, "hello@acme.com", []string{"ana@acme.com"}, message)`,
     },
     faqs: sharedFaqs,
   },
   {
     slug: 'supabase',
     name: 'Supabase',
-    intro: 'Use Plunk as Supabase Auth’s SMTP server for sign-up and magic link emails, and call the API from Edge Functions for everything else.',
+    intro: 'Use Emailmile as Supabase Auth’s SMTP server for sign-up and magic link emails, and call the API from Edge Functions for everything else.',
     primary: 'smtp',
     smtp: {
       intro: 'In the Supabase dashboard, open Authentication, then the SMTP settings, enable custom SMTP and enter these values.',
       title: 'Supabase Auth SMTP settings',
-      code: `Host:          next-smtp.useplunk.com
+      code: `Host:          smtp.emailmile.com
 Port:          587
 Username:      plunk
-Password:      your Plunk secret key
+Password:      your Emailmile secret key
 Sender email:  hello@acme.com
 Sender name:   Acme`,
     },
     api: {
-      intro: 'Send from an Edge Function with fetch. Store the key with supabase secrets set PLUNK_SECRET_KEY=...',
+      intro: 'Send from an Edge Function with fetch. Store the key with supabase secrets set EMAILMILE_SECRET_KEY=...',
       title: 'supabase/functions/welcome/index.ts',
       code: `Deno.serve(async request => {
   const {email} = await request.json();
@@ -397,7 +397,7 @@ Sender name:   Acme`,
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: \`Bearer \${Deno.env.get('PLUNK_SECRET_KEY')}\`,
+      Authorization: \`Bearer \${Deno.env.get('EMAILMILE_SECRET_KEY')}\`,
     },
     body: JSON.stringify({
       to: email,
@@ -413,7 +413,7 @@ Sender name:   Acme`,
       {
         question: 'Why use custom SMTP for Supabase Auth?',
         answer:
-          'Supabase’s built-in email service is meant for development and has low rate limits. A custom SMTP server like Plunk sends your sign-up, magic link and password reset emails from your own domain, without those limits.',
+          'Supabase’s built-in email service is meant for development and has low rate limits. A custom SMTP server like Emailmile sends your sign-up, magic link and password reset emails from your own domain, without those limits.',
       },
       ...sharedFaqs,
     ],

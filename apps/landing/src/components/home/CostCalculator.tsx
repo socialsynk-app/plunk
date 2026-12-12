@@ -4,7 +4,7 @@ import React, {useId, useState} from 'react';
  * What a month costs at a given volume.
  *
  * "$0.25 per 1,000" is a rate, and a rate makes the reader do the sum. The
- * slider does it for them at the volume they actually send. It covers Plunk
+ * slider does it for them at the volume they actually send. It covers Emailmile
  * only: the competitors' plans are tiered, so scaling their per-email price
  * linearly across the range would print figures none of them charge.
  *
@@ -68,7 +68,7 @@ export function CostCalculator() {
           a separate plan, not an allowance on the paid one. */}
       <p className={'mt-6 text-ui text-neutral-600'}>
         {free
-          ? 'Up to 3,000 emails a month is free, with no daily cap and Plunk branding on emails.'
+          ? 'Up to 3,000 emails a month is free, with no daily cap.'
           : `${count.format(emails)} emails at $0.25 per 1,000. Billed monthly for what you send, with no minimum.`}
       </p>
     </div>

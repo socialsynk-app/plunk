@@ -74,18 +74,18 @@ export default function EmailEditorFeature() {
   return (
     <>
       <NextSeo
-        title="Email Editor - Visual and HTML Email Builder | Plunk"
+        title="Email Editor - Visual and HTML Email Builder | Emailmile"
         description="The email editor that speaks both languages. Switch between visual and code editing, preview with real data, and create templates that work everywhere."
-        canonical="https://www.useplunk.com/features/email-editor"
+        canonical="https://emailmile.com/features/email-editor"
         openGraph={{
-          title: 'Email Editor - Visual and HTML Email Builder | Plunk',
+          title: 'Email Editor - Visual and HTML Email Builder | Emailmile',
           description:
             'The email editor that speaks both languages. Switch between visual and code editing, preview with real data, and create templates that work everywhere.',
-          url: 'https://www.useplunk.com/features/email-editor',
+          url: 'https://emailmile.com/features/email-editor',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Email+Editor&tag=Feature',
-              alt: 'Plunk Email Editor',
+              url: 'https://emailmile.com/api/og?title=Email+Editor&tag=Feature',
+              alt: 'Emailmile Email Editor',
               width: 1200,
               height: 630,
             },

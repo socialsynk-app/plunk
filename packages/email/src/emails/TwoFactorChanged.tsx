@@ -23,11 +23,11 @@ interface TwoFactorChangedEmailProps {
 const COPY: Record<TwoFactorEvent, {heading: string; body: string}> = {
   'enabled': {
     heading: 'Two-factor authentication is on',
-    body: 'From now on, signing in to Plunk with your password also asks for a code from your authenticator app.',
+    body: 'From now on, signing in to Emailmile with your password also asks for a code from your authenticator app.',
   },
   'disabled': {
     heading: 'Two-factor authentication is off',
-    body: 'Signing in to Plunk now only needs your password. Your authenticator app and recovery codes no longer work.',
+    body: 'Signing in to Emailmile now only needs your password. Your authenticator app and recovery codes no longer work.',
   },
   'recovery-codes-regenerated': {
     heading: 'New recovery codes were created',
@@ -35,11 +35,11 @@ const COPY: Record<TwoFactorEvent, {heading: string; body: string}> = {
   },
   'recovery-code-used': {
     heading: 'A recovery code was used to sign in',
-    body: 'Someone signed in to your Plunk account with your password and one of your recovery codes.',
+    body: 'Someone signed in to your Emailmile account with your password and one of your recovery codes.',
   },
   'recovery-code-used-to-confirm': {
     heading: 'A recovery code was used to confirm a change',
-    body: 'One of your recovery codes was used to confirm a sensitive change in Plunk, such as creating an API key or adding a team member.',
+    body: 'One of your recovery codes was used to confirm a sensitive change in Emailmile, such as creating an API key or adding a team member.',
   },
 };
 
@@ -50,8 +50,8 @@ const COPY: Record<TwoFactorEvent, {heading: string; body: string}> = {
 export function TwoFactorChangedEmail({
   event = 'enabled',
   recoveryCodesRemaining = 9,
-  accountUrl = 'https://next-app.useplunk.com/account',
-  landingUrl = 'https://www.useplunk.com',
+  accountUrl = 'https://emailmile.com/account',
+  landingUrl = 'https://emailmile.com',
 }: TwoFactorChangedEmailProps) {
   const {heading, body} = COPY[event];
   const showCodes = event === 'recovery-code-used' || event === 'recovery-code-used-to-confirm';
@@ -83,7 +83,7 @@ export function TwoFactorChangedEmail({
         </Section>
 
         <Note>
-          If this wasn&apos;t you, someone else may know your password. Reset it right away from the Plunk login page.
+          If this wasn&apos;t you, someone else may know your password. Reset it right away from the Emailmile login page.
         </Note>
       </Section>
 

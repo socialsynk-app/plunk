@@ -12,7 +12,7 @@ import {AdminAlerts} from '../AdminAlerts.js';
 
 vi.mock('../../app/constants.js', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  PLUNK_ENABLED: false,
+  EMAILMILE_ENABLED: false,
   ADMIN_REQUIRE_2FA: false,
 }));
 

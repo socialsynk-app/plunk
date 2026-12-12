@@ -1,5 +1,5 @@
 /**
- * Which Plunk project a tool call acts on.
+ * Which Emailmile project a tool call acts on.
  *
  * With one project nothing here is visible: every call uses its key. With
  * several, each tool gains a required `project` argument, and `register()` runs
@@ -15,10 +15,10 @@
 
 import {AsyncLocalStorage} from 'node:async_hooks';
 
-import type {PlunkMcpConfig, ProjectKeys} from './config.js';
+import type {EmailmileMcpConfig, ProjectKeys} from './config.js';
 
 export interface ProjectCredentials extends ProjectKeys {
-  /** The configured project name. Absent for a plain `PLUNK_API_KEY` setup. */
+  /** The configured project name. Absent for a plain `EMAILMILE_API_KEY` setup. */
   name?: string;
 }
 
@@ -33,14 +33,14 @@ export class ProjectRouter {
   private readonly projects: Map<string, ProjectCredentials>;
   private readonly fallback?: ProjectCredentials;
 
-  constructor(config: PlunkMcpConfig) {
+  constructor(config: EmailmileMcpConfig) {
     this.projects = new Map(Object.entries(config.projects ?? {}).map(([name, keys]) => [name, {...keys, name}]));
 
     if (this.projects.size === 1) {
       this.fallback = [...this.projects.values()][0];
     } else if (this.projects.size === 0) {
       if (!config.apiKey) {
-        throw new Error('Plunk MCP config needs either an apiKey or at least one entry in projects.');
+        throw new Error('Emailmile MCP config needs either an apiKey or at least one entry in projects.');
       }
 
       this.fallback = {apiKey: config.apiKey, publicKey: config.publicKey};
@@ -59,7 +59,7 @@ export class ProjectRouter {
     // The `project` schema is an enum of configured names, so the SDK rejects
     // anything else before it gets here. This guards direct callers.
     if (!project) {
-      throw new Error(`Unknown Plunk project "${name}". Configured projects: ${this.names.join(', ')}.`);
+      throw new Error(`Unknown Emailmile project "${name}". Configured projects: ${this.names.join(', ')}.`);
     }
 
     return scope.run(project, fn);
@@ -70,7 +70,7 @@ export class ProjectRouter {
     const project = this.fallback ?? scope.getStore();
 
     if (!project) {
-      throw new Error('No Plunk project is active. Requests must be made from inside a registered tool.');
+      throw new Error('No Emailmile project is active. Requests must be made from inside a registered tool.');
     }
 
     return project;

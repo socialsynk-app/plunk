@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 
 import {jsonResult, register, requireConfirmation, runTool, type ToolContext} from './shared.js';
 
@@ -60,10 +60,10 @@ const sender = z.union([
   }),
 ]);
 
-export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerEmailTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_send_email',
+    'emailmile_send_email',
     {
       title: 'Send transactional email',
       description: [
@@ -71,7 +71,7 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
         'scheduled time (`delivery.at`), optionally at most once per period (`delivery.throttle`).',
         '',
         '**NOT for:** Sending the same email to a whole list, segment, or audience — use',
-        '`plunk_create_campaign` followed by `plunk_send_campaign`. Sending to more than a handful of',
+        '`emailmile_create_campaign` followed by `emailmile_send_campaign`. Sending to more than a handful of',
         'people through this tool is the wrong shape and will hit the send rate limit.',
         '',
         '**Returns:** Per recipient: the contact, the email ID, and a `status` of "queued", "scheduled"',
@@ -85,7 +85,7 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
         'on a verified domain unless the template already sets one.',
         '',
         '**This cannot be undone once sent.** Sending to multiple recipients asks for confirmation first.',
-        'A scheduled email can be cancelled with `plunk_cancel_email` until it goes out.',
+        'A scheduled email can be cancelled with `emailmile_cancel_email` until it goes out.',
         '',
         '**Key trigger phrases:** "send an email", "email this to", "notify", "send them a message"',
       ].join('\n'),
@@ -167,7 +167,7 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
 
   register(
     ctx,
-    'plunk_get_email',
+    'emailmile_get_email',
     {
       title: 'Get email',
       description: [
@@ -178,7 +178,7 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
         '',
         '**Key trigger phrases:** "did that email go out", "when is it scheduled", "status of email"',
       ].join('\n'),
-      inputSchema: z.object({id: z.string().describe('Email ID, as returned by `plunk_send_email`.')}),
+      inputSchema: z.object({id: z.string().describe('Email ID, as returned by `emailmile_send_email`.')}),
       annotations: {readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true},
     },
     async ({id}) =>
@@ -190,13 +190,13 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
 
   register(
     ctx,
-    'plunk_reschedule_email',
+    'emailmile_reschedule_email',
     {
       title: 'Reschedule email',
       description: [
         '**Purpose:** Move a scheduled transactional email to another time before it goes out.',
         '',
-        '**NOT for:** Changing its content — cancel it with `plunk_cancel_email` and send a new one.',
+        '**NOT for:** Changing its content — cancel it with `emailmile_cancel_email` and send a new one.',
         '',
         '**Fails** once the email is sending, sent or cancelled.',
         '',
@@ -221,7 +221,7 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
 
   register(
     ctx,
-    'plunk_cancel_email',
+    'emailmile_cancel_email',
     {
       title: 'Cancel scheduled email',
       description: [
@@ -246,14 +246,14 @@ export function registerEmailTools(ctx: ToolContext, client: PlunkClient): void 
 
   register(
     ctx,
-    'plunk_verify_email',
+    'emailmile_verify_email',
     {
       title: 'Verify email address',
       description: [
         '**Purpose:** Check whether an email address is deliverable before adding or sending to it.',
         'Checks syntax, disposable-domain lists, and MX records, and suggests a correction for likely typos.',
         '',
-        '**NOT for:** Checking whether someone is already a contact (use `plunk_list_contacts`).',
+        '**NOT for:** Checking whether someone is already a contact (use `emailmile_list_contacts`).',
         'This sends nothing and creates nothing.',
         '',
         '**Returns:** `valid`, `isDisposable`, `hasMxRecords`, an optional `suggestedEmail`, and reasons.',

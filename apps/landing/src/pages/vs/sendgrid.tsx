@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: 'Campaigns, workflows and segments come with every account. SendGrid sells marketing as a separate product and keeps automation for its Advanced plan.',
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want to start sending today without a configuration project',
     'Your volume changes and you do not want a monthly commitment',
     'You want campaigns and automation without a second product',

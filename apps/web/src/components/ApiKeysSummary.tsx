@@ -30,7 +30,7 @@ export function ApiKeysSummary({project}: {project: ProjectRecord}) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>API keys</CardTitle>
-            <CardDescription>Use these keys to integrate with Plunk</CardDescription>
+            <CardDescription>Use these keys to integrate with Emailmile</CardDescription>
           </div>
           <Button asChild variant="outline" size="sm">
             <Link href="/settings?tab=general#api-keys">Manage API keys</Link>

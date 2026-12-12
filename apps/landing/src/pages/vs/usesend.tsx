@@ -5,7 +5,7 @@ import type {Comparison} from '../../components';
 import {BRAND} from '../../lib/brand';
 
 /**
- * useSend is the other open-source platform people find next to Plunk. Both
+ * useSend is the other open-source platform people find next to Emailmile. Both
  * are AGPL open source, so the page leads with what differs: automation,
  * segments and price. Their pricing was checked against usesend.com in
  * October 2026.
@@ -45,7 +45,7 @@ const comparison: Comparison = {
       copy: `${BRAND} charges $0.25 per 1,000 emails, transactional or marketing, with no monthly minimum. useSend charges $0.40 and $1 per 1,000.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want automated sequences triggered by product events',
     'You want segments that update themselves for campaigns and workflows',
     'You send marketing email and want it at the transactional price',

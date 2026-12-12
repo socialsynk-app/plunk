@@ -1,6 +1,6 @@
 ---
-name: Plunk
-description: The open-source email platform. Marketing site (www.useplunk.com).
+name: Emailmile
+description: The open-source email platform. Marketing site (www.emailmile.com).
 colors:
   ink: "#171717"
   ink-hover: "#262626"
@@ -86,7 +86,7 @@ components:
     rounded: "{rounded.card}"
 ---
 
-# Design System: Plunk
+# Design System: Emailmile
 
 ## Overview
 
@@ -125,7 +125,7 @@ A monochrome palette where weight and value do all the work.
 ### Named Rules
 **The No-Accent Rule.** The brand palette is black, neutral and white. A hue on screen must name a state; if it doesn't, it goes.
 
-**The Grayscale Guests Rule.** Third-party marks (customer logos, integrations) rest in grayscale at reduced opacity, and their colour is revealed only on hover. Plunk's page never takes on another brand's palette.
+**The Grayscale Guests Rule.** Third-party marks (customer logos, integrations) rest in grayscale at reduced opacity, and their colour is revealed only on hover. Emailmile's page never takes on another brand's palette.
 
 ## Typography
 

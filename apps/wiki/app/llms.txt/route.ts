@@ -36,9 +36,9 @@ export function GET() {
     .flatMap(sectionLines);
 
   const body = [
-    '# Plunk Documentation',
+    '# Emailmile Documentation',
     '',
-    '> Documentation for Plunk, an open-source email platform for developers: sending, contacts, campaigns and workflows, and the REST API.',
+    '> Documentation for Emailmile, an open-source email platform for developers: sending, contacts, campaigns and workflows, and the REST API.',
     '',
     `Every page is available as Markdown by appending \`.md\` to its path (for example, \`${WIKI_URI}/contacts.md\`), or by requesting the page URL with \`Accept: text/markdown\`. API reference pages render the OpenAPI operation, with parameters, request and response schemas and a sample curl, into the Markdown.`,
     '',

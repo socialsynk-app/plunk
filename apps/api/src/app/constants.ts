@@ -75,7 +75,7 @@ export const MTA_INJECT_INSECURE_TLS = process.env.MTA_INJECT_INSECURE_TLS === '
 // MTA admin API base (e.g. http://127.0.0.1:8000). Used to purge a cancelled campaign
 // or a disabled project's mail that the MTA already holds. Empty disables those calls.
 export const MTA_ADMIN_URL = validateEnv<string>('MTA_ADMIN_URL', '');
-export const DKIM_SELECTOR = validateEnv('DKIM_SELECTOR', 'plunk');
+export const DKIM_SELECTOR = validateEnv('DKIM_SELECTOR', 'emailmile');
 export const DKIM_PUBLIC_KEY = validateEnv('DKIM_PUBLIC_KEY', '');
 export const MTA_BOUNCE_MX = validateEnv('MTA_BOUNCE_MX', '');
 export const MTA_EGRESS_IPS = validateEnv('MTA_EGRESS_IPS', '');
@@ -83,10 +83,10 @@ export const MTA_SPF_INCLUDE = validateEnv('MTA_SPF_INCLUDE', '');
 export const MTA_INBOUND_MX = validateEnv('MTA_INBOUND_MX', '');
 
 // Custom MAIL FROM subdomain used to construct `<subdomain>.<your-domain>`
-// when a domain is added. Defaults to `plunk`. Override when `plunk.<your-domain>`
+// when a domain is added. Defaults to `emailmile`. Override when `emailmile.<your-domain>`
 // is already used for something else (e.g. a CDN), since the MAIL FROM hostname
 // needs MX + TXT records that can't coexist with a CNAME.
-export const MAIL_FROM_SUBDOMAIN = validateEnv('MAIL_FROM_SUBDOMAIN', '').trim() || 'plunk';
+export const MAIL_FROM_SUBDOMAIN = validateEnv('MAIL_FROM_SUBDOMAIN', '').trim() || 'emailmile';
 
 // Email Processing Rate Limit (optional override)
 // If not set, will automatically fetch from AWS SES account quota
@@ -122,7 +122,7 @@ export const TRANSACTIONAL_WORKER_CONCURRENCY = process.env.TRANSACTIONAL_WORKER
 // mail server keeps the email PENDING between attempts.
 export const EMAIL_SEND_ATTEMPTS = process.env.EMAIL_SEND_ATTEMPTS ? Number(process.env.EMAIL_SEND_ATTEMPTS) : 8;
 
-// Secret for open/click tracking tokens on transports Plunk tracks itself.
+// Secret for open/click tracking tokens on transports Emailmile tracks itself.
 // Falls back to JWT_SECRET. Changing it breaks tracking links in mail already sent.
 export const TRACKING_SECRET = process.env.TRACKING_SECRET || process.env.JWT_SECRET || '';
 
@@ -180,9 +180,9 @@ export const SMTP_PORT_SUBMISSION = Number(validateEnv('PORT_SUBMISSION', '587')
 export const SMTP_ENABLED =
   process.env.SMTP_ENABLED === 'true' || (SMTP_DOMAIN !== 'localhost' && NODE_ENV !== 'development');
 
-export const PLUNK_API_KEY = validateEnv('PLUNK_API_KEY', '');
-export const PLUNK_FROM_ADDRESS = validateEnv('PLUNK_FROM_ADDRESS', '');
-export const PLUNK_ENABLED = PLUNK_API_KEY !== '' && PLUNK_FROM_ADDRESS !== '';
+export const EMAILMILE_API_KEY = process.env.EMAILMILE_API_KEY || process.env.PLUNK_API_KEY || '';
+export const EMAILMILE_FROM_ADDRESS = process.env.EMAILMILE_FROM_ADDRESS || process.env.PLUNK_FROM_ADDRESS || '';
+export const EMAILMILE_ENABLED = EMAILMILE_API_KEY !== '' && EMAILMILE_FROM_ADDRESS !== '';
 
 // Security (optional)
 // Controls whether projects are automatically disabled when bounce/complaint rate thresholds are exceeded

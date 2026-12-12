@@ -3,7 +3,7 @@ import {EmailSourceType, EmailStatus, TrackingMode} from '@plunk/db';
 import {toPrismaJson} from '@plunk/types';
 import signale from 'signale';
 
-import {DASHBOARD_URI, LANDING_URI, STRIPE_ENABLED} from '../app/constants.js';
+import {DASHBOARD_URI} from '../app/constants.js';
 import {prisma} from '../database/prisma.js';
 import {ConflictError, ErrorCode, HttpException, NotFound} from '../exceptions/index.js';
 import {createTranslatorSync, detectCustomHtmlPatterns, renderTemplate} from '@plunk/shared';
@@ -312,7 +312,7 @@ export class EmailService {
     // If custom recipient email is provided, store it in headers for later use
     const emailHeaders = params.headers ? {...params.headers} : {};
     if (params.recipientEmail) {
-      emailHeaders['X-Plunk-Recipient-Override'] = params.recipientEmail;
+      emailHeaders['X-Emailmile-Recipient-Override'] = params.recipientEmail;
     }
 
     const email = await prisma.email.create({
@@ -706,7 +706,7 @@ export class EmailService {
   }
 
   /**
-   * Add the unsubscribe footer and, when billing is enabled, the Plunk badge for free-tier projects
+   * Add the unsubscribe footer. Neither plan adds an Emailmile mark to the message.
    */
   public static compile({
     content,
@@ -763,41 +763,7 @@ export class EmailService {
         })()
       : '';
 
-    // No subscription means free tier, which carries the badge
-    const badgeHtml =
-      STRIPE_ENABLED && project.subscription === null
-        ? `<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
-          <tbody>
-            <tr>
-              <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-                <div class="mj-column-per-100 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                  <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                    <tbody>
-                      <tr>
-                        <td align="center" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                          <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                            <tbody>
-                              <tr>
-                                <td style="width:180px;">
-                                  <a href="${LANDING_URI}?ref=badge" target="_blank">
-                                    <img alt="Powered by Plunk" height="auto" src="https://cdn.useplunk.com/badge.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="180" />
-                                  </a>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>`
-        : '';
-
-    const footerHtml = `${unsubscribeHtml}${badgeHtml}`;
+    const footerHtml = unsubscribeHtml;
 
     if (html.includes('</body>')) {
       html = html.replace('</body>', `${footerHtml}</body>`);

@@ -23,9 +23,9 @@ export default async function handler(
 
   const {email} = result.data;
 
-  const secretKey = process.env.PLUNK_API_KEY;
+  const secretKey = process.env.EMAILMILE_API_KEY || process.env.PLUNK_API_KEY;
   if (!secretKey) {
-    console.error('PLUNK_API_KEY is not configured');
+    console.error('EMAILMILE_API_KEY is not configured');
     return res.status(500).json({error: 'Service configuration error'});
   }
 
@@ -42,7 +42,7 @@ export default async function handler(
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('Plunk API error:', data);
+      console.error('Emailmile API error:', data);
       return res.status(response.status).json({error: data.error?.message || 'Verification failed'});
     }
 

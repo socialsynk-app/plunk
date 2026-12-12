@@ -282,7 +282,7 @@ describe('buildEmailHeaders', () => {
         customHeaders: {'List-Unsubscribe': '<https://acme.test/unsub?c=123>'},
       });
 
-      // Plunk must not assert one-click for a URL the caller never claimed
+      // Emailmile must not assert one-click for a URL the caller never claimed
       // supports an unattended POST.
       expect(headers['List-Unsubscribe']).toBe('<https://acme.test/unsub?c=123>');
       expect(headers).not.toHaveProperty('List-Unsubscribe-Post');
@@ -327,8 +327,8 @@ describe('buildEmailHeaders', () => {
       expect(headers).not.toHaveProperty('List-Unsubscribe');
     });
 
-    it('lets a headless send opt in to list management Plunk cannot detect', () => {
-      // A HEADLESS body pointing at the sender's own opt-out page: no Plunk link
+    it('lets a headless send opt in to list management Emailmile cannot detect', () => {
+      // A HEADLESS body pointing at the sender's own opt-out page: no Emailmile link
       // in the body, so no default pair — the caller's headers supply it.
       const headers = buildEmailHeaders({
         emailClass: 'headless',
@@ -404,7 +404,7 @@ describe('buildEmailHeaders with a sender one-click URL', () => {
     expect(headers.Precedence).toBe('bulk');
   });
 
-  it('takes precedence over a Plunk list-management link in a headless body', () => {
+  it('takes precedence over an Emailmile list-management link in a headless body', () => {
     const headers = buildEmailHeaders({
       emailClass: 'headless',
       hasListManagementLink: true,
@@ -414,7 +414,7 @@ describe('buildEmailHeaders with a sender one-click URL', () => {
     expect(headers['List-Unsubscribe']).toBe(`<${url}>`);
   });
 
-  it("keeps Plunk's URL for a marketing send with a marked link", () => {
+  it("keeps Emailmile's URL for a marketing send with a marked link", () => {
     const headers = buildEmailHeaders({
       emailClass: 'marketing',
       senderUnsubscribeUrl: url,

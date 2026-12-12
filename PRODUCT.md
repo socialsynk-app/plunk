@@ -6,7 +6,7 @@ product
 
 ## Users
 
-Developer-founders and indie hackers building SaaS products. They use Plunk to handle
+Developer-founders and indie hackers building SaaS products. They use Emailmile to handle
 transactional email, marketing campaigns, and workflow automation without the complexity of
 Mailchimp or Customer.io. They are technically fluent: they read API docs, they know what a
 webhook is, they do not need "email marketing" explained to them.
@@ -19,7 +19,7 @@ Context: professional environment, desktop-first, task-focused. They are usually
 
 ## Product Purpose
 
-Plunk is an email platform that unifies transactional sending, marketing campaigns,
+Emailmile is an email platform that unifies transactional sending, marketing campaigns,
 and automation, on mail servers we run. $0.25 per 1,000 emails, no contact limits. Success looks like a
 developer getting from signup to a first sent email without reading documentation, and never
 needing a support ticket to understand what a screen is asking of them.

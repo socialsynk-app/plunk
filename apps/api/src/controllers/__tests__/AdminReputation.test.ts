@@ -12,7 +12,7 @@ import {AdminReputation} from '../AdminReputation.js';
 
 vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
-  return {...actual, PLUNK_ENABLED: false, ADMIN_REQUIRE_2FA: false, MTA_CONTROL_URL: ''};
+  return {...actual, EMAILMILE_ENABLED: false, ADMIN_REQUIRE_2FA: false, MTA_CONTROL_URL: ''};
 });
 
 const prisma = getPrismaClient();

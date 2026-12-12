@@ -296,14 +296,14 @@ export default function EmailHeadersPage() {
   return (
     <>
       <NextSeo
-        title="Email Headers Analyzer | Parse & Debug Email Headers | Plunk"
+        title="Email Headers Analyzer | Parse & Debug Email Headers | Emailmile"
         description="Free email headers analyzer. Paste raw email headers and get a parsed breakdown of SPF, DKIM, and DMARC results, routing hops, and authentication chain. No sign-up required."
-        canonical="https://www.useplunk.com/tools/email-headers"
+        canonical="https://emailmile.com/tools/email-headers"
         openGraph={{
-          title: 'Email Headers Analyzer | Parse & Debug Email Headers | Plunk',
+          title: 'Email Headers Analyzer | Parse & Debug Email Headers | Emailmile',
           description: 'Paste raw email headers and instantly see SPF/DKIM/DMARC results, routing hops, and authentication chain. Free, no sign-up.',
-          url: 'https://www.useplunk.com/tools/email-headers',
-          images: [{url: 'https://www.useplunk.com/api/og?title=Email+Headers+Analyzer&tag=Tool', alt: 'Plunk Email Headers Analyzer', width: 1200, height: 630}],
+          url: 'https://emailmile.com/tools/email-headers',
+          images: [{url: 'https://emailmile.com/api/og?title=Email+Headers+Analyzer&tag=Tool', alt: 'Emailmile Email Headers Analyzer', width: 1200, height: 630}],
         }}
       />
 
@@ -484,7 +484,7 @@ export default function EmailHeadersPage() {
           <FeatureCTA
             title={'Never debug deliverability again.'}
             body={
-              'Plunk sets up authentication correctly from day one and gives you the analytics to catch deliverability issues before your users do.'
+              'Emailmile sets up authentication correctly from day one and gives you the analytics to catch deliverability issues before your users do.'
             }
             secondary={{href: '/tools/dkim-checker', label: 'Check DKIM record'}}
           />

@@ -39,9 +39,9 @@ export function Header(props: ComponentProps<'header'>) {
       )}
     >
       <div className="flex h-14 items-center gap-4 px-4 md:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="Plunk documentation home">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="Emailmile documentation home">
           <Logo className="size-7" />
-          <span className="font-display text-[17px] font-bold tracking-[-0.02em] text-ink">Plunk</span>
+          <span className="font-display text-[17px] font-bold tracking-[-0.02em] text-ink">Emailmile</span>
           <span className="text-[15px] font-medium text-slate-text">Docs</span>
         </Link>
 
@@ -59,7 +59,7 @@ export function Header(props: ComponentProps<'header'>) {
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Plunk on GitHub, 5,000+ stars"
+            aria-label="Emailmile on GitHub, 5,000+ stars"
             className="inline-flex items-center gap-2 text-[14px] font-medium text-graphite transition-colors hover:text-ink"
           >
             <GitHubMark className="size-4" />

@@ -10,28 +10,28 @@ export default function PrivacyPolicy() {
       path={'/privacy'}
       title={'Privacy Policy'}
       description={
-        'How Plunk handles personal data about its customers, website visitors and the people who contact us.'
+        'How Emailmile handles personal data about its customers, website visitors and the people who contact us.'
       }
       lastUpdated={'2026-11-26'}
     >
       <LegalSection id={'scope'} number={1} title={'Who we are and what this policy covers'}>
         <p>
           The controller responsible for the processing described here is {ENTITY.name}, registered in Belgium under
-          enterprise number {ENTITY.enterpriseNumber}, with business address {ENTITY.address}, trading as Plunk
-          (“Plunk”, “we”, “us”). For any question about your personal data, email{' '}
+          enterprise number {ENTITY.enterpriseNumber}, with business address {ENTITY.address}, trading as Emailmile
+          (“Emailmile”, “we”, “us”). For any question about your personal data, email{' '}
           <a href={`mailto:${ENTITY.email}`}>{ENTITY.email}</a>.
         </p>
         <p>This policy covers personal data about:</p>
         <ul>
-          <li>people who create or use a Plunk account, including members invited to a project;</li>
+          <li>people who create or use an Emailmile account, including members invited to a project;</li>
           <li>visitors to our website and dashboard;</li>
           <li>people who contact us; and</li>
-          <li>recipients of email sent through Plunk, for the limited processing described in section 7.</li>
+          <li>recipients of email sent through Emailmile, for the limited processing described in section 7.</li>
         </ul>
         <p>
-          It does not cover the personal data our customers store and send with Plunk, such as their contact lists. For
+          It does not cover the personal data our customers store and send with Emailmile, such as their contact lists. For
           that data the customer is the controller and we act as their processor under our{' '}
-          <Link href={'/dpa'}>Data Processing Agreement</Link>. If you received an email sent with Plunk, the sender is
+          <Link href={'/dpa'}>Data Processing Agreement</Link>. If you received an email sent with Emailmile, the sender is
           the one to ask about it.
         </p>
       </LegalSection>
@@ -157,7 +157,7 @@ export default function PrivacyPolicy() {
             ['Google and GitHub', 'Sign-in, only if you choose it', 'Independent controllers', 'United States'],
           ]}
         />
-        <p>We send our own service and marketing emails with Plunk itself.</p>
+        <p>We send our own service and marketing emails with Emailmile itself.</p>
         <p>
           We may also disclose personal data to professional advisers such as our accountant and lawyers, who are bound
           by confidentiality; to authorities when the law requires it; and to a successor if our business is
@@ -206,7 +206,7 @@ export default function PrivacyPolicy() {
         />
       </LegalSection>
 
-      <LegalSection id={'email-recipients'} number={7} title={'Recipients of email sent through Plunk'}>
+      <LegalSection id={'email-recipients'} number={7} title={'Recipients of email sent through Emailmile'}>
         <p>
           Our customers decide who they email and what they send, and are responsible for it. If you no longer want
           their emails, use the unsubscribe link in the email or contact the sender.
@@ -268,7 +268,7 @@ export default function PrivacyPolicy() {
 
       <LegalSection id={'children'} number={11} title={'Children'}>
         <p>
-          Plunk is not intended for anyone under 18. We do not knowingly collect their personal data. If you believe a
+          Emailmile is not intended for anyone under 18. We do not knowingly collect their personal data. If you believe a
           minor has created an account, contact us and we will delete it.
         </p>
       </LegalSection>

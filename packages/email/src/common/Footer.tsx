@@ -6,11 +6,11 @@ interface FooterProps {
   landingUrl?: string;
 }
 
-export function Footer({projectId, landingUrl = 'https://www.useplunk.com'}: FooterProps) {
+export function Footer({projectId, landingUrl = 'https://emailmile.com'}: FooterProps) {
   return (
     <Section className="border-t border-gray-100 bg-gray-50 px-8 py-8">
       <Text className="mb-4 mt-0 text-center text-xs leading-relaxed text-gray-600">
-        This email was sent by Plunk. .
+        This email was sent by Emailmile. .
       </Text>
       {projectId && (
         <Text className="mb-4 mt-0 text-center text-xs leading-relaxed text-gray-400">
@@ -19,7 +19,7 @@ export function Footer({projectId, landingUrl = 'https://www.useplunk.com'}: Foo
       )}
       <Text className="mb-0 mt-0 text-center text-xs leading-relaxed text-gray-500">
         <Link href={landingUrl} className="text-gray-500 no-underline hover:text-gray-700">
-          Plunk
+          Emailmile
         </Link>
         {' • '}
         <Link href={`${landingUrl}/privacy`} className="text-gray-500 no-underline hover:text-gray-700">

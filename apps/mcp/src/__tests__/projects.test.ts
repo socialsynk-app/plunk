@@ -8,10 +8,10 @@ import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/clien
 import {createMcpHandler} from '@modelcontextprotocol/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import type {PlunkMcpConfig} from '../config.js';
+import type {EmailmileMcpConfig} from '../config.js';
 import {buildServer} from '../server.js';
 
-const multiConfig: PlunkMcpConfig = {
+const multiConfig: EmailmileMcpConfig = {
   apiUrl: 'https://api.example.com',
   readOnly: false,
   projects: {
@@ -20,7 +20,7 @@ const multiConfig: PlunkMcpConfig = {
   },
 };
 
-async function connect(config: PlunkMcpConfig = multiConfig) {
+async function connect(config: EmailmileMcpConfig = multiConfig) {
   const handler = createMcpHandler(() => buildServer(config));
 
   const transport = new StreamableHTTPClientTransport(new URL('http://test.local/mcp'), {
@@ -120,12 +120,12 @@ describe('tool schemas', () => {
     });
 
     const {tools} = await client.listTools();
-    const listCampaigns = tools.find((t) => t.name === 'plunk_list_campaigns');
+    const listCampaigns = tools.find((t) => t.name === 'emailmile_list_campaigns');
     const properties = (listCampaigns?.inputSchema as {properties?: Record<string, unknown>}).properties ?? {};
 
     expect(Object.keys(properties)).not.toContain('project');
 
-    await client.callTool({name: 'plunk_list_campaigns', arguments: {}});
+    await client.callTool({name: 'emailmile_list_campaigns', arguments: {}});
     expect(calls[0]?.key).toBe('sk_acme');
 
     await close();
@@ -148,8 +148,8 @@ describe('routing', () => {
     const calls = mockApi();
     const {client, close} = await connect();
 
-    await client.callTool({name: 'plunk_list_campaigns', arguments: {project: 'beta'}});
-    await client.callTool({name: 'plunk_list_campaigns', arguments: {project: 'acme'}});
+    await client.callTool({name: 'emailmile_list_campaigns', arguments: {project: 'beta'}});
+    await client.callTool({name: 'emailmile_list_campaigns', arguments: {project: 'acme'}});
 
     expect(calls.map((c) => c.key)).toEqual(['sk_beta', 'sk_acme']);
 
@@ -161,9 +161,9 @@ describe('routing', () => {
     const {client, close} = await connect();
 
     await Promise.all([
-      client.callTool({name: 'plunk_list_campaigns', arguments: {project: 'acme', search: 'a'}}),
-      client.callTool({name: 'plunk_list_campaigns', arguments: {project: 'beta', search: 'b'}}),
-      client.callTool({name: 'plunk_list_campaigns', arguments: {project: 'acme', search: 'c'}}),
+      client.callTool({name: 'emailmile_list_campaigns', arguments: {project: 'acme', search: 'a'}}),
+      client.callTool({name: 'emailmile_list_campaigns', arguments: {project: 'beta', search: 'b'}}),
+      client.callTool({name: 'emailmile_list_campaigns', arguments: {project: 'acme', search: 'c'}}),
     ]);
 
     for (const call of calls) {
@@ -175,12 +175,12 @@ describe('routing', () => {
   });
 
   it('does not forward the project argument to the API', async () => {
-    // plunk_create_segment posts its whole input as the request body.
+    // emailmile_create_segment posts its whole input as the request body.
     const calls = mockApi(() => json({id: 'seg-1'}));
     const {client, close} = await connect();
 
     await client.callTool({
-      name: 'plunk_create_segment',
+      name: 'emailmile_create_segment',
       arguments: {project: 'acme', name: 'VIPs', type: 'STATIC'},
     });
 
@@ -194,7 +194,7 @@ describe('routing', () => {
     const calls = mockApi(() => json([{id: 'd-1', domain: 'example.com', verified: true}]));
     const {client, close} = await connect();
 
-    const result = await client.callTool({name: 'plunk_list_domains', arguments: {project: 'beta'}});
+    const result = await client.callTool({name: 'emailmile_list_domains', arguments: {project: 'beta'}});
 
     expect(result.isError).toBeFalsy();
     expect(calls[0]?.key).toBe('sk_beta');
@@ -207,7 +207,7 @@ describe('routing', () => {
     const {client, close} = await connect();
 
     await client.callTool({
-      name: 'plunk_track_event',
+      name: 'emailmile_track_event',
       arguments: {project: 'beta', email: 'ada@example.com', event: 'signed-up'},
     });
 
@@ -222,10 +222,10 @@ describe('routing', () => {
     const {client, close} = await connect();
 
     const missing = await client
-      .callTool({name: 'plunk_list_campaigns', arguments: {}})
+      .callTool({name: 'emailmile_list_campaigns', arguments: {}})
       .catch((error: unknown) => ({isError: true, error}));
     const unknown = await client
-      .callTool({name: 'plunk_list_campaigns', arguments: {project: 'gamma'}})
+      .callTool({name: 'emailmile_list_campaigns', arguments: {project: 'gamma'}})
       .catch((error: unknown) => ({isError: true, error}));
 
     expect(missing.isError).toBe(true);
@@ -239,11 +239,11 @@ describe('routing', () => {
     mockApi(() => json({success: false, error: {code: 'INVALID_API_KEY', message: 'Invalid key'}}, 401));
     const {client, close} = await connect();
 
-    const result = await client.callTool({name: 'plunk_list_campaigns', arguments: {project: 'acme'}});
+    const result = await client.callTool({name: 'emailmile_list_campaigns', arguments: {project: 'acme'}});
     const text = (result.content as {text: string}[])[0]?.text ?? '';
 
     expect(result.isError).toBe(true);
-    expect(text).toContain('PLUNK_API_KEY_ACME');
+    expect(text).toContain('EMAILMILE_API_KEY_ACME');
 
     await close();
   });
@@ -264,14 +264,14 @@ describe('confirmation', () => {
           Accept: 'application/json, text/event-stream',
           'MCP-Protocol-Version': '2026-07-28',
           'Mcp-Method': 'tools/call',
-          'Mcp-Name': 'plunk_send_campaign',
+          'Mcp-Name': 'emailmile_send_campaign',
         },
         body: JSON.stringify({
           jsonrpc: '2.0',
           id: 1,
           method: 'tools/call',
           params: {
-            name: 'plunk_send_campaign',
+            name: 'emailmile_send_campaign',
             arguments: {project: 'beta', id: 'camp-1'},
             _meta: {
               'io.modelcontextprotocol/protocolVersion': '2026-07-28',

@@ -54,7 +54,7 @@ export default function EmailDeliverability() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/email-deliverability"
+      canonical="https://emailmile.com/guides/email-deliverability"
       cta={'Land in the inbox, not in spam.'}
       figure={
         <SnippetTile align={'bleed-right'} className={'min-h-[26rem] py-10'}>

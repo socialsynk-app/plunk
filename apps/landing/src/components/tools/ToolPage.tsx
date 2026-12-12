@@ -134,7 +134,7 @@ export function ToolHero({
 /**
  * The tool's input, as a white card on a pale tile: the same material as the
  * product snippets elsewhere on the site, so the tool reads as a piece of
- * Plunk rather than a form.
+ * Emailmile rather than a form.
  */
 export function ToolPanel({children}: {children: React.ReactNode}) {
   return (

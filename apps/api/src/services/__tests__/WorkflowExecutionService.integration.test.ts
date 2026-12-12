@@ -1100,7 +1100,7 @@ describe('WorkflowExecutionService - Integration Tests', () => {
           status: WorkflowExecutionStatus.RUNNING,
           currentStepId: triggerStep!.id,
           context: toPrismaJson({
-            subject: 'Welcome to Plunk!',
+            subject: 'Welcome to Emailmile!',
             from: 'team@plunk.com',
           }),
         },

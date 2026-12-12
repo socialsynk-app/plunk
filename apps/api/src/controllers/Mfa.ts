@@ -95,7 +95,7 @@ export class Mfa {
   @CatchAsync
   public async startTotp(req: Request, res: Response, _next: NextFunction) {
     if (!TWO_FACTOR_ENABLED) {
-      throw new BadRequest('Two-factor authentication is not available on this Plunk instance');
+      throw new BadRequest('Two-factor authentication is not available on this Emailmile instance');
     }
 
     const {password} = UserSchemas.mfaTotpStart.parse(req.body);
@@ -118,7 +118,7 @@ export class Mfa {
   @CatchAsync
   public async verifyTotp(req: Request, res: Response, _next: NextFunction) {
     if (!TWO_FACTOR_ENABLED) {
-      throw new BadRequest('Two-factor authentication is not available on this Plunk instance');
+      throw new BadRequest('Two-factor authentication is not available on this Emailmile instance');
     }
 
     const {code} = UserSchemas.mfaTotpVerify.parse(req.body);

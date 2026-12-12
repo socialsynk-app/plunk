@@ -5,9 +5,9 @@ import { hasMarkdownVariant } from './content/markdown-slugs';
 import { LANDING_URI } from './lib/constants';
 
 // Self-hosted installs serve this same site under their own domain. Only the official
-// deployment may be indexed, otherwise every install competes with useplunk.com in search.
+// deployment may be indexed, otherwise every install competes with emailmile.com in search.
 // Compared by hostname on purpose: the full-URL placeholder is rewritten at container startup.
-const OFFICIAL_HOSTNAMES = new Set(['www.useplunk.com', 'useplunk.com']);
+const OFFICIAL_HOSTNAMES = new Set(['www.emailmile.com', 'emailmile.com']);
 const INDEXABLE = OFFICIAL_HOSTNAMES.has(new URL(LANDING_URI).hostname);
 
 function withRobots(response: NextResponse, noindex = false): NextResponse {

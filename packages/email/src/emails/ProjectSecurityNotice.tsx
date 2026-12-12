@@ -59,8 +59,8 @@ export function ProjectSecurityNoticeEmail(props: ProjectSecurityNoticeEmailProp
   const {
     event = 'api-key-created',
     expiring = [],
-    settingsUrl = 'https://next-app.useplunk.com/settings',
-    landingUrl = 'https://www.useplunk.com',
+    settingsUrl = 'https://emailmile.com/settings',
+    landingUrl = 'https://emailmile.com',
   } = props;
   const {heading, body} = copy({
     projectName: 'My project',

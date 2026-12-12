@@ -23,8 +23,8 @@ export function BillingLimitWarningEmail({
   limit = 10000,
   percentage = 85,
   sourceType = 'Transactional',
-  dashboardUrl = 'https://next-app.useplunk.com',
-  landingUrl = 'https://www.useplunk.com',
+  dashboardUrl = 'https://emailmile.com',
+  landingUrl = 'https://emailmile.com',
 }: BillingLimitWarningEmailProps) {
   const percentageRounded = Math.round(percentage);
   const remaining = limit - usage;

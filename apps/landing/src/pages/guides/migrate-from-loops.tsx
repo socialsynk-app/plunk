@@ -25,14 +25,14 @@ import {
 
 const faqs: FAQ[] = [
   {
-    question: 'How do Loops mailing lists map to Plunk?',
+    question: 'How do Loops mailing lists map to Emailmile?',
     answer:
-      'Plunk has no mailing lists. Export each list from Loops with a filter, add a column such as list to the CSV, and build a segment on that field. The segment can be a campaign audience or a workflow trigger.',
+      'Emailmile has no mailing lists. Export each list from Loops with a filter, add a column such as list to the CSV, and build a segment on that field. The segment can be a campaign audience or a workflow trigger.',
   },
   {
     question: 'Can I export my Loops email designs as HTML?',
     answer:
-      'Not directly. Loops’ API returns an email’s content as LMX, its own markup, not HTML. The practical route is to send yourself each email from Loops, copy the design into Plunk’s editor, and swap the tags for Liquid variables.',
+      'Not directly. Loops’ API returns an email’s content as LMX, its own markup, not HTML. The practical route is to send yourself each email from Loops, copy the design into Emailmile’s editor, and swap the tags for Liquid variables.',
   },
   {
     question: 'What happens to contacts Loops suppressed after bounces or complaints?',
@@ -42,7 +42,7 @@ const faqs: FAQ[] = [
   {
     question: 'Is pricing different after the move?',
     answer:
-      'Yes. Loops plans are sized by contacts. Plunk stores contacts for free and charges $0.25 per 1,000 emails sent, with a free plan for up to 3,000 emails a month.',
+      'Yes. Loops plans are sized by contacts. Emailmile stores contacts for free and charges $0.25 per 1,000 emails sent, with a free plan for up to 3,000 emails a month.',
   },
 ];
 
@@ -50,21 +50,21 @@ export default function MigrateFromLoops() {
   return (
     <GuideLayout
       slug={'migrate-from-loops'}
-      title="How to Migrate from Loops to Plunk"
+      title="How to Migrate from Loops to Emailmile"
       heading={'Migrate from Loops'}
-      description="A step-by-step guide to moving from Loops to Plunk: domain, contacts and properties, transactional emails, events and workflows, and webhooks."
+      description="A step-by-step guide to moving from Loops to Emailmile: domain, contacts and properties, transactional emails, events and workflows, and webhooks."
       lead={
-        'Loops and Plunk work the same way: contacts with properties, events that start workflows, and transactional emails sent from templates. Moving means importing the contact CSV, recreating emails, and pointing your event and send calls at Plunk.'
+        'Loops and Emailmile work the same way: contacts with properties, events that start workflows, and transactional emails sent from templates. Moving means importing the contact CSV, recreating emails, and pointing your event and send calls at Emailmile.'
       }
       lastUpdated="2026-10-17"
       readTime="8 min"
-      canonical="https://www.useplunk.com/guides/migrate-from-loops"
+      canonical="https://emailmile.com/guides/migrate-from-loops"
       faqs={faqs}
       cta={'Move from Loops at your own pace.'}
     >
       <GuideSection id={'overview'} title={'What moves, and what you rebuild'}>
         <GuideTable
-          head={['From Loops', 'In Plunk', 'How']}
+          head={['From Loops', 'In Emailmile', 'How']}
           rows={[
             ['Sending domain', 'Domain', 'New DNS records, alongside Loops’'],
             ['Contacts and properties', 'Contacts and custom fields', 'CSV import, subscription status included'],
@@ -86,7 +86,7 @@ export default function MigrateFromLoops() {
         <p>
           In Loops, open your audience, use the <strong>•••</strong> menu next to the filter box and choose{' '}
           <strong>Download</strong>. The CSV has one column per contact property, including <code>email</code> and{' '}
-          <code>subscribed</code>, which Plunk reads as they are. No renaming is needed for those two.
+          <code>subscribed</code>, which Emailmile reads as they are. No renaming is needed for those two.
         </p>
         <p>
           Custom properties come along as custom fields, lowercased: <code>firstName</code> becomes{' '}
@@ -104,12 +104,12 @@ export default function MigrateFromLoops() {
       <GuideSection id={'templates'} title={'3. Recreate your emails'}>
         <p>
           Loops can export an email’s content only as LMX, its own markup, through{' '}
-          <code>GET /api/v1/email-messages/{'{id}'}</code>. There is no HTML export, so recreate each design in Plunk’s
+          <code>GET /api/v1/email-messages/{'{id}'}</code>. There is no HTML export, so recreate each design in Emailmile’s
           editor and change the tags:
         </p>
         <GuideTable
           mono
-          head={['Loops', 'Plunk']}
+          head={['Loops', 'Emailmile']}
           rows={[
             ['{firstName} or {contact.firstName}', '{{firstname}}'],
             ['{DATA_VARIABLE:orderId} or {data.orderId}', '{{orderId}}'],
@@ -117,7 +117,7 @@ export default function MigrateFromLoops() {
           ]}
         />
         <p>
-          In Loops, a transactional email’s subject, sender and reply-to live in the email itself. Plunk templates hold
+          In Loops, a transactional email’s subject, sender and reply-to live in the email itself. Emailmile templates hold
           them too, as defaults the send request can override.
         </p>
       </GuideSection>
@@ -126,12 +126,12 @@ export default function MigrateFromLoops() {
         <p>Transactional sends map almost field for field:</p>
         <GuideTable
           mono
-          head={['Loops /api/v1/transactional', 'Plunk /v1/send', 'Notes']}
+          head={['Loops /api/v1/transactional', 'Emailmile /v1/send', 'Notes']}
           rows={[
-            ['transactionalId', 'template', 'The Plunk template’s ID'],
+            ['transactionalId', 'template', 'The Emailmile template’s ID'],
             ['email', 'to', 'A string, {name, email} or an array'],
             ['dataVariables', 'data', ''],
-            ['addToAudience', 'subscribed', 'Every recipient becomes a Plunk contact; subscribed: true also opts them in'],
+            ['addToAudience', 'subscribed', 'Every recipient becomes an Emailmile contact; subscribed: true also opts them in'],
             ['attachments[] {filename, contentType, data}', 'attachments[] {filename, contentType, content}', 'Enabled for everyone, no support request'],
             ['Idempotency-Key header', 'Idempotency-Key header', 'Kept for 24 hours'],
           ]}
@@ -152,9 +152,9 @@ export default function MigrateFromLoops() {
 });`}
         />
         <GuideCode
-          title={'After: Plunk'}
+          title={'After: Emailmile'}
           code={plunkSend(`{
-    template: 'YOUR_PLUNK_TEMPLATE_ID',
+    template: 'YOUR_EMAILMILE_TEMPLATE_ID',
     to: 'ana@acme.com',
     data: {orderId: '3980'},
   }`)}
@@ -162,7 +162,7 @@ export default function MigrateFromLoops() {
         <p>Events move the same way:</p>
         <GuideTable
           mono
-          head={['Loops /api/v1/events/send', 'Plunk /v1/track']}
+          head={['Loops /api/v1/events/send', 'Emailmile /v1/track']}
           rows={[
             ['email', 'email'],
             ['eventName', 'event'],
@@ -176,16 +176,16 @@ export default function MigrateFromLoops() {
           track endpoint accepts your public key, so it can run in the browser.
         </p>
         <p>
-          If you used Loops’ SMTP server, note that it expects a JSON body naming a transactional email. Plunk’s SMTP
-          server takes ordinary email instead: host <code>next-smtp.useplunk.com</code>, port 587, username{' '}
-          <code>plunk</code> and your secret key as the password.
+          If you used Loops’ SMTP server, note that it expects a JSON body naming a transactional email. Emailmile’s SMTP
+          server takes ordinary email instead: host <code>smtp.emailmile.com</code>, port 587, username{' '}
+          <code>emailmile</code> and your secret key as the password.
         </p>
       </GuideSection>
 
       <GuideSection id={'workflows'} title={'5. Rebuild workflows'}>
         <p>
           Loops returns a workflow’s structure from <code>GET /api/v1/workflows/{'{id}'}</code>, one node at a time, so
-          it can serve as a checklist, but there is no import. Rebuild each one in Plunk: the trigger becomes an event,
+          it can serve as a checklist, but there is no import. Rebuild each one in Emailmile: the trigger becomes an event,
           segment entry or schedule trigger, and the emails, delays and branches become steps.
         </p>
       </GuideSection>

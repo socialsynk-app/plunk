@@ -1,6 +1,6 @@
 ---
 name: Product Issues
-about: Use this template for bugs and issues on Plunk
+about: Use this template for bugs and issues on Emailmile
 title: ''
 labels: bug
 assignees: ''

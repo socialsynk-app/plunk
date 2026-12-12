@@ -21,7 +21,7 @@ import {NextSeo} from 'next-seo';
 
 /**
  * Every tool @plunk/mcp registers, grouped the way the dashboard is. Names drop
- * the plunk_ prefix; the intro says so once rather than the chips repeating it
+ * the emailmile_ prefix; the intro says so once rather than the chips repeating it
  * forty-five times. Read and write are kept apart because read-only mode
  * registers the read tools and nothing else.
  */
@@ -106,7 +106,7 @@ const exchange: AgentExchangeCopy = {
 
 const faqs: FAQ[] = [
   {
-    question: 'Which clients does the Plunk MCP server work with?',
+    question: 'Which clients does the Emailmile MCP server work with?',
     answer:
       'Any client that speaks the Model Context Protocol. Claude Code, Claude Desktop and Cursor are the common ones, and the setup is the same npx command or mcp.json block for all of them.',
   },
@@ -118,7 +118,7 @@ const faqs: FAQ[] = [
   {
     question: 'How do I stop an agent writing to my project at all?',
     answer:
-      'Set PLUNK_READ_ONLY=true. The twenty-six mutating tools are then never registered with the client, so they cannot be invoked even by name. The agent is left with sixteen read tools.',
+      'Set EMAILMILE_READ_ONLY=true. The twenty-six mutating tools are then never registered with the client, so they cannot be invoked even by name. The agent is left with sixteen read tools.',
   },
 ];
 
@@ -128,7 +128,7 @@ const clients = [
     label: 'Claude Code',
     language: 'bash',
     title: 'Terminal',
-    code: 'claude mcp add plunk --env PLUNK_API_KEY=sk_your_key -- npx -y @plunk/mcp',
+    code: 'claude mcp add emailmile --env EMAILMILE_API_KEY=sk_your_key -- npx -y @plunk/mcp',
   },
   {
     id: 'claude-desktop',
@@ -137,11 +137,11 @@ const clients = [
     title: 'mcp.json',
     code: `{
   "mcpServers": {
-    "plunk": {
+    "emailmile": {
       "command": "npx",
       "args": ["-y", "@plunk/mcp"],
       "env": {
-        "PLUNK_API_KEY": "sk_your_key"
+        "EMAILMILE_API_KEY": "sk_your_key"
       }
     }
   }
@@ -171,7 +171,7 @@ const guardrails: Claim[] = [
 ];
 
 const guardrailExtras: ChecklistItem[] = [
-  {title: 'Read-only mode', description: 'PLUNK_READ_ONLY=true registers only the sixteen read tools.'},
+  {title: 'Read-only mode', description: 'EMAILMILE_READ_ONLY=true registers only the sixteen read tools.'},
   {title: 'The account stays put', description: 'Billing, keys and domains need a dashboard session.'},
 ];
 
@@ -181,18 +181,18 @@ export default function MCPFeature() {
   return (
     <>
       <NextSeo
-        title="MCP Server - Connect Plunk to Claude, Cursor & AI Agents | Plunk"
-        description="The official Plunk MCP server lets Claude, Cursor, and any MCP client send email, manage contacts, run campaigns, and build workflows in your project."
-        canonical="https://www.useplunk.com/features/mcp"
+        title="MCP Server - Connect Emailmile to Claude, Cursor & AI Agents | Emailmile"
+        description="The official Emailmile MCP server lets Claude, Cursor, and any MCP client send email, manage contacts, run campaigns, and build workflows in your project."
+        canonical="https://emailmile.com/features/mcp"
         openGraph={{
-          title: 'MCP Server - Plunk for AI Agents | Plunk',
+          title: 'MCP Server - Emailmile for AI Agents | Emailmile',
           description:
-            'Connect Plunk to Claude, Cursor, and any MCP client. 45 tools for email, contacts, campaigns, segments, and workflows, with read-only mode and send confirmations built in.',
-          url: 'https://www.useplunk.com/features/mcp',
+            'Connect Emailmile to Claude, Cursor, and any MCP client. 45 tools for email, contacts, campaigns, segments, and workflows, with read-only mode and send confirmations built in.',
+          url: 'https://emailmile.com/features/mcp',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=MCP+Server&tag=Feature',
-              alt: 'Plunk MCP Server',
+              url: 'https://emailmile.com/api/og?title=MCP+Server&tag=Feature',
+              alt: 'Emailmile MCP Server',
               width: 1200,
               height: 630,
             },
@@ -223,7 +223,7 @@ export default function MCPFeature() {
         <FeatureSection
           title={'What your agent can do'}
           intro={
-            'Forty-five tools, grouped the way the dashboard is. Each is prefixed plunk_ in your client. Read-only mode registers the read column and nothing else.'
+            'Forty-five tools, grouped the way the dashboard is. Each is prefixed emailmile_ in your client. Read-only mode registers the read column and nothing else.'
           }
         >
           <ToolGroups groups={toolGroups} writeNote={'off in read-only mode'} />

@@ -1,6 +1,6 @@
 ---
 title: Sync unsubscribes to your database
-description: Mirror Plunk's subscription state into your own user table using a workflow + webhook
+description: Mirror Emailmile's subscription state into your own user table using a workflow + webhook
 icon: RefreshCw
 ---
 
@@ -20,7 +20,7 @@ A public HTTPS endpoint that verifies a shared secret and updates the user row. 
 
 ```ts
 app.post('/plunk/unsubscribes', async (req, res) => {
-  if (req.header('authorization') !== `Bearer ${process.env.PLUNK_WEBHOOK_SECRET}`) {
+  if (req.header('authorization') !== `Bearer ${process.env.EMAILMILE_WEBHOOK_SECRET}`) {
     return res.status(401).end();
   }
 
@@ -68,7 +68,7 @@ Build a second workflow with the same shape, triggered by `contact.subscribed`. 
 If your product is the source of truth (a user toggles their email preference in your settings UI), call `PATCH /contacts/:id` from your backend:
 
 ```bash
-curl -X PATCH https://next-api.useplunk.com/contacts/cnt_abc \
+curl -X PATCH https://emailmile.com/contacts/cnt_abc \
   -H "Authorization: Bearer sk_your_secret_key" \
   -d '{"subscribed": false}'
 ```

@@ -55,7 +55,7 @@ const comparison: ComparisonRow[] = [
   {feature: 'Works with mail clients', plunk: true, competitor: false},
   {feature: 'Open and click tracking', plunk: true, competitor: true},
   {feature: 'Attachments', plunk: true, competitor: true},
-  {feature: 'Plunk templates', plunk: false, competitor: true},
+  {feature: 'Emailmile templates', plunk: false, competitor: true},
   {feature: 'Triggers workflows', plunk: false, competitor: true},
 ];
 
@@ -63,7 +63,7 @@ const faqs: FAQ[] = [
   {
     question: 'Should I use SMTP or the API?',
     answer:
-      'Use SMTP when something already sends mail and you do not want to change it, or when a person is sending from a mail client. Use the API when you want Plunk templates or want the send to trigger a workflow.',
+      'Use SMTP when something already sends mail and you do not want to change it, or when a person is sending from a mail client. Use the API when you want Emailmile templates or want the send to trigger a workflow.',
   },
   {
     question: 'Do SMTP sends get tracked?',
@@ -77,7 +77,7 @@ const faqs: FAQ[] = [
   {
     question: 'Can I send from any address?',
     answer:
-      'Only from domains you have verified on your project. Plunk checks the sending domain before accepting the message.',
+      'Only from domains you have verified on your project. Emailmile checks the sending domain before accepting the message.',
   },
 ];
 
@@ -85,18 +85,18 @@ export default function SMTPFeature() {
   return (
     <>
       <NextSeo
-        title="SMTP Server - Send Emails via SMTP or API | Plunk"
-        description="Use Plunk's SMTP server with any email client or application. TLS encryption, the same delivery infrastructure as the API, and full tracking."
-        canonical="https://www.useplunk.com/features/smtp"
+        title="SMTP Server - Send Emails via SMTP or API | Emailmile"
+        description="Use Emailmile's SMTP server with any email client or application. TLS encryption, the same delivery infrastructure as the API, and full tracking."
+        canonical="https://emailmile.com/features/smtp"
         openGraph={{
-          title: 'SMTP Server - Send Emails via SMTP or API | Plunk',
+          title: 'SMTP Server - Send Emails via SMTP or API | Emailmile',
           description:
-            "Use Plunk's SMTP server with any email client or application. TLS encryption, the same delivery infrastructure as the API, and full tracking.",
-          url: 'https://www.useplunk.com/features/smtp',
+            "Use Emailmile's SMTP server with any email client or application. TLS encryption, the same delivery infrastructure as the API, and full tracking.",
+          url: 'https://emailmile.com/features/smtp',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=SMTP+Server&tag=Feature',
-              alt: 'Plunk SMTP Server',
+              url: 'https://emailmile.com/api/og?title=SMTP+Server&tag=Feature',
+              alt: 'Emailmile SMTP Server',
               width: 1200,
               height: 630,
             },
@@ -115,7 +115,7 @@ export default function SMTPFeature() {
               or API. Your call.
             </>
           }
-          subtitle={'Point any existing client or framework at Plunk. Same domains, same tracking, same price.'}
+          subtitle={'Point any existing client or framework at Emailmile. Same domains, same tracking, same price.'}
           docsHref={`${WIKI_URI}/verifying-domains`}
           docsLabel={'SMTP docs'}
           artifact={<SmtpSnippet />}
@@ -129,7 +129,7 @@ export default function SMTPFeature() {
 
         <FAQSection faqs={faqs} schemaId={'faq-smtp'} />
 
-        <FeatureCTA title={'Point your app at Plunk.'} />
+        <FeatureCTA title={'Point your app at Emailmile.'} />
 
         <MoreFeatures current={'/features/smtp'} />
       </main>

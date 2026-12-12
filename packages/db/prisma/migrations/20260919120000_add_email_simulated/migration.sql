@@ -1,8 +1,8 @@
--- Mail sent to the SES mailbox simulator (`@simulator.amazonses.com`) must not move Plunk's
+-- Mail sent to the SES mailbox simulator (`@simulator.amazonses.com`) must not move Emailmile's
 -- security rates. AWS excludes simulator mail from its own bounce rates, complaint rates,
 -- sending quotas, reputation metrics and Virtual Deliverability Manager, so a deliberate
 -- `bounce@simulator.amazonses.com` test costs the sender nothing with AWS -- but it was
--- landing in both the numerator and the denominator of Plunk's rates, where enough tests
+-- landing in both the numerator and the denominator of Emailmile's rates, where enough tests
 -- could raise a warning or auto-disable the project.
 --
 -- The flag lives on the email rather than being derived from the recipient at query time.
@@ -28,7 +28,7 @@
 --   SET "simulated" = true
 --   FROM "contacts" c
 --   WHERE c."id" = e."contactId"
---     AND COALESCE(e."headers" ->> 'X-Plunk-Recipient-Override', c."email")
+--     AND COALESCE(e."headers" ->> 'X-Emailmile-Recipient-Override', c."email")
 --           LIKE '%@simulator.amazonses.com';
 --
 -- No lock_timeout here on purpose, matching the surrounding migrations. The container

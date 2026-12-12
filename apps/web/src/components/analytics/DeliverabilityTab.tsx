@@ -70,7 +70,7 @@ export function DeliverabilityTab({filters}: {filters: AnalyticsFilters}) {
           <Panel
             key={def.key}
             title={`${def.label} ${series.data?.granularity === 'hour' ? 'by hour' : 'by day'}`}
-            description={`Plunk warns at ${formatRate(def.thresholds!.warning)} and can disable the project at ${formatRate(
+            description={`Emailmile warns at ${formatRate(def.thresholds!.warning)} and can disable the project at ${formatRate(
               def.thresholds!.critical,
             )}, measured over 7 days.`}
           >

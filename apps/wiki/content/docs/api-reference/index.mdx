@@ -3,7 +3,7 @@ title: Introduction
 description: Base URL, authentication, response format, pagination and rate limits
 ---
 
-The Plunk API is JSON over HTTPS. Every request goes to one base URL and authenticates with one of your project's two keys.
+The Emailmile API is JSON over HTTPS. Every request goes to one base URL and authenticates with one of your project's two keys.
 
 ```text title="Base URL"
 {{API_URL}}
@@ -14,7 +14,7 @@ The Plunk API is JSON over HTTPS. Every request goes to one base URL and authent
 Send your key as a bearer token in the `Authorization` header:
 
 ```http
-Authorization: Bearer sk_plunk_your_secret_key
+Authorization: Bearer sk_emailmile_your_secret_key
 ```
 
 | Key    | Prefix | Works with                    | Use it from         |
@@ -32,7 +32,7 @@ The project is derived from the key, so requests never carry a project ID. A pro
 
 ```bash
 curl {{API_URL}}/v1/send \
-  -H "Authorization: Bearer $PLUNK_SECRET_KEY" \
+  -H "Authorization: Bearer $EMAILMILE_SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{"to": "user@example.com", "subject": "Hello", "body": "<p>Your message here</p>"}'
 ```
@@ -46,7 +46,7 @@ async function sendEmail(to: string, subject: string, body: string) {
   const response = await fetch('{{API_URL}}/v1/send', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${process.env.PLUNK_SECRET_KEY}`,
+      Authorization: `Bearer ${process.env.EMAILMILE_SECRET_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({to, subject, body}),
@@ -71,7 +71,7 @@ import requests
 def send_email(to, subject, body):
     response = requests.post(
         "{{API_URL}}/v1/send",
-        headers={"Authorization": f"Bearer {os.environ['PLUNK_SECRET_KEY']}"},
+        headers={"Authorization": f"Bearer {os.environ['EMAILMILE_SECRET_KEY']}"},
         json={"to": to, "subject": subject, "body": body},
     )
     data = response.json()

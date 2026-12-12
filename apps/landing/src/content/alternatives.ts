@@ -31,13 +31,13 @@ export interface Tool {
   category: string;
   bestFor: string;
   pricing: string;
-  /** Company based in the EU, or for Plunk, data hosted in the EU. */
+  /** Company based in the EU, or for Emailmile, data hosted in the EU. */
   eu?: boolean;
 }
 
 export const TOOLS: Record<ToolKey, Tool> = {
   'plunk': {
-    name: 'Plunk',
+    name: 'Emailmile',
     category: 'Open-source email platform',
     bestFor: 'Transactional email, campaigns and workflows on one contact list, open source and hosted in the EU.',
     pricing: '$0.25 per 1,000 emails, unlimited contacts',
@@ -168,7 +168,7 @@ export interface AlternativesPage {
   intro: string;
   /** Why people look elsewhere, three short reasons. */
   reasons: {title: string; copy: string}[];
-  /** Plunk first, then the rest, best fit first. */
+  /** Emailmile first, then the rest, best fit first. */
   picks: ToolKey[];
   faqs: {question: string; answer: string}[];
 }
@@ -194,17 +194,17 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to Resend?',
         answer:
-          'For transactional and marketing email on one bill with unlimited contacts, Plunk. For transactional email only, Postmark. For another open-source option on Amazon SES, useSend. For the lowest raw price, Amazon SES itself.',
+          'For transactional and marketing email on one bill with unlimited contacts, Emailmile. For transactional email only, Postmark. For another open-source option on Amazon SES, useSend. For the lowest raw price, Amazon SES itself.',
       },
       {
         question: 'Is there an open-source alternative to Resend?',
         answer:
-          'Plunk and useSend are both open source under AGPL-3.0. Plunk also includes campaigns, workflows and segments.',
+          'Emailmile and useSend are both open source under AGPL-3.0. Emailmile also includes campaigns, workflows and segments.',
       },
       {
         question: 'Is there a European alternative to Resend?',
         answer:
-          'Plunk Cloud stores contacts and email history in Germany and includes a DPA. Brevo and Mailjet are EU companies, focused more on marketing than on a developer API.',
+          'Emailmile Cloud stores contacts and email history in Germany and includes a DPA. Brevo and Mailjet are EU companies, focused more on marketing than on a developer API.',
       },
     ],
   },
@@ -223,12 +223,12 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to SendGrid?',
         answer:
-          'For transactional and marketing email together at $0.25 per 1,000 emails, Plunk. For transactional email only, Postmark or Resend. For high volume with validation tools, Mailgun. For the lowest raw price, Amazon SES.',
+          'For transactional and marketing email together at $0.25 per 1,000 emails, Emailmile. For transactional email only, Postmark or Resend. For high volume with validation tools, Mailgun. For the lowest raw price, Amazon SES.',
       },
       {
         question: 'Is there a free alternative to SendGrid?',
         answer:
-          'Plunk has a free plan with 3,000 emails a month and is open source. Resend and Brevo also have free tiers.',
+          'Emailmile has a free plan with 3,000 emails a month and is open source. Resend and Brevo also have free tiers.',
       },
       {
         question: 'How hard is it to move off SendGrid?',
@@ -255,16 +255,16 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to Mailgun?',
         answer:
-          'For transactional and marketing email together at $0.25 per 1,000 emails, Plunk. For transactional email only, Postmark or Resend. For a similar volume-focused API, SendGrid. For the lowest raw price, Amazon SES.',
+          'For transactional and marketing email together at $0.25 per 1,000 emails, Emailmile. For transactional email only, Postmark or Resend. For a similar volume-focused API, SendGrid. For the lowest raw price, Amazon SES.',
       },
       {
         question: 'Is there a free alternative to Mailgun?',
-        answer: 'Plunk has a free plan with 3,000 emails a month and is open source. Resend also has a free tier.',
+        answer: 'Emailmile has a free plan with 3,000 emails a month and is open source. Resend also has a free tier.',
       },
       {
         question: 'Is there a European alternative to Mailgun?',
         answer:
-          'Plunk Cloud stores contacts and email history in Germany and includes a DPA. Mailgun itself offers an EU region; Brevo and Mailjet are EU companies focused more on marketing.',
+          'Emailmile Cloud stores contacts and email history in Germany and includes a DPA. Mailgun itself offers an EU region; Brevo and Mailjet are EU companies focused more on marketing.',
       },
     ],
   },
@@ -286,16 +286,16 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to Mailchimp?',
         answer:
-          'For product teams that send transactional and marketing email, Plunk. For newsletters on a budget, MailerLite. For creators, Kit. For an all-in-one suite with a CRM, Brevo.',
+          'For product teams that send transactional and marketing email, Emailmile. For newsletters on a budget, MailerLite. For creators, Kit. For an all-in-one suite with a CRM, Brevo.',
       },
       {
         question: 'Is there a Mailchimp alternative that is not priced per contact?',
         answer:
-          'Plunk charges per email with unlimited contacts. Brevo also prices by email volume rather than list size.',
+          'Emailmile charges per email with unlimited contacts. Brevo also prices by email volume rather than list size.',
       },
       {
         question: 'Is there a European alternative to Mailchimp?',
-        answer: 'Plunk Cloud stores data in Germany. Brevo and MailerLite are EU-based marketing tools.',
+        answer: 'Emailmile Cloud stores data in Germany. Brevo and MailerLite are EU-based marketing tools.',
       },
     ],
   },
@@ -313,17 +313,17 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to Loops?',
         answer:
-          'For the same mix of transactional, campaigns and workflows priced per email, Plunk. For multi-channel journeys, Customer.io. For marketing and automation for small teams, Bento.',
+          'For the same mix of transactional, campaigns and workflows priced per email, Emailmile. For multi-channel journeys, Customer.io. For marketing and automation for small teams, Bento.',
       },
       {
         question: 'Is there a cheaper alternative to Loops?',
         answer:
-          'If you have a large list and send to it occasionally, per-email pricing usually costs less. Plunk charges $0.25 per 1,000 emails with unlimited contacts.',
+          'If you have a large list and send to it occasionally, per-email pricing usually costs less. Emailmile charges $0.25 per 1,000 emails with unlimited contacts.',
       },
       {
         question: 'Is there an open-source alternative to Loops?',
         answer:
-          'Plunk is open source under AGPL-3.0 and covers the same ground: transactional email, campaigns and workflows.',
+          'Emailmile is open source under AGPL-3.0 and covers the same ground: transactional email, campaigns and workflows.',
       },
     ],
   },
@@ -345,16 +345,16 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to Postmark?',
         answer:
-          'For transactional email plus campaigns and workflows, Plunk. For a developer-first transactional API, Resend. For high volume, Mailgun. For the lowest raw price, Amazon SES.',
+          'For transactional email plus campaigns and workflows, Emailmile. For a developer-first transactional API, Resend. For high volume, Mailgun. For the lowest raw price, Amazon SES.',
       },
       {
         question: 'Is there a cheaper alternative to Postmark?',
         answer:
-          'Plunk charges $0.25 per 1,000 emails with no monthly plan, so low and uneven volumes cost less. At very high volume, Amazon SES is cheapest if you build the rest yourself.',
+          'Emailmile charges $0.25 per 1,000 emails with no monthly plan, so low and uneven volumes cost less. At very high volume, Amazon SES is cheapest if you build the rest yourself.',
       },
       {
         question: 'Is there an open-source alternative to Postmark?',
-        answer: 'Plunk and useSend are open source under AGPL-3.0, and both send through Amazon SES.',
+        answer: 'Emailmile and useSend are open source under AGPL-3.0, and both send through Amazon SES.',
       },
     ],
   },
@@ -373,16 +373,16 @@ export const ALTERNATIVES: AlternativesPage[] = [
       {
         question: 'What is the best alternative to Customer.io?',
         answer:
-          'For event-triggered email workflows at $0.25 per 1,000 emails, Plunk. For SaaS marketing in a polished tool, Loops. For small teams, Bento. If you need a CRM, ActiveCampaign.',
+          'For event-triggered email workflows at $0.25 per 1,000 emails, Emailmile. For SaaS marketing in a polished tool, Loops. For small teams, Bento. If you need a CRM, ActiveCampaign.',
       },
       {
         question: 'Is there a cheaper alternative to Customer.io?',
         answer:
-          'If email is your only channel, Plunk covers event-triggered workflows, segments, campaigns and transactional email, billed per email with unlimited contacts.',
+          'If email is your only channel, Emailmile covers event-triggered workflows, segments, campaigns and transactional email, billed per email with unlimited contacts.',
       },
       {
         question: 'Is there an open-source alternative to Customer.io?',
-        answer: 'Plunk is open source under AGPL-3.0, with event-triggered workflows, delays, conditions and webhooks.',
+        answer: 'Emailmile is open source under AGPL-3.0, with event-triggered workflows, delays, conditions and webhooks.',
       },
     ],
   },

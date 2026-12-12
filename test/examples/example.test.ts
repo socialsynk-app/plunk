@@ -1,7 +1,7 @@
 /**
  * Example Test File
  *
- * This file demonstrates common testing patterns used in the Plunk V2 codebase.
+ * This file demonstrates common testing patterns used in the Emailmile V2 codebase.
  * Use this as a reference when writing new tests.
  */
 
@@ -30,7 +30,7 @@ describe('Example Tests - Common Patterns', () => {
       // Arrange: Set up test data
       const campaignData = {
         name: 'Welcome Campaign',
-        subject: 'Welcome to Plunk!',
+        subject: 'Welcome to Emailmile!',
         body: '<p>Thanks for signing up</p>',
         from: 'hello@example.com',
       };

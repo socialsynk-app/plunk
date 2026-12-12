@@ -44,7 +44,7 @@ const CAUSES: Record<DeliverabilityCause, CauseCopy> = {
     fix: (
       <>
         The receiving server couldn’t confirm the email came from your domain. Send from a domain that’s verified in
-        Plunk and check its records under{' '}
+        Emailmile and check its records under{' '}
         <Link href="/settings?tab=domains" className={linkClass}>
           Domains
         </Link>
@@ -75,7 +75,7 @@ const CAUSES: Record<DeliverabilityCause, CauseCopy> = {
   },
   invalid_address: {
     label: 'Address doesn’t exist',
-    fix: 'Plunk unsubscribes a contact after its first hard bounce. If there are many, check where the addresses come from, such as a signup form without validation or an imported list.',
+    fix: 'Emailmile unsubscribes a contact after its first hard bounce. If there are many, check where the addresses come from, such as a signup form without validation or an imported list.',
     informational: true,
   },
   suppressed: {

@@ -1,14 +1,14 @@
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 import {FILTER_HELP, filterCondition} from '../schemas.js';
 
 import {errorResult, jsonResult, register, runTool, type ToolContext} from './shared.js';
 
-export function registerSegmentTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerSegmentTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_list_segments',
+    'emailmile_list_segments',
     {
       title: 'List segments',
       description: [
@@ -37,7 +37,7 @@ export function registerSegmentTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_create_segment',
+    'emailmile_create_segment',
     {
       title: 'Create segment',
       description: [

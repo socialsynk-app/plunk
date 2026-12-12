@@ -34,7 +34,7 @@ export default function EmailMarketingBestPractices() {
       }
       lastUpdated="2025-12-20"
       readTime="10 min"
-      canonical="https://www.useplunk.com/guides/email-marketing-best-practices"
+      canonical="https://emailmile.com/guides/email-marketing-best-practices"
       cta={'Campaigns your subscribers asked for.'}
       figure={
         <SnippetTile align={'bleed-right'} className={'min-h-[26rem] py-10'}>
@@ -92,7 +92,7 @@ export default function EmailMarketingBestPractices() {
             {title: 'Hide the terms', body: 'Be clear about what you send and how often before someone signs up.'},
           ]}
         />
-        <InfoBox type={'success'} title={'Double opt-in in Plunk'}>
+        <InfoBox type={'success'} title={'Double opt-in in Emailmile'}>
           <p>
             Create the contact as unsubscribed and send a confirmation email with the <code>{'{{subscribeUrl}}'}</code>{' '}
             link. One click subscribes them and fires an event you can start a welcome workflow from.

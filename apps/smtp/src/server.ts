@@ -276,7 +276,7 @@ async function handleAuth(
   callback: (err: Error | null | undefined, response?: SMTPServerAuthenticationResponse) => void,
 ): Promise<void> {
   try {
-    if (auth.username?.toLowerCase() !== 'plunk') {
+    if (auth.username?.toLowerCase() !== 'emailmile') {
       return callback(withResponseCode(new Error('Invalid username'), 535));
     }
 
@@ -480,7 +480,7 @@ function createSMTPServer(options: {secure: boolean; port: number; key?: Buffer;
     onMailFrom: handleMailFrom,
     onRcptTo: handleRcptTo,
     onData: handleData,
-    banner: 'Plunk SMTP Relay',
+    banner: 'Emailmile SMTP Relay',
     size: MAX_ATTACHMENT_SIZE_MB * 1024 * 1024,
     authOptional: false,
   };
@@ -539,7 +539,7 @@ function validateEnvironment(): void {
 }
 
 async function main(): Promise<void> {
-  signale.info('Starting Plunk SMTP Relay...');
+  signale.info('Starting Emailmile SMTP Relay...');
 
   validateEnvironment();
 

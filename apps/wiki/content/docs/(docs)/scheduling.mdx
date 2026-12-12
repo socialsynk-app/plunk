@@ -12,7 +12,7 @@ import {Tab, Tabs} from 'fumadocs-ui/components/tabs';
 <Tab value="cURL">
 
 ```bash
-curl -X POST https://next-api.useplunk.com/v1/send \
+curl -X POST https://emailmile.com/v1/send \
   -H "Authorization: Bearer sk_your_secret_key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -27,7 +27,7 @@ curl -X POST https://next-api.useplunk.com/v1/send \
 <Tab value="Node.js">
 
 ```javascript
-await fetch('https://next-api.useplunk.com/v1/send', {
+await fetch('https://emailmile.com/v1/send', {
   method: 'POST',
   headers: {
     Authorization: 'Bearer sk_your_secret_key',
@@ -49,7 +49,7 @@ await fetch('https://next-api.useplunk.com/v1/send', {
 import requests
 
 requests.post(
-    "https://next-api.useplunk.com/v1/send",
+    "https://emailmile.com/v1/send",
     headers={"Authorization": "Bearer sk_your_secret_key"},
     json={
         "to": "ana@acme.com",
@@ -90,9 +90,9 @@ The response reports each recipient as `scheduled`, with the email ID you need t
 
 ## What is fixed, and what is checked at send time
 
-The email's subject, body and the `data` you sent are rendered when Plunk accepts the request, so what you scheduled is what goes out. Contact fields used in the template are filled in once more when it is sent, as for every email.
+The email's subject, body and the `data` you sent are rendered when Emailmile accepts the request, so what you scheduled is what goes out. Contact fields used in the template are filled in once more when it is sent, as for every email.
 
-When its time comes, Plunk checks again that it may still go out:
+When its time comes, Emailmile checks again that it may still go out:
 
 - A **marketing** template is not sent to a contact who unsubscribed while it waited. The email is cancelled instead.
 - If the project is **disabled**, its scheduled emails are cancelled, and re-enabling the project does not bring them back.
@@ -103,17 +103,17 @@ Until it goes out, a scheduled email can be changed with its ID.
 
 ```bash
 # Where is it?
-curl https://next-api.useplunk.com/emails/ac32f08e-c6b9-45d3-9824-a73dff1e3bbf \
+curl https://emailmile.com/emails/ac32f08e-c6b9-45d3-9824-a73dff1e3bbf \
   -H "Authorization: Bearer sk_your_secret_key"
 
 # Send it a day later instead
-curl -X PATCH https://next-api.useplunk.com/emails/ac32f08e-c6b9-45d3-9824-a73dff1e3bbf \
+curl -X PATCH https://emailmile.com/emails/ac32f08e-c6b9-45d3-9824-a73dff1e3bbf \
   -H "Authorization: Bearer sk_your_secret_key" \
   -H "Content-Type: application/json" \
   -d '{ "delivery": { "at": "2026-11-02T09:00:00Z" } }'
 
 # Don't send it at all
-curl -X POST https://next-api.useplunk.com/emails/ac32f08e-c6b9-45d3-9824-a73dff1e3bbf/cancel \
+curl -X POST https://emailmile.com/emails/ac32f08e-c6b9-45d3-9824-a73dff1e3bbf/cancel \
   -H "Authorization: Bearer sk_your_secret_key"
 ```
 

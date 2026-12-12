@@ -10,7 +10,7 @@ const DOT_GRID: React.CSSProperties = {
 };
 
 /**
- * The page shell for signing in and account setup: one centred column under the Plunk mark,
+ * The page shell for signing in and account setup: one centred column under the Emailmile mark,
  * no card, and an optional footer pinned to the bottom of the page (legal text).
  */
 export function AuthLayout({

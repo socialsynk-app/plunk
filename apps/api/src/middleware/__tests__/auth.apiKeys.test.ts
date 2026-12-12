@@ -57,12 +57,12 @@ describe('secret key authentication', () => {
   });
 
   it('rejects an unknown key', async () => {
-    const {error} = await run('sk_plunk_' + 'A'.repeat(49));
+    const {error} = await run('sk_emailmile_' + 'A'.repeat(49));
     expect(error?.code).toBe(401);
     expect(error?.errorCode).toBe(ErrorCode.INVALID_API_KEY);
   });
 
-  it('rejects a sk_plunk_ key with a bad checksum without a database lookup', async () => {
+  it('rejects a sk_emailmile_ key with a bad checksum without a database lookup', async () => {
     const project = await factories.createProject();
     const {key} = await factories.createApiKey({projectId: project.id});
     const tampered = key.slice(0, -1) + (key.endsWith('a') ? 'b' : 'a');

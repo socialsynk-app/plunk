@@ -6,7 +6,7 @@ icon: MailCheck
 
 Double opt-in adds a confirmation step between "user signs up" and "user starts getting marketing email." It's the standard way to avoid mailing typoed addresses, role accounts, and anyone who didn't actually consent.
 
-The trick is `{{subscribeUrl}}`: a per-contact link Plunk auto-injects into every send. Clicking it flips `subscribed` to `true` and fires a `contact.subscribed` event.
+The trick is `{{subscribeUrl}}`: a per-contact link Emailmile auto-injects into every send. Clicking it flips `subscribed` to `true` and fires a `contact.subscribed` event.
 
 ## Setup
 
@@ -37,14 +37,14 @@ import {Step, Steps} from 'fumadocs-ui/components/steps';
 
 ### Trigger the signup from your backend
 
-Two calls: create the contact unsubscribed with a secret key (`sk_plunk_*`), then track the event that fires the confirmation workflow with your public key (`pk_*`). `/v1/track` only accepts public keys. The secret key only needs `contacts: write`, so a [custom key](/api-keys#permissions) with just that is enough.
+Two calls: create the contact unsubscribed with a secret key (`sk_emailmile_*`), then track the event that fires the confirmation workflow with your public key (`pk_*`). `/v1/track` only accepts public keys. The secret key only needs `contacts: write`, so a [custom key](/api-keys#permissions) with just that is enough.
 
 ```bash
-curl https://next-api.useplunk.com/contacts \
-  -H "Authorization: Bearer sk_plunk_your_secret_key" \
+curl https://emailmile.com/contacts \
+  -H "Authorization: Bearer sk_emailmile_your_secret_key" \
   -d '{ "email": "ada@example.com", "subscribed": false, "data": { "firstName": "Ada" } }'
 
-curl https://next-api.useplunk.com/v1/track \
+curl https://emailmile.com/v1/track \
   -H "Authorization: Bearer pk_your_public_key" \
   -d '{ "event": "signup.pending", "email": "ada@example.com", "subscribed": false }'
 ```

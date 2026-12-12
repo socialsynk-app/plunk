@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. Resend’s platform is closed source.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You have a large contact list and send to it occasionally',
     'You want one price for transactional, marketing and automated email',
     'You want open-source code you can read and audit',

@@ -17,8 +17,8 @@ export function CardVerificationFailedEmail({
   projectName = 'My Project',
   projectId = 'proj_example123',
   variant = 'declined',
-  dashboardUrl = 'https://next-app.useplunk.com',
-  landingUrl = 'https://www.useplunk.com',
+  dashboardUrl = 'https://emailmile.com',
+  landingUrl = 'https://emailmile.com',
 }: CardVerificationFailedEmailProps) {
   return (
     <EmailLayout>
@@ -45,7 +45,7 @@ export function CardVerificationFailedEmail({
 
         <Text className="mb-8 mt-0 text-sm leading-relaxed text-gray-600">
           Some cards — most often prepaid, virtual, and single-use cards — allow a payment you approve yourself but
-          refuse recurring charges made later on your behalf. Because Plunk bills for usage at the end of each month,
+          refuse recurring charges made later on your behalf. Because Emailmile bills for usage at the end of each month,
           we need a card that accepts both.
         </Text>
 

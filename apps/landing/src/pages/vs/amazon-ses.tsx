@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `High-volume senders can get dedicated IPs, warmed up for them, with a named deliverability manager.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want contacts, campaigns and automation without building them',
     'You want bounces, complaints and unsubscribes handled for you',
     'You want delivery, contacts and campaigns managed for you',

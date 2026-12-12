@@ -12,17 +12,17 @@ export default function SendEmailIndex() {
   return (
     <>
       <NextSeo
-        title="Send Email from Your App: Framework Guides | Plunk"
+        title="Send Email from Your App: Framework Guides | Emailmile"
         description="Copy-paste examples for sending email from Next.js, Node.js, Python, Django, Laravel, Rails, Go and Supabase, with the API or over SMTP."
-        canonical="https://www.useplunk.com/send-email"
+        canonical="https://emailmile.com/send-email"
         openGraph={{
-          title: 'Send Email from Your App: Framework Guides | Plunk',
+          title: 'Send Email from Your App: Framework Guides | Emailmile',
           description:
             'Copy-paste examples for sending email from Next.js, Node.js, Python, Django, Laravel, Rails, Go and Supabase.',
-          url: 'https://www.useplunk.com/send-email',
+          url: 'https://emailmile.com/send-email',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Send+Email+from+Your+App&tag=Guide',
+              url: 'https://emailmile.com/api/og?title=Send+Email+from+Your+App&tag=Guide',
               alt: 'Send email from your app',
               width: 1200,
               height: 630,
@@ -43,7 +43,7 @@ export default function SendEmailIndex() {
             </>
           }
           subtitle={
-            'Plunk is one HTTPS endpoint and a standard SMTP server, so there is no SDK to install. Pick your framework for a copy-paste example.'
+            'Emailmile is one HTTPS endpoint and a standard SMTP server, so there is no SDK to install. Pick your framework for a copy-paste example.'
           }
           docsHref={`${WIKI_URI}/transactional-emails`}
           docsLabel={'API docs'}

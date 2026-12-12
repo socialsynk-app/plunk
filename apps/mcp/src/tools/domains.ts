@@ -11,7 +11,7 @@
 
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 
 import {jsonResult, register, runTool, type ToolContext} from './shared.js';
 
@@ -21,23 +21,23 @@ interface Domain {
   verified?: boolean;
 }
 
-export function registerDomainTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerDomainTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_list_domains',
+    'emailmile_list_domains',
     {
       title: 'List sender domains',
       description: [
         '**Purpose:** List the domains registered for the project and whether each one is verified.',
         'A `from` address is only accepted if its domain appears here **and** is verified.',
         '',
-        '**NOT for:** Checking whether a recipient address is deliverable — that is `plunk_verify_email`.',
+        '**NOT for:** Checking whether a recipient address is deliverable — that is `emailmile_verify_email`.',
         'This is about the addresses you can send *from*, not the ones you send *to*.',
         '',
         '**Returns:** The project domains, each with `id`, `domain` and `verified`.',
         '',
         '**When to use:**',
-        '- Before `plunk_send_email`, `plunk_create_campaign` or `plunk_create_template`, when you are',
+        '- Before `emailmile_send_email`, `emailmile_create_campaign` or `emailmile_create_template`, when you are',
         '  choosing or were given a `from` address — an unverified domain fails the send outright',
         '- The user asks what they can send from, or why a send was rejected',
         '',
@@ -58,7 +58,7 @@ export function registerDomainTools(ctx: ToolContext, client: PlunkClient): void
 
         const summary = verified.length
           ? `You can send from: ${verified.join(', ')}.`
-          : 'No verified domains. Every send will be rejected until a domain is verified in the Plunk dashboard.';
+          : 'No verified domains. Every send will be rejected until a domain is verified in the Emailmile dashboard.';
 
         return jsonResult(summary, domains);
       }),
@@ -66,7 +66,7 @@ export function registerDomainTools(ctx: ToolContext, client: PlunkClient): void
 
   register(
     ctx,
-    'plunk_check_domain',
+    'emailmile_check_domain',
     {
       title: 'Check domain verification',
       description: [
@@ -74,7 +74,7 @@ export function registerDomainTools(ctx: ToolContext, client: PlunkClient): void
         'return what is still outstanding.',
         '',
         '**NOT for:** Adding or removing a domain — those are dashboard operations and are not exposed',
-        'here. Point the user at Plunk → Settings → Domains for those.',
+        'here. Point the user at Emailmile → Settings → Domains for those.',
         '',
         '**Returns:** The current verification status for the domain.',
         '',
@@ -85,7 +85,7 @@ export function registerDomainTools(ctx: ToolContext, client: PlunkClient): void
         '**Key trigger phrases:** "check my DNS", "did the records propagate", "verify my domain now"',
       ].join('\n'),
       inputSchema: z.object({
-        id: z.string().describe('The domain ID, as returned by plunk_list_domains.'),
+        id: z.string().describe('The domain ID, as returned by emailmile_list_domains.'),
       }),
       annotations: {readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true},
     },

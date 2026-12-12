@@ -64,7 +64,7 @@ class TestDatabase {
 
   async initialize() {
     // setup.ts has already rewritten DATABASE_URL to include the per-worker DB name
-    // (e.g. plunk_test_w1, plunk_test_w2). We create that DB if missing, migrate it,
+    // (e.g. emailmile_test_w1, emailmile_test_w2). We create that DB if missing, migrate it,
     // then open the long-lived client we use for tests.
     const databaseUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
     if (!databaseUrl) {

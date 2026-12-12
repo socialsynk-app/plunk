@@ -1,7 +1,7 @@
 /**
- * Thin HTTP client for the Plunk API.
+ * Thin HTTP client for the Emailmile API.
  *
- * Its job beyond `fetch` is turning Plunk's error envelope into messages an
+ * Its job beyond `fetch` is turning Emailmile's error envelope into messages an
  * agent can act on. The API returns
  *   { success: false, error: { code, message, statusCode, requestId, errors? } }
  * and the field-level `errors[]` on a 422 is the part a model needs in order to
@@ -12,7 +12,7 @@ import {apiKeyVariable, publicKeyVariable} from './config.js';
 import type {ProjectCredentials} from './projects.js';
 
 /** Error carrying enough context for the agent to decide whether to retry. */
-export class PlunkApiError extends Error {
+export class EmailmileApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
@@ -21,7 +21,7 @@ export class PlunkApiError extends Error {
     readonly retryAfterSeconds?: number,
   ) {
     super(message);
-    this.name = 'PlunkApiError';
+    this.name = 'EmailmileApiError';
   }
 }
 
@@ -34,7 +34,7 @@ interface RequestOptions {
   usePublicKey?: boolean;
 }
 
-export class PlunkClient {
+export class EmailmileClient {
   /**
    * `credentials` is read on every request rather than once, so a single client
    * serves whichever project the current tool call targets.
@@ -61,7 +61,7 @@ export class PlunkClient {
     const key = usePublicKey ? project.publicKey : project.apiKey;
 
     if (!key) {
-      throw new PlunkApiError(
+      throw new EmailmileApiError(
         `This action needs a public key (pk_*). Set ${publicKeyVariable(project.name)} to enable it.`,
         400,
         'MISSING_PUBLIC_KEY',
@@ -81,9 +81,9 @@ export class PlunkClient {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch (cause) {
-      throw new PlunkApiError(
-        `Could not reach the Plunk API at ${this.apiUrl}. ` +
-          `Check PLUNK_API_URL is correct and the instance is reachable. (${(cause as Error).message})`,
+      throw new EmailmileApiError(
+        `Could not reach the Emailmile API at ${this.apiUrl}. ` +
+          `Check EMAILMILE_API_URL is correct and the instance is reachable. (${(cause as Error).message})`,
         0,
         'NETWORK_ERROR',
       );
@@ -110,7 +110,7 @@ export class PlunkClient {
   }
 }
 
-function toApiError(response: Response, payload: unknown, raw: string, project: ProjectCredentials): PlunkApiError {
+function toApiError(response: Response, payload: unknown, raw: string, project: ProjectCredentials): EmailmileApiError {
   const error = (payload as {error?: Record<string, unknown>} | undefined)?.error;
   const code = typeof error?.code === 'string' ? error.code : undefined;
 
@@ -135,7 +135,7 @@ function toApiError(response: Response, payload: unknown, raw: string, project: 
     const retryAfter = Number(response.headers.get('Retry-After'));
     const seconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined;
 
-    return new PlunkApiError(
+    return new EmailmileApiError(
       seconds
         ? `${message} Wait ${seconds}s before retrying — do not retry immediately.`
         : `${message} Back off before retrying.`,
@@ -146,7 +146,7 @@ function toApiError(response: Response, payload: unknown, raw: string, project: 
   }
 
   if (response.status === 401) {
-    return new PlunkApiError(
+    return new EmailmileApiError(
       `${message} Check that ${apiKeyVariable(project.name)} is a valid secret key (sk_*) for the intended project.`,
       401,
       code,
@@ -154,12 +154,12 @@ function toApiError(response: Response, payload: unknown, raw: string, project: 
   }
 
   if (response.status === 403 && code === 'PROJECT_DISABLED') {
-    return new PlunkApiError(
+    return new EmailmileApiError(
       `${message} Writes are blocked until the project is re-enabled; reads still work.`,
       403,
       code,
     );
   }
 
-  return new PlunkApiError(message, response.status, code);
+  return new EmailmileApiError(message, response.status, code);
 }

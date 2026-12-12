@@ -48,7 +48,7 @@ export function SwitchOffer({competitorName}: SwitchOfferProps) {
             'pointer-events-auto fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[25rem] sm:bottom-8 sm:right-8'
           }
           role="dialog"
-          aria-label={`Switch from ${competitorName} to Plunk offer`}
+          aria-label={`Switch from ${competitorName} to Emailmile offer`}
         >
           {/* Same material as the navbar menu: a hairline card with a soft
               shadow, a pale tile inside for the code, and the black button

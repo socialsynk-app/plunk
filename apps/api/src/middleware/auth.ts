@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import type {NextFunction, Request, Response} from 'express';
 import jsonwebtoken from 'jsonwebtoken';
 
-import {JWT_SECRET, PLUNK_ENABLED} from '../app/constants.js';
+import {JWT_SECRET, EMAILMILE_ENABLED} from '../app/constants.js';
 import {isAllowedOrigin} from '../app/origins.js';
 import {ErrorCode, HttpException, NotAllowed, NotAuthenticated} from '../exceptions/index.js';
 import {ApiKeyService} from '../services/ApiKeyService.js';
@@ -289,7 +289,7 @@ export const requireEmailVerified = async (req: Request, res: Response, next: Ne
     }
 
     // If platform email verification is disabled, skip check
-    if (!PLUNK_ENABLED) {
+    if (!EMAILMILE_ENABLED) {
       return next();
     }
 

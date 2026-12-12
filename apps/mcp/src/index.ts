@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Entry point for the Plunk MCP server: stdio by default, Streamable HTTP with
+ * Entry point for the Emailmile MCP server: stdio by default, Streamable HTTP with
  * `--http` (see `http.ts`).
  *
  * `serveStdio` owns the protocol-era decision: the same factory serves both the

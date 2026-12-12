@@ -62,10 +62,10 @@ describe('Webhooks - MTA inbound', () => {
     return captured;
   }
 
-  const auth = {'Authorization': 'Bearer test-mta-token', 'X-Plunk-Rcpt': 'support@inbox.plunk.test'};
+  const auth = {'Authorization': 'Bearer test-mta-token', 'X-Emailmile-Rcpt': 'support@inbox.plunk.test'};
 
   it('stores the message for the project that owns the recipient domain', async () => {
-    const captured = await post(Buffer.from(RAW), {...auth, 'X-Plunk-Mail-From': 'bounce@outside.test'});
+    const captured = await post(Buffer.from(RAW), {...auth, 'X-Emailmile-Mail-From': 'bounce@outside.test'});
     expect(captured.status).toBe(200);
     expect(captured.body).toEqual({success: true, stored: 1, unsubscribed: 0});
 
@@ -84,7 +84,7 @@ describe('Webhooks - MTA inbound', () => {
   });
 
   it('stores nothing for a domain no project has verified', async () => {
-    const captured = await post(Buffer.from(RAW), {...auth, 'X-Plunk-Rcpt': 'x@unknown.test'});
+    const captured = await post(Buffer.from(RAW), {...auth, 'X-Emailmile-Rcpt': 'x@unknown.test'});
     expect(captured.body).toEqual({success: true, stored: 0, unsubscribed: 0});
   });
 
@@ -109,7 +109,7 @@ describe('Webhooks - MTA inbound', () => {
     it('unsubscribes the contact of a signed address and stores no inbound mail', async () => {
       const {contact, email, rcpt} = await sentEmail();
 
-      const captured = await post(Buffer.from(RAW), {...auth, 'X-Plunk-Rcpt': rcpt.toUpperCase()});
+      const captured = await post(Buffer.from(RAW), {...auth, 'X-Emailmile-Rcpt': rcpt.toUpperCase()});
       expect(captured.body).toEqual({success: true, stored: 0, unsubscribed: 1});
 
       expect((await prisma.contact.findUniqueOrThrow({where: {id: contact.id}})).subscribed).toBe(false);
@@ -119,7 +119,7 @@ describe('Webhooks - MTA inbound', () => {
       expect(await prisma.email.count({where: {projectId, sourceType: EmailSourceType.INBOUND}})).toBe(0);
 
       // A second message for the same address changes nothing.
-      expect((await post(Buffer.from(RAW), {...auth, 'X-Plunk-Rcpt': rcpt})).body).toEqual({
+      expect((await post(Buffer.from(RAW), {...auth, 'X-Emailmile-Rcpt': rcpt})).body).toEqual({
         success: true,
         stored: 0,
         unsubscribed: 0,
@@ -131,7 +131,7 @@ describe('Webhooks - MTA inbound', () => {
       const {contact, rcpt} = await sentEmail();
       const forged = rcpt.replace(/\.[0-9a-f]{16}@/, '.0000000000000000@');
 
-      const captured = await post(Buffer.from(RAW), {...auth, 'X-Plunk-Rcpt': forged});
+      const captured = await post(Buffer.from(RAW), {...auth, 'X-Emailmile-Rcpt': forged});
       expect(captured.body).toEqual({success: true, stored: 0, unsubscribed: 0});
       expect((await prisma.contact.findUniqueOrThrow({where: {id: contact.id}})).subscribed).toBe(true);
       expect(await prisma.email.count({where: {projectId, sourceType: EmailSourceType.INBOUND}})).toBe(0);
@@ -140,7 +140,7 @@ describe('Webhooks - MTA inbound', () => {
     it('still stores the message for the other recipients', async () => {
       const {rcpt} = await sentEmail();
 
-      const captured = await post(Buffer.from(RAW), {...auth, 'X-Plunk-Rcpt': `${rcpt},support@inbox.plunk.test`});
+      const captured = await post(Buffer.from(RAW), {...auth, 'X-Emailmile-Rcpt': `${rcpt},support@inbox.plunk.test`});
       expect(captured.body).toEqual({success: true, stored: 1, unsubscribed: 1});
     });
   });

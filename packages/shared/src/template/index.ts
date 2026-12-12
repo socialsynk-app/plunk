@@ -163,7 +163,7 @@ export function compileTemplate(source: string): CompiledTemplate {
  * Render an email template.
  *
  * Templates are Liquid, so conditionals, loops and filters are available on top of the
- * `{{variable}}` and `{{variable ?? fallback}}` syntax Plunk has always supported:
+ * `{{variable}}` and `{{variable ?? fallback}}` syntax Emailmile has always supported:
  *
  *   renderTemplate('Hello {{name}}!', {name: 'World'})                  -> 'Hello World!'
  *   renderTemplate('Hello {{data.name}}!', {data: {name: 'World'}})     -> 'Hello World!'

@@ -149,7 +149,7 @@ export interface AnalyticsTopEvent {
   previousCount: number;
 }
 
-/** GET /analytics/events: custom events only, Plunk's own email.* and contact.* events are left out */
+/** GET /analytics/events: custom events only, Emailmile's own email.* and contact.* events are left out */
 export interface AnalyticsTopEvents {
   events: AnalyticsTopEvent[];
 }

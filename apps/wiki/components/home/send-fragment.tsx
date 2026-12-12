@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 
 // Same default as lib/remark-replace-env.mjs: the placeholder is rewritten at container startup.
-const API_URL = process.env.NEXT_PUBLIC_API_URI || 'https://next-api.useplunk.com';
+const API_URL = process.env.NEXT_PUBLIC_API_URI || 'https://emailmile.com';
 
 function Key({children}: {children: ReactNode}) {
   return <span className="text-ink">{children}</span>;

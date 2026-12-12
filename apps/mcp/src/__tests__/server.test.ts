@@ -1,6 +1,6 @@
 /**
  * Protocol-level tests: a real MCP client driven against the real server over
- * the SDK's in-process handler, with only the Plunk API mocked. This is what
+ * the SDK's in-process handler, with only the Emailmile API mocked. This is what
  * catches registration and guardrail regressions that unit tests would miss.
  */
 
@@ -8,16 +8,16 @@ import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/clien
 import {createMcpHandler} from '@modelcontextprotocol/server';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import type {PlunkMcpConfig} from '../config.js';
+import type {EmailmileMcpConfig} from '../config.js';
 import {buildServer} from '../server.js';
 
-const baseConfig: PlunkMcpConfig = {
+const baseConfig: EmailmileMcpConfig = {
   apiKey: 'sk_test',
   apiUrl: 'https://api.example.com',
   readOnly: false,
 };
 
-async function connect(config: PlunkMcpConfig) {
+async function connect(config: EmailmileMcpConfig) {
   const handler = createMcpHandler(() => buildServer(config));
 
   const transport = new StreamableHTTPClientTransport(new URL('http://test.local/mcp'), {
@@ -40,7 +40,7 @@ function mockApi(handler: (url: string, init?: RequestInit) => Response) {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
     const target = String(url instanceof Request ? url.url : url);
 
-    // Let the in-process MCP transport through untouched; only intercept Plunk.
+    // Let the in-process MCP transport through untouched; only intercept Emailmile.
     if (!target.startsWith('https://api.example.com')) {
       throw new Error(`unexpected fetch to ${target}`);
     }
@@ -71,10 +71,10 @@ describe('tool registration', () => {
     const {tools} = await client.listTools();
     const names = tools.map((t) => t.name);
 
-    expect(names).toContain('plunk_send_email');
-    expect(names).toContain('plunk_send_campaign');
-    expect(names).toContain('plunk_delete_contact');
-    expect(names).toContain('plunk_cancel_email');
+    expect(names).toContain('emailmile_send_email');
+    expect(names).toContain('emailmile_send_campaign');
+    expect(names).toContain('emailmile_delete_contact');
+    expect(names).toContain('emailmile_cancel_email');
     expect(tools).toHaveLength(45);
 
     await close();
@@ -101,14 +101,14 @@ describe('tool registration', () => {
     const destructive = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name);
 
     expect(destructive.sort()).toEqual([
-      'plunk_cancel_campaign',
-      'plunk_cancel_email',
-      'plunk_cancel_workflow_executions',
-      'plunk_delete_contact',
-      'plunk_delete_workflow',
-      'plunk_delete_workflow_step',
-      'plunk_disconnect_workflow_steps',
-      'plunk_send_campaign',
+      'emailmile_cancel_campaign',
+      'emailmile_cancel_email',
+      'emailmile_cancel_workflow_executions',
+      'emailmile_delete_contact',
+      'emailmile_delete_workflow',
+      'emailmile_delete_workflow_step',
+      'emailmile_disconnect_workflow_steps',
+      'emailmile_send_campaign',
     ]);
 
     await close();
@@ -134,7 +134,7 @@ describe('read-only mode', () => {
     const {tools} = await client.listTools();
 
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
-    expect(tools.map((t) => t.name)).not.toContain('plunk_send_campaign');
+    expect(tools.map((t) => t.name)).not.toContain('emailmile_send_campaign');
 
     await close();
   });
@@ -145,7 +145,7 @@ describe('read-only mode', () => {
     // An unregistered tool is a protocol error, so the model cannot reach it by
     // guessing the name after seeing it in a previous non-read-only session.
     await expect(
-      client.callTool({name: 'plunk_send_campaign', arguments: {id: 'abc'}}),
+      client.callTool({name: 'emailmile_send_campaign', arguments: {id: 'abc'}}),
     ).rejects.toThrow();
 
     await close();
@@ -158,7 +158,7 @@ describe('tool behaviour', () => {
 
     const {client, close} = await connect(baseConfig);
 
-    const result = await client.callTool({name: 'plunk_list_contacts', arguments: {}});
+    const result = await client.callTool({name: 'emailmile_list_contacts', arguments: {}});
 
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain('ada@example.com');
@@ -171,7 +171,7 @@ describe('tool behaviour', () => {
 
     const {client, close} = await connect(baseConfig);
 
-    const result = await client.callTool({name: 'plunk_list_contacts', arguments: {}});
+    const result = await client.callTool({name: 'emailmile_list_contacts', arguments: {}});
 
     expect(JSON.stringify(result.content)).toMatch(/narrowing the search/i);
 
@@ -188,7 +188,7 @@ describe('tool behaviour', () => {
 
     const {client, close} = await connect(baseConfig);
 
-    const result = await client.callTool({name: 'plunk_list_segments', arguments: {}});
+    const result = await client.callTool({name: 'emailmile_list_segments', arguments: {}});
 
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain('Found 1 segment(s).');
@@ -204,7 +204,7 @@ describe('tool behaviour', () => {
 
     const {client, close} = await connect(baseConfig);
 
-    const result = await client.callTool({name: 'plunk_get_contact', arguments: {id: 'missing'}});
+    const result = await client.callTool({name: 'emailmile_get_contact', arguments: {id: 'missing'}});
 
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toContain('Contact not found');
@@ -218,7 +218,7 @@ describe('tool behaviour', () => {
     const {client, close} = await connect(baseConfig);
 
     const result = await client.callTool({
-      name: 'plunk_send_email',
+      name: 'emailmile_send_email',
       arguments: {to: 'ada@example.com'},
     });
 
@@ -232,7 +232,7 @@ describe('tool behaviour', () => {
     const {client, close} = await connect(baseConfig);
 
     const result = await client.callTool({
-      name: 'plunk_create_campaign',
+      name: 'emailmile_create_campaign',
       arguments: {
         name: 'n',
         subject: 's',
@@ -243,7 +243,7 @@ describe('tool behaviour', () => {
     });
 
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain('plunk_list_segments');
+    expect(JSON.stringify(result.content)).toContain('emailmile_list_segments');
 
     await close();
   });
@@ -259,7 +259,7 @@ describe('tool behaviour', () => {
     const {client, close} = await connect(baseConfig);
 
     const result = await client.callTool({
-      name: 'plunk_track_event',
+      name: 'emailmile_track_event',
       arguments: {event: 'user.signup', email: 'ada@example.com'},
     });
 
@@ -281,7 +281,7 @@ describe('tool behaviour', () => {
     const {client, close} = await connect({...baseConfig, publicKey: 'pk_test'});
 
     await client.callTool({
-      name: 'plunk_track_event',
+      name: 'emailmile_track_event',
       arguments: {event: 'user.signup', email: 'ada@example.com'},
     });
 
@@ -318,7 +318,7 @@ describe('addressing contacts by email', () => {
     const {client, close} = await connect(baseConfig);
 
     const result = await client.callTool({
-      name: 'plunk_unsubscribe_contact',
+      name: 'emailmile_unsubscribe_contact',
       arguments: {email: 'Ada@Example.com'},
     });
 
@@ -343,7 +343,7 @@ describe('addressing contacts by email', () => {
     const {client, close} = await connect(baseConfig);
 
     const result = await client.callTool({
-      name: 'plunk_unsubscribe_contact',
+      name: 'emailmile_unsubscribe_contact',
       arguments: {email: 'nobody@example.com'},
     });
 
@@ -359,7 +359,7 @@ describe('addressing contacts by email', () => {
     const {client, close} = await connect(baseConfig);
 
     const result = await client.callTool({
-      name: 'plunk_subscribe_contact',
+      name: 'emailmile_subscribe_contact',
       arguments: {id: 'abc', email: 'ada@example.com'},
     });
 
@@ -376,7 +376,7 @@ describe('single-campaign envelope', () => {
 
     const {client, close} = await connect(baseConfig);
 
-    const result = await client.callTool({name: 'plunk_get_campaign', arguments: {id: 'camp-1'}});
+    const result = await client.callTool({name: 'emailmile_get_campaign', arguments: {id: 'camp-1'}});
 
     // The model must see the campaign, not a {success, data} wrapper around it.
     expect(result.structuredContent).toMatchObject({id: 'camp-1', name: 'Win-back', status: 'DRAFT'});
@@ -388,8 +388,8 @@ describe('single-campaign envelope', () => {
 describe('page-based lists', () => {
   // GET /campaigns and GET /templates take page/pageSize, unlike the cursor-paginated contact list.
   it.each([
-    ['plunk_list_campaigns', '/campaigns', 'campaign'],
-    ['plunk_list_templates', '/templates', 'template'],
+    ['emailmile_list_campaigns', '/campaigns', 'campaign'],
+    ['emailmile_list_templates', '/templates', 'template'],
   ])('%s pages by page/pageSize and points to the next page', async (tool, path, noun) => {
     const calls: URL[] = [];
 

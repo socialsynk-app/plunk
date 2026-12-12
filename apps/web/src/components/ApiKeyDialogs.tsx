@@ -43,7 +43,7 @@ import {isStepUpCancelled, useStepUp} from './StepUpDialog';
 
 /** How a stored key is shown: its prefix and last four characters, never more. */
 export function maskedKey(key: Pick<ApiKeyMetadata, 'format' | 'lastFour'>): string {
-  return `${key.format === 'V1' ? 'sk_plunk_' : 'sk_'}…${key.lastFour}`;
+  return `${key.format === 'V1' ? 'sk_emailmile_' : 'sk_'}…${key.lastFour}`;
 }
 
 export function lastUsedText(key: Pick<ApiKeyMetadata, 'lastUsedAt'>): string {

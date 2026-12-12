@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type {PlunkClient} from '../client.js';
+import type {EmailmileClient} from '../client.js';
 
 import {errorResult, jsonResult, paginationHint, register, runTool, type ToolContext} from './shared.js';
 
@@ -40,7 +40,7 @@ const contactRef = {
  * out of the page rather than trusting position.
  */
 export async function resolveContact(
-  client: PlunkClient,
+  client: EmailmileClient,
   {id, email}: {id?: string; email?: string},
 ): Promise<{id: string; label: string} | {error: string}> {
   if (id && email) {
@@ -77,16 +77,16 @@ export async function resolveContact(
   return {id: match.id, label: match.email};
 }
 
-export function registerContactTools(ctx: ToolContext, client: PlunkClient): void {
+export function registerContactTools(ctx: ToolContext, client: EmailmileClient): void {
   register(
     ctx,
-    'plunk_list_contacts',
+    'emailmile_list_contacts',
     {
       title: 'List contacts',
       description: [
-        '**Purpose:** Browse or search the contacts in the Plunk project, with cursor pagination.',
+        '**Purpose:** Browse or search the contacts in the Emailmile project, with cursor pagination.',
         '',
-        '**NOT for:** Looking up one contact whose ID you already have (use `plunk_get_contact`).',
+        '**NOT for:** Looking up one contact whose ID you already have (use `emailmile_get_contact`).',
         'Not for counting a campaign audience — create a segment instead.',
         '',
         '**Returns:** A page of contacts (id, email, subscribed, custom data), a `cursor` for the',
@@ -136,13 +136,13 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_get_contact',
+    'emailmile_get_contact',
     {
       title: 'Get contact',
       description: [
         '**Purpose:** Fetch a single contact by ID or by email address, including all custom data fields.',
         '',
-        '**NOT for:** Browsing or searching many contacts — use `plunk_list_contacts`.',
+        '**NOT for:** Browsing or searching many contacts — use `emailmile_list_contacts`.',
         '',
         '**Returns:** The contact record (id, email, subscribed, data, timestamps).',
         '',
@@ -169,16 +169,16 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_unsubscribe_contact',
+    'emailmile_unsubscribe_contact',
     {
       title: 'Unsubscribe contact',
       description: [
         '**Purpose:** Stop marketing email to a contact, by email address or ID. This is the correct',
         'way to honour an unsubscribe request.',
         '',
-        '**NOT for:** Erasing someone — that is `plunk_delete_contact`, and it is almost never what the',
+        '**NOT for:** Erasing someone — that is `emailmile_delete_contact`, and it is almost never what the',
         'user means. Unsubscribing keeps their record and their history, and can be reversed with',
-        '`plunk_subscribe_contact`.',
+        '`emailmile_subscribe_contact`.',
         '',
         '**Returns:** The updated contact, with `subscribed: false`.',
         '',
@@ -211,14 +211,14 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_subscribe_contact',
+    'emailmile_subscribe_contact',
     {
       title: 'Subscribe contact',
       description: [
         '**Purpose:** Re-subscribe an existing contact to marketing email, by email address or ID.',
         '',
         '**NOT for:** Adding someone who is not in the project yet — this fails if the contact does not',
-        'exist. Use `plunk_create_contact` to add a new contact, which subscribes them at the same time.',
+        'exist. Use `emailmile_create_contact` to add a new contact, which subscribes them at the same time.',
         'That distinction is deliberate: opting someone in should not silently create a record for an',
         'address nobody has consented on.',
         '',
@@ -252,7 +252,7 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_create_contact',
+    'emailmile_create_contact',
     {
       title: 'Create or update contact',
       description: [
@@ -260,7 +260,7 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
         'so it is safe to call when you are unsure whether the contact exists.',
         '',
         '**NOT for:** Changing the email address of an existing contact, or removing a data field —',
-        'use `plunk_update_contact` for those.',
+        'use `emailmile_update_contact` for those.',
         '',
         '**Returns:** The created or updated contact, including its ID.',
         '',
@@ -294,14 +294,14 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_update_contact',
+    'emailmile_update_contact',
     {
       title: 'Update contact',
       description: [
         '**Purpose:** Change an existing contact by ID — its email address or custom data fields.',
         '',
-        '**NOT for:** Creating a contact (use `plunk_create_contact`). Not for a plain opt-out or',
-        'opt-in either — `plunk_unsubscribe_contact` and `plunk_subscribe_contact` do that in one step',
+        '**NOT for:** Creating a contact (use `emailmile_create_contact`). Not for a plain opt-out or',
+        'opt-in either — `emailmile_unsubscribe_contact` and `emailmile_subscribe_contact` do that in one step',
         'and accept an email address directly.',
         '',
         '**Returns:** The updated contact.',
@@ -336,14 +336,14 @@ export function registerContactTools(ctx: ToolContext, client: PlunkClient): voi
 
   register(
     ctx,
-    'plunk_delete_contact',
+    'emailmile_delete_contact',
     {
       title: 'Delete contact',
       description: [
         '**Purpose:** Permanently delete a contact and their event history.',
         '',
         '**NOT for:** Stopping email to someone while keeping their record — use',
-        '`plunk_unsubscribe_contact` instead. That is almost always what the user actually wants,',
+        '`emailmile_unsubscribe_contact` instead. That is almost always what the user actually wants,',
         'and unlike deletion it is reversible.',
         '',
         '**Returns:** Confirmation of deletion.',

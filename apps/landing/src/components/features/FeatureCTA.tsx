@@ -24,7 +24,7 @@ export function FeatureCTA({
   secondary,
 }: {
   title: React.ReactNode;
-  /** Defaults to a short pricing pitch. Tool pages say what Plunk does for that check. */
+  /** Defaults to a short pricing pitch. Tool pages say what Emailmile does for that check. */
   body?: React.ReactNode;
   /** Defaults to pricing. Pages whose natural next step is docs override it. */
   secondary?: {href: string; label: string; external?: boolean};

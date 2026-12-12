@@ -27,12 +27,12 @@ const faqs: FAQ[] = [
   {
     question: 'Can I keep using React Email?',
     answer:
-      'Yes, but render it yourself. Resend’s react field is a feature of its Node SDK. With Plunk, call render() from @react-email/render and pass the HTML string as body, or paste the rendered HTML into a Plunk template.',
+      'Yes, but render it yourself. Resend’s react field is a feature of its Node SDK. With Emailmile, call render() from @react-email/render and pass the HTML string as body, or paste the rendered HTML into an Emailmile template.',
   },
   {
-    question: 'Does Plunk support cc, bcc and scheduled sends?',
+    question: 'Does Emailmile support cc, bcc and scheduled sends?',
     answer:
-      'Not on the send endpoint. Plunk sends each address in to as its own email, and has no cc, bcc or scheduled_at. Schedule on your side with a job queue, or use a campaign, which can be scheduled.',
+      'Not on the send endpoint. Emailmile sends each address in to as its own email, and has no cc, bcc or scheduled_at. Schedule on your side with a job queue, or use a campaign, which can be scheduled.',
   },
   {
     question: 'Will my unsubscribed contacts stay unsubscribed?',
@@ -50,21 +50,21 @@ export default function MigrateFromResend() {
   return (
     <GuideLayout
       slug={'migrate-from-resend'}
-      title="How to Migrate from Resend to Plunk"
+      title="How to Migrate from Resend to Emailmile"
       heading={'Migrate from Resend'}
-      description="A step-by-step guide to moving from Resend to Plunk: domains, contacts and suppressions, templates, sending code, automations and webhooks."
+      description="A step-by-step guide to moving from Resend to Emailmile: domains, contacts and suppressions, templates, sending code, automations and webhooks."
       lead={
-        'Moving from Resend means verifying your domain in Plunk, importing contacts with their subscription status, porting templates, and changing your send calls. Resend can keep sending the whole time.'
+        'Moving from Resend means verifying your domain in Emailmile, importing contacts with their subscription status, porting templates, and changing your send calls. Resend can keep sending the whole time.'
       }
       lastUpdated="2026-10-17"
       readTime="8 min"
-      canonical="https://www.useplunk.com/guides/migrate-from-resend"
+      canonical="https://emailmile.com/guides/migrate-from-resend"
       faqs={faqs}
       cta={'Move from Resend at your own pace.'}
     >
       <GuideSection id={'overview'} title={'What moves, and what you rebuild'}>
         <GuideTable
-          head={['From Resend', 'In Plunk', 'How']}
+          head={['From Resend', 'In Emailmile', 'How']}
           rows={[
             ['Domain', 'Domain', 'New DNS records, alongside Resend’s'],
             ['Contacts', 'Contacts', 'CSV import'],
@@ -108,7 +108,7 @@ tom@northwind.io,Tom,Berg,false
 old@contoso.com,,,false`}
         />
         <InfoBox title={'Unsubscribed is not the same as blocked'}>
-          In Plunk, an unsubscribed contact stops receiving marketing email, but the send endpoint still delivers
+          In Emailmile, an unsubscribed contact stops receiving marketing email, but the send endpoint still delivers
           transactional email to them. If you relied on Resend refusing to send to suppressed addresses, check bounced
           addresses in your own code before sending.
         </InfoBox>
@@ -117,11 +117,11 @@ old@contoso.com,,,false`}
       <GuideSection id={'templates'} title={'3. Move templates'}>
         <p>
           Resend has no template export in the dashboard, but <code>GET /templates/{'{id}'}</code> returns each
-          template’s <code>html</code>, <code>subject</code> and variables. Create a template in Plunk, switch the editor
+          template’s <code>html</code>, <code>subject</code> and variables. Create a template in Emailmile, switch the editor
           to HTML and paste it in.
         </p>
         <p>
-          Plunk renders variables with Liquid. Resend’s <code>{'{{{PRODUCT}}}'}</code> becomes{' '}
+          Emailmile renders variables with Liquid. Resend’s <code>{'{{{PRODUCT}}}'}</code> becomes{' '}
           <code>{'{{PRODUCT}}'}</code>. Its reserved keys map to contact fields: <code>{'{{{FIRST_NAME}}}'}</code> to whatever you named that CSV column, lowercased, such as{' '}
           <code>{'{{firstname}}'}</code>, <code>{'{{{EMAIL}}}'}</code> to <code>{'{{email}}'}</code>{' '}
           and <code>{'{{{UNSUBSCRIBE_URL}}}'}</code> to <code>{'{{unsubscribeUrl}}'}</code>.
@@ -131,13 +131,13 @@ old@contoso.com,,,false`}
       <GuideSection id={'sending'} title={'4. Change your sending code'}>
         <GuideTable
           mono
-          head={['Resend field', 'Plunk field', 'Notes']}
+          head={['Resend field', 'Emailmile field', 'Notes']}
           rows={[
             ['from', 'from', 'A string, or {name, email}'],
             ['to', 'to', 'A string, {name, email} or an array; each address gets its own email'],
             ['subject', 'subject', ''],
             ['html', 'body', ''],
-            ['text', '(none)', 'Plunk builds the plain-text part from the HTML'],
+            ['text', '(none)', 'Emailmile builds the plain-text part from the HTML'],
             ['reply_to', 'reply', 'A single address'],
             ['headers', 'headers', ''],
             ['attachments', 'attachments', 'filename, base64 content, contentType; 10 files and 10 MB by default'],
@@ -157,7 +157,7 @@ old@contoso.com,,,false`}
 });`}
         />
         <GuideCode
-          title={'After: Plunk'}
+          title={'After: Emailmile'}
           code={plunkSend(`{
     from: {name: 'Acme', email: 'hello@acme.com'},
     to: 'ana@acme.com',
@@ -177,13 +177,13 @@ password: your Resend API key`}
       <GuideSection id={'automations'} title={'5. Rebuild automations'}>
         <p>
           Resend’s API returns each automation as JSON (<code>GET /automations/{'{id}'}</code>), which is a useful
-          checklist, but there is no import: you rebuild each one as a Plunk workflow. Most steps have a direct
+          checklist, but there is no import: you rebuild each one as an Emailmile workflow. Most steps have a direct
           counterpart:
         </p>
         <GuidePoints
           columns={2}
           items={[
-            {title: 'Send Email', body: 'Send email step, using a Plunk template.'},
+            {title: 'Send Email', body: 'Send email step, using an Emailmile template.'},
             {title: 'Delay', body: 'Delay step, in minutes, hours or days.'},
             {title: 'Wait for Event', body: 'Wait for event step.'},
             {title: 'Condition', body: 'Condition step, with as many branches as you need.'},
@@ -195,7 +195,7 @@ password: your Resend API key`}
           ]}
         />
         <p>
-          Events you send to Resend with <code>POST /events/send</code> go to Plunk’s <code>POST /v1/track</code>{' '}
+          Events you send to Resend with <code>POST /events/send</code> go to Emailmile’s <code>POST /v1/track</code>{' '}
           instead, with <code>email</code>, <code>event</code> and an optional <code>data</code> object. The track
           endpoint accepts your public key, so it can be called from the browser.
         </p>

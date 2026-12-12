@@ -16,7 +16,7 @@ import {API_URI} from '../app/constants.js';
  *                     resets, receipts). Carries no List-Unsubscribe pair. Still
  *                     gets the bulk suppression headers when sent as a campaign,
  *                     because a mass transactional broadcast is still bulk mail.
- * - `headless`      — raw HTML the sender fully controls; Plunk adds no footer or
+ * - `headless`      — raw HTML the sender fully controls; Emailmile adds no footer or
  *                     badge to the body. By default it takes no List-Unsubscribe
  *                     pair, but the sender can supply one by marking their own
  *                     unsubscribe link `data-plunk-one-click` (see
@@ -51,7 +51,7 @@ export function classifyEmail(params: {
 }
 
 /**
- * Detect whether a compiled email body carries a Plunk list-management link
+ * Detect whether a compiled email body carries an Emailmile list-management link
  * (unsubscribe or manage preference center) for the given contact — either from
  * the marketing footer or from a `{{unsubscribeUrl}}` / `{{manageUrl}}` placeholder
  * the sender embedded. Such a link means the recipient can opt out, so the message
@@ -70,8 +70,8 @@ export function bodyHasListManagementLink(html: string, contactId: string): bool
  * POST. Only absolute HTTPS URLs qualify, as Gmail and Yahoo require.
  *
  * {@link buildEmailHeaders} honours it for `headless` sends only: a marketing email
- * carries Plunk's footer and Plunk owns its subscription state, so its header keeps
- * pointing at Plunk.
+ * carries Emailmile's footer and Emailmile owns its subscription state, so its header keeps
+ * pointing at Emailmile.
  */
 export function senderOneClickUrl(html: string): string | undefined {
   const tag = html.match(/<a\b[^>]*\bdata-plunk-one-click\b[^>]*>/i)?.[0];
@@ -118,7 +118,7 @@ export interface BuildEmailHeadersParams {
    */
   isCampaign?: boolean;
   /**
-   * Whether the rendered body contains a Plunk unsubscribe/manage link for the
+   * Whether the rendered body contains an Emailmile unsubscribe/manage link for the
    * recipient (see {@link bodyHasListManagementLink}). When true, the
    * List-Unsubscribe pair is emitted regardless of class — a sender who put an
    * opt-out link in the body clearly means the recipient to be able to unsubscribe.
@@ -126,8 +126,8 @@ export interface BuildEmailHeadersParams {
   hasListManagementLink?: boolean;
   /**
    * The sender's own one-click URL (see {@link senderOneClickUrl}). For `headless`
-   * sends, the List-Unsubscribe pair points here instead of Plunk's endpoint. Ignored
-   * for every other class, where Plunk owns list management.
+   * sends, the List-Unsubscribe pair points here instead of Emailmile's endpoint. Ignored
+   * for every other class, where Emailmile owns list management.
    */
   senderUnsubscribeUrl?: string;
   /**
@@ -149,7 +149,7 @@ export interface BuildEmailHeadersParams {
    */
   unsubscribeMailto?: string;
   /**
-   * Caller-supplied headers (internal `X-Plunk-*` routing keys already stripped).
+   * Caller-supplied headers (internal `X-Emailmile-*` routing keys already stripped).
    * These override any default header with the same name — see {@link mergeHeaders}.
    */
   customHeaders?: Record<string, string> | null;
@@ -172,7 +172,7 @@ export interface BuildEmailHeadersParams {
  *   included.
  *
  * The `mailto:` entry ({@link BuildEmailHeadersParams.unsubscribeMailto}) rides along
- * with Plunk's URL only; a headless sender's own URL is left alone.
+ * with Emailmile's URL only; a headless sender's own URL is left alone.
  *
  * The returned record is the complete set of extra headers for the message;
  * {@link sendRawEmail} serializes it verbatim.
@@ -204,8 +204,8 @@ export function buildEmailHeaders({
   // that dashboard page, so this one URL still serves humans who click through.
   //
   // A headless sender runs its own list management, so a link it marked as its
-  // one-click endpoint wins. Other classes keep Plunk's URL: Plunk owns their
-  // subscription state, and a marketing body already carries Plunk's footer link.
+  // one-click endpoint wins. Other classes keep Emailmile's URL: Emailmile owns their
+  // subscription state, and a marketing body already carries Emailmile's footer link.
   if (senderUnsubscribeUrl && emailClass === 'headless') {
     defaults['List-Unsubscribe'] = `<${senderUnsubscribeUrl}>`;
     defaults['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
@@ -237,7 +237,7 @@ export function buildEmailHeaders({
 const LIST_UNSUBSCRIBE_PAIR = ['list-unsubscribe', 'list-unsubscribe-post'];
 
 /**
- * Merge caller-supplied headers over Plunk's defaults. Header names are
+ * Merge caller-supplied headers over Emailmile's defaults. Header names are
  * case-insensitive per RFC 5322 §2.2, so a caller header replaces the matching
  * default (rather than producing a duplicate line), keeping the caller's casing
  * and value. Defaults keep their original order; any caller-only headers are
@@ -246,7 +246,7 @@ const LIST_UNSUBSCRIBE_PAIR = ['list-unsubscribe', 'list-unsubscribe-post'];
  * The one-click pair is the exception to the name-by-name rule: a caller who
  * supplies either member takes over both. Merging them independently would let a
  * caller who sets only `List-Unsubscribe` (pointing at their own endpoint)
- * inherit Plunk's `List-Unsubscribe-Post`, making us assert one-click support for
+ * inherit Emailmile's `List-Unsubscribe-Post`, making us assert one-click support for
  * a URL that never claimed it — mailbox providers would then POST to an endpoint
  * that may do nothing, and silently report the unsubscribe as done.
  */

@@ -144,7 +144,7 @@ export default function EmailSenderReputation() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/email-sender-reputation"
+      canonical="https://emailmile.com/guides/email-sender-reputation"
       cta={'Protect the reputation you build.'}
       figure={
         <SnippetTile align={'bleed-right'} className={'min-h-[26rem] py-10'}>
@@ -316,9 +316,9 @@ export default function EmailSenderReputation() {
             ['Sender Score', '80 or higher', 'Quarterly'],
           ]}
         />
-        <InfoBox type={'success'} title={'Plunk watches your rates for you'}>
+        <InfoBox type={'success'} title={'Emailmile watches your rates for you'}>
           <p>
-            Plunk tracks bounce and complaint rates for every project, shows their health on your dashboard and warns you
+            Emailmile tracks bounce and complaint rates for every project, shows their health on your dashboard and warns you
             as either one approaches a threshold, before it starts costing you inbox placement.
           </p>
         </InfoBox>

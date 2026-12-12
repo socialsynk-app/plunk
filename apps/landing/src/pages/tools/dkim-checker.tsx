@@ -222,14 +222,14 @@ export default function DkimCheckerPage() {
   return (
     <>
       <NextSeo
-        title="DKIM Record Checker | Free DKIM Lookup & Validator | Plunk"
+        title="DKIM Record Checker | Free DKIM Lookup & Validator | Emailmile"
         description="Free DKIM record checker. Look up your DKIM public key by domain and selector, validate the record, and get advice to fix misconfigurations."
-        canonical="https://www.useplunk.com/tools/dkim-checker"
+        canonical="https://emailmile.com/tools/dkim-checker"
         openGraph={{
-          title: 'DKIM Record Checker | Free DKIM Lookup & Validator | Plunk',
+          title: 'DKIM Record Checker | Free DKIM Lookup & Validator | Emailmile',
           description: 'Free DKIM record checker. Look up and validate your DKIM key by domain and selector.',
-          url: 'https://www.useplunk.com/tools/dkim-checker',
-          images: [{url: 'https://www.useplunk.com/api/og?title=Free+DKIM+Record+Checker&tag=Tool', alt: 'Plunk DKIM Checker', width: 1200, height: 630}],
+          url: 'https://emailmile.com/tools/dkim-checker',
+          images: [{url: 'https://emailmile.com/api/og?title=Free+DKIM+Record+Checker&tag=Tool', alt: 'Emailmile DKIM Checker', width: 1200, height: 630}],
         }}
       />
 
@@ -413,7 +413,7 @@ export default function DkimCheckerPage() {
           <FeatureCTA
             title={'Sign every email. Reach the inbox.'}
             body={
-              'Plunk configures DKIM signing automatically and guides you through setting up SPF and DMARC for your domain.'
+              'Emailmile configures DKIM signing automatically and guides you through setting up SPF and DMARC for your domain.'
             }
             secondary={{href: '/guides/what-is-dkim', label: 'What is DKIM?'}}
           />

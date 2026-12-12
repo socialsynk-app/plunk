@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: 'Transactional email goes out on its own IPs, apart from marketing, with custom domains, DKIM and delivery analytics. Use it for transactional email only if that is all you need.',
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want transactional and marketing email on one bill',
     'You want automated sequences like onboarding or re-engagement',
     'You want open-source code you can read and audit',

@@ -12,7 +12,7 @@ export default function DataProcessingAgreement() {
       path={'/dpa'}
       title={'Data Processing Agreement'}
       description={
-        'The terms under which Plunk processes personal data on behalf of its customers, as required by Article 28 of the GDPR.'
+        'The terms under which Emailmile processes personal data on behalf of its customers, as required by Article 28 of the GDPR.'
       }
       lastUpdated={TERMS_VERSION}
     >
@@ -20,14 +20,14 @@ export default function DataProcessingAgreement() {
         <p>
           This Data Processing Agreement (“DPA”) is between the customer that accepted our{' '}
           <Link href={'/terms'}>Terms of Service</Link> (“Customer”) and {ENTITY.name}, registered in Belgium under
-          enterprise number {ENTITY.enterpriseNumber}, with business address {ENTITY.address}, trading as Plunk
-          (“Plunk”). It forms part of the Terms and is accepted together with them. Plunk provides a countersigned copy
+          enterprise number {ENTITY.enterpriseNumber}, with business address {ENTITY.address}, trading as Emailmile
+          (“Emailmile”). It forms part of the Terms and is accepted together with them. Emailmile provides a countersigned copy
           on request.
         </p>
         <Clause number={'1.1'} title={'What it covers'}>
           <p>
-            This DPA applies when Plunk processes personal data contained in Customer Data (“Customer Personal Data”) on
-            Customer’s behalf while providing the hosted Service. It does not apply to personal data Plunk processes
+            This DPA applies when Emailmile processes personal data contained in Customer Data (“Customer Personal Data”) on
+            Customer’s behalf while providing the hosted Service. It does not apply to personal data Emailmile processes
             as a controller, which the{' '}
             <Link href={'/privacy'}>Privacy Policy</Link> describes.
           </p>
@@ -51,23 +51,23 @@ export default function DataProcessingAgreement() {
       <LegalSection id={'roles'} number={2} title={'Roles and instructions'}>
         <Clause number={'2.1'} title={'Roles'}>
           <p>
-            Customer is the controller of Customer Personal Data and Plunk is its processor. If Customer acts as a
+            Customer is the controller of Customer Personal Data and Emailmile is its processor. If Customer acts as a
             processor for another controller, Customer confirms that its instructions are authorised by that controller,
-            and Plunk acts as Customer’s sub-processor.
+            and Emailmile acts as Customer’s sub-processor.
           </p>
         </Clause>
         <Clause number={'2.2'} title={'Instructions'}>
           <p>
-            Plunk processes Customer Personal Data only on Customer’s documented instructions. These consist of the
+            Emailmile processes Customer Personal Data only on Customer’s documented instructions. These consist of the
             Terms and this DPA, Customer’s configuration and use of the Service, and any further instructions the
-            parties agree in writing. If Union or Member State law requires Plunk to process Customer Personal Data
-            otherwise, Plunk informs Customer before processing unless the law prohibits it. Plunk tells Customer
+            parties agree in writing. If Union or Member State law requires Emailmile to process Customer Personal Data
+            otherwise, Emailmile informs Customer before processing unless the law prohibits it. Emailmile tells Customer
             immediately if it believes an instruction infringes Data Protection Law.
           </p>
         </Clause>
         <Clause number={'2.3'} title={'Deliverability and abuse prevention'}>
           <p>
-            To keep email delivery working and to prevent abuse of the Service, Plunk processes a limited set of data
+            To keep email delivery working and to prevent abuse of the Service, Emailmile processes a limited set of data
             about recipients as an independent controller: delivery results, bounces, complaints, suppression records
             and, for a sample of outgoing emails, their content for automated screening. The Privacy Policy describes
             this processing and the provider used for screening, which is therefore not one of Customer’s
@@ -86,15 +86,15 @@ export default function DataProcessingAgreement() {
 
       <LegalSection id={'confidentiality'} number={3} title={'Confidentiality'}>
         <p>
-          Plunk ensures that everyone it authorises to process Customer Personal Data is bound by an obligation of
+          Emailmile ensures that everyone it authorises to process Customer Personal Data is bound by an obligation of
           confidentiality and only accesses the data as needed to provide, support or secure the Service.
         </p>
       </LegalSection>
 
       <LegalSection id={'security'} number={4} title={'Security'}>
         <p>
-          Plunk implements the technical and organisational measures in Annex II to ensure a level of security
-          appropriate to the risk, as required by Article 32 GDPR. Plunk may update these measures, provided the overall
+          Emailmile implements the technical and organisational measures in Annex II to ensure a level of security
+          appropriate to the risk, as required by Article 32 GDPR. Emailmile may update these measures, provided the overall
           level of protection is not reduced.
         </p>
       </LegalSection>
@@ -102,17 +102,17 @@ export default function DataProcessingAgreement() {
       <LegalSection id={'subprocessors'} number={5} title={'Sub-processors'}>
         <Clause number={'5.1'} title={'Authorisation'}>
           <p>
-            Customer gives Plunk general authorisation to engage sub-processors. The current sub-processors are listed
-            in Annex III. Plunk imposes data protection obligations on each sub-processor that are no less protective
+            Customer gives Emailmile general authorisation to engage sub-processors. The current sub-processors are listed
+            in Annex III. Emailmile imposes data protection obligations on each sub-processor that are no less protective
             than those in this DPA, and remains liable to Customer for their performance.
           </p>
         </Clause>
         <Clause number={'5.2'} title={'Changes'}>
           <p>
-            Plunk notifies Customer by email at least 30 days before adding or replacing a sub-processor, and updates
+            Emailmile notifies Customer by email at least 30 days before adding or replacing a sub-processor, and updates
             Annex III. Customer may object on reasonable data protection grounds within that period. If the parties
             cannot resolve the objection, Customer may end the contract before the change takes effect, without penalty.
-            Where a sub-processor must be replaced urgently for security or continuity reasons, Plunk gives notice as
+            Where a sub-processor must be replaced urgently for security or continuity reasons, Emailmile gives notice as
             soon as possible.
           </p>
         </Clause>
@@ -122,9 +122,9 @@ export default function DataProcessingAgreement() {
         <p>
           The Service lets Customer access, correct, export and delete Customer Personal Data, and change a contact’s
           subscription status, so that Customer can answer data subject requests. While a project is paused under the
-          Terms, Plunk carries out such requests for Customer when asked by email. Plunk forwards to Customer any
+          Terms, Emailmile carries out such requests for Customer when asked by email. Emailmile forwards to Customer any
           request it receives directly from a data subject about Customer Personal Data, and does not answer it unless
-          Customer instructs it to. Taking into account the information available to it, Plunk assists Customer with its
+          Customer instructs it to. Taking into account the information available to it, Emailmile assists Customer with its
           obligations on security, breach notification, data protection impact assessments and prior consultation with
           authorities.
         </p>
@@ -132,23 +132,23 @@ export default function DataProcessingAgreement() {
 
       <LegalSection id={'breaches'} number={7} title={'Personal data breaches'}>
         <p>
-          Plunk notifies Customer without undue delay, and in any case within 48 hours, after becoming aware of a
+          Emailmile notifies Customer without undue delay, and in any case within 48 hours, after becoming aware of a
           personal data breach affecting Customer Personal Data. The notice goes to the email addresses of the project’s
           members and includes, as far as known, the information listed in Article 33(3) GDPR. Where not everything is
-          known at once, Plunk provides it in phases. Plunk takes reasonable measures to contain the breach and limit
+          known at once, Emailmile provides it in phases. Emailmile takes reasonable measures to contain the breach and limit
           its effects. A notification is not an admission of fault or liability.
         </p>
       </LegalSection>
 
       <LegalSection id={'transfers'} number={8} title={'International transfers'}>
         <p>
-          Plunk stores Customer Personal Data in the European Economic Area. Where a sub-processor processes it outside
+          Emailmile stores Customer Personal Data in the European Economic Area. Where a sub-processor processes it outside
           the EEA, or may access it from there, the transfer relies on an adequacy decision of the European Commission,
           including the EU-US Data Privacy Framework for certified companies, or on the Standard Contractual Clauses
           adopted by Commission Decision (EU) 2021/914.
         </p>
         <p>
-          Where Customer is established outside the EEA and Plunk making Customer Personal Data available to Customer is
+          Where Customer is established outside the EEA and Emailmile making Customer Personal Data available to Customer is
           a transfer under Data Protection Law, Module 4 (processor to controller) of those Standard Contractual Clauses
           applies and is incorporated by reference, with Belgian law and the courts of Antwerp chosen under clauses 17
           and 18. For transfers subject to the UK GDPR, the UK International Data Transfer Addendum applies in addition,
@@ -159,9 +159,9 @@ export default function DataProcessingAgreement() {
 
       <LegalSection id={'audits'} number={9} title={'Information and audits'}>
         <p>
-          Plunk makes available the information needed to demonstrate compliance with Article 28 GDPR, including this
+          Emailmile makes available the information needed to demonstrate compliance with Article 28 GDPR, including this
           DPA, Annex II and the certifications of its sub-processors where available. If that is not sufficient,
-          Customer, or an independent auditor bound by confidentiality, may audit Plunk once every 12 months, or more
+          Customer, or an independent auditor bound by confidentiality, may audit Emailmile once every 12 months, or more
           often if a supervisory authority requires it or after a personal data breach. Customer gives at least 30 days’
           written notice, conducts the audit during business hours without disrupting the Service or other customers’
           data, and bears its own costs.
@@ -171,15 +171,15 @@ export default function DataProcessingAgreement() {
       <LegalSection id={'deletion'} number={10} title={'Deletion and return'}>
         <p>
           During the contract, Customer can export and delete Customer Personal Data at any time through the Service.
-          While a project is paused, Plunk exports or deletes its data on Customer’s request by email.
+          While a project is paused, Emailmile exports or deletes its data on Customer’s request by email.
         </p>
         <p>
           At the end of the contract, however it ends, Customer chooses whether to receive its data or have it deleted.
           Customer can export the data before closing its account, or during the periods in section 8.3 of the Terms if
-          it asks. Plunk deletes Customer Personal Data from its production systems when Customer deletes the project or
+          it asks. Emailmile deletes Customer Personal Data from its production systems when Customer deletes the project or
           account, and otherwise within 30 days after the contract ends and any export period has passed. Backups are
           taken every three hours and only the five most recent are kept, so deleted data is gone from them within a
-          day. This does not apply to data that the law requires Plunk to keep.
+          day. This does not apply to data that the law requires Emailmile to keep.
         </p>
       </LegalSection>
 
@@ -193,8 +193,8 @@ export default function DataProcessingAgreement() {
 
       <LegalSection id={'term'} number={12} title={'Term and changes'}>
         <p>
-          This DPA applies for as long as Plunk processes Customer Personal Data. Obligations that by their nature
-          continue after that, such as confidentiality and deletion, survive. Plunk may change this DPA in the same way
+          This DPA applies for as long as Emailmile processes Customer Personal Data. Obligations that by their nature
+          continue after that, such as confidentiality and deletion, survive. Emailmile may change this DPA in the same way
           as the Terms; changes required by law may take effect sooner. A change never reduces the overall protection of
           Customer Personal Data.
         </p>

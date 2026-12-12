@@ -81,9 +81,9 @@ const faqs: FAQ[] = [
       'Yes. The API can create a campaign, send a test, send or schedule it, cancel it and read its stats, so product updates can be sent from your own tooling or an AI agent through the MCP server.',
   },
   {
-    question: 'Can I use Plunk as a newsletter tool?',
+    question: 'Can I use Emailmile as a newsletter tool?',
     answer:
-      'Yes. Plunk handles newsletters, product updates and announcements to your list, with the same contacts you send receipts and onboarding emails to.',
+      'Yes. Emailmile handles newsletters, product updates and announcements to your list, with the same contacts you send receipts and onboarding emails to.',
   },
 ];
 
@@ -91,18 +91,18 @@ export default function CampaignsFeature() {
   return (
     <>
       <NextSeo
-        title="Email Campaigns & Newsletters for SaaS | Plunk"
+        title="Email Campaigns & Newsletters for SaaS | Emailmile"
         description="Send newsletters and product updates to your list, a segment or a filter. Test, schedule and track every campaign at $0.25 per 1,000 emails, unlimited contacts."
-        canonical="https://www.useplunk.com/features/campaigns"
+        canonical="https://emailmile.com/features/campaigns"
         openGraph={{
-          title: 'Email Campaigns & Newsletters for SaaS | Plunk',
+          title: 'Email Campaigns & Newsletters for SaaS | Emailmile',
           description:
             'Send newsletters and product updates to your list, a segment or a filter. Test, schedule and track every campaign at $0.25 per 1,000 emails.',
-          url: 'https://www.useplunk.com/features/campaigns',
+          url: 'https://emailmile.com/features/campaigns',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Email+Campaigns&tag=Feature',
-              alt: 'Plunk Email Campaigns',
+              url: 'https://emailmile.com/api/og?title=Email+Campaigns&tag=Feature',
+              alt: 'Emailmile Email Campaigns',
               width: 1200,
               height: 630,
             },
@@ -132,7 +132,7 @@ export default function CampaignsFeature() {
         <FeatureHighlights title={'What you get'} claims={claims} extras={extras} />
 
         <FeatureSection
-          title={'Plunk or a separate newsletter tool'}
+          title={'Emailmile or a separate newsletter tool'}
           intro={'Most teams run marketing email in a second tool. This is what changes when it shares a list with your product email.'}
         >
           <ComparisonTable competitorName={'Newsletter tool'} rows={comparison} />

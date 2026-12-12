@@ -40,7 +40,7 @@ const comparison: Comparison = {
       copy: 'Build automated sequences triggered by events from Shopify, WooCommerce or your own store, sent through webhooks or the API.',
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You want e-commerce email without contact-based pricing',
     'You are comfortable connecting your store through an API',
     'You want open-source code you can read and audit',

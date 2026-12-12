@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: 'Start workflows from events your app tracks, with waits and conditions in between. Mailchimp keeps automation flows to its paid plans.',
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You send email from your product code',
     'You want transactional and marketing email in one account',
     'You manage your own HTML templates',

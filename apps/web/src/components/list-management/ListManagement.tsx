@@ -13,7 +13,7 @@ import {type ContactInfo, SNOOZE_OPTIONS, snoozeDurationLabel} from '../../lib/s
  * Shared pieces of the recipient-facing list-management pages: `/unsubscribe`, `/subscribe`
  * and `/manage`.
  *
- * These are the only Plunk surfaces a sender's recipients ever see, reached from a link in an
+ * These are the only Emailmile surfaces a sender's recipients ever see, reached from a link in an
  * email with no account and no context. They share one shell so the three pages cannot drift
  * apart in layout, loading, error or confirmation treatment -- a recipient who moves between
  * them should feel they never left the page.
@@ -94,7 +94,7 @@ export function useRecipient(id: string | string[] | undefined) {
 }
 
 /**
- * Which hosted page a visitor followed the Plunk attribution from. Sent as `?ref=` on the link to
+ * Which hosted page a visitor followed the Emailmile attribution from. Sent as `?ref=` on the link to
  * the marketing site, matching the `?ref=badge` the email footer badge uses, so each surface can
  * be told apart in analytics.
  */
@@ -144,9 +144,9 @@ export function RecipientShell({
 }
 
 /**
- * "Sent with Plunk": credits Plunk as the mail provider, below and outside the card, in the
+ * "Sent with Emailmile": credits Emailmile as the mail provider, below and outside the card, in the
  * smallest type on the page. It must never compete with the sender named in the copy, or
- * recipients read the page as Plunk's own unsubscribe.
+ * recipients read the page as Emailmile's own unsubscribe.
  *
  * The sentence is translated with a `{provider}` placeholder so each language keeps its own word
  * order (Japanese puts the name first). The link carries `ref` for attribution and `noreferrer`,
@@ -169,7 +169,7 @@ function ProviderAttribution({translator, page}: {translator: Translator; page: 
         className="inline-flex items-center gap-1 rounded-sm align-bottom font-medium text-neutral-600 transition-colors hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
       >
         <Image src="/assets/logo.svg" alt="" aria-hidden width={12} height={12} className="opacity-80" />
-        Plunk
+        Emailmile
       </a>
       {after}
     </p>

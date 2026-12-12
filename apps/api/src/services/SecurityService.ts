@@ -196,7 +196,7 @@ export class SecurityService {
   private static readonly CACHE_TTL = 300; // 5 minutes
 
   /**
-   * Whether a verified SNS message comes from a topic in the AWS account Plunk sends
+   * Whether a verified SNS message comes from a topic in the AWS account Emailmile sends
    * from. A valid signature only proves AWS delivered the message: anyone can create
    * a topic in their own account, subscribe this webhook to it and publish SES-shaped
    * events. `TopicArn` is part of the signed payload, so its account can be trusted.
@@ -981,8 +981,8 @@ export class SecurityService {
         headers: {
           'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://useplunk.com',
-          'X-Title': 'Plunk Email Platform',
+          'HTTP-Referer': 'https://emailmile.com',
+          'X-Title': 'Emailmile Email Platform',
         },
         body: JSON.stringify({
           model: OPENROUTER_MODEL,

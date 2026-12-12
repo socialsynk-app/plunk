@@ -17,7 +17,7 @@ function stateCookieOptions(maxAge: number) {
 /**
  * Generate an OAuth `state` value and bind it to this browser with a short-lived cookie.
  * Without it, an attacker can complete the flow with their own provider account and send the
- * victim the callback URL, signing the victim into the attacker's Plunk account (login CSRF).
+ * victim the callback URL, signing the victim into the attacker's Emailmile account (login CSRF).
  */
 export function issueOAuthState(res: Response): string {
   const state = randomBytes(32).toString('hex');

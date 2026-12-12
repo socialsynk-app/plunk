@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `${BRAND} bills each email you send, with no commitment. Mailgun sells tiered monthly plans that you move up as volume grows.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'You send transactional and marketing email and want one tool for both',
     'Your sending volume changes from month to month',
     'You want open-source code you can read and audit',

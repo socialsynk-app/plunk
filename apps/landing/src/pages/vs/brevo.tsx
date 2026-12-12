@@ -39,7 +39,7 @@ const comparison: Comparison = {
       copy: `${BRAND} is AGPL-3.0 licensed, so you can read every line of the code. Brevo is proprietary.`,
     },
   ],
-  choosePlunk: [
+  chooseEmailmile: [
     'Your sending volume changes from month to month',
     'You want full automation without upgrading your plan',
     'You want open-source code you can read and audit',

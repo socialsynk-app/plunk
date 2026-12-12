@@ -4,7 +4,7 @@ description: Use conditionals, loops and filters in subjects and bodies with Liq
 icon: Braces
 ---
 
-Plunk renders email subjects and bodies with [Liquid](https://liquidjs.com/), the template language used by Shopify, Zendesk and Netlify. Every `{{variable}}` placeholder Plunk has always supported keeps working exactly as before — Liquid adds conditionals, loops and filters on top.
+Emailmile renders email subjects and bodies with [Liquid](https://liquidjs.com/), the template language used by Shopify, Zendesk and Netlify. Every `{{variable}}` placeholder Emailmile has always supported keeps working exactly as before — Liquid adds conditionals, loops and filters on top.
 
 The main thing this buys you is fewer campaigns. Instead of one campaign per segment, a single campaign can cover the whole combinatorial space: three languages × two offers is one send with branching copy rather than six sends to compare.
 
@@ -42,7 +42,7 @@ CSV imports build field names from your column headers, so a "First Name" column
 
 ## Fallbacks
 
-`?? fallback` is Plunk-specific shorthand and takes a literal:
+`?? fallback` is Emailmile-specific shorthand and takes a literal:
 
 ```html
 <p>Hi {{firstName ?? there}}, welcome back.</p>
@@ -89,7 +89,7 @@ Comparison (`==`, `!=`, `>`, `<`, `>=`, `<=`), boolean (`and`, `or`), `contains`
 ```
 
 <Callout type="info">
-  Plunk uses JavaScript truthiness rather than Liquid's stricter rules, because imported
+  Emailmile uses JavaScript truthiness rather than Liquid's stricter rules, because imported
   contact data very often has a column present but blank. An empty string is falsy, so
   `{% if firstName %}` is false for a contact whose `firstName` is `""`.
 </Callout>
@@ -159,7 +159,7 @@ Rendering itself is deliberately forgiving — nothing about a template can fail
 
 - An unknown variable renders empty.
 - An unknown filter is skipped and the value passes through unchanged.
-- If a stored template somehow can't be parsed at send time, Plunk falls back to plain `{{variable}}` substitution rather than dropping the email.
+- If a stored template somehow can't be parsed at send time, Emailmile falls back to plain `{{variable}}` substitution rather than dropping the email.
 
 ## Notes for existing templates
 

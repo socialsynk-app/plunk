@@ -125,18 +125,18 @@ export default function SegmentsFeature() {
   return (
     <>
       <NextSeo
-        title="Audience Segmentation - Target the Right Contacts | Plunk"
+        title="Audience Segmentation - Target the Right Contacts | Emailmile"
         description="Build segments from contact data, custom fields and email activity. Membership updates itself, and entering or leaving a segment can trigger a workflow."
-        canonical="https://www.useplunk.com/features/segments"
+        canonical="https://emailmile.com/features/segments"
         openGraph={{
-          title: 'Audience Segmentation - Smart Contact Organization | Plunk',
+          title: 'Audience Segmentation - Smart Contact Organization | Emailmile',
           description:
             'Build segments from contact data, custom fields and email activity. Membership updates itself as contacts change.',
-          url: 'https://www.useplunk.com/features/segments',
+          url: 'https://emailmile.com/features/segments',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Audience+Segmentation&tag=Feature',
-              alt: 'Plunk Audience Segmentation',
+              url: 'https://emailmile.com/api/og?title=Audience+Segmentation&tag=Feature',
+              alt: 'Emailmile Audience Segmentation',
               width: 1200,
               height: 630,
             },

@@ -97,7 +97,7 @@ describe('deliverEmail over MTA inject', () => {
     expect(recipients).toEqual([
       {
         email: 'person@example.com',
-        metadata: {tenant: 'project-1', campaign: 'transactional', plunk_email_id: 'email-1'},
+        metadata: {tenant: 'project-1', campaign: 'transactional', emailmile_email_id: 'email-1'},
       },
     ]);
     expect(JSON.stringify(request!.body)).not.toMatch(/pool/i);
@@ -110,13 +110,13 @@ describe('deliverEmail over MTA inject', () => {
     expect(recipients[0]!.metadata.plan).toBe('free');
   });
 
-  it('adds Date, Message-ID, and a verifiable X-Plunk-Ref, and tracks links', async () => {
+  it('adds Date, Message-ID, and a verifiable X-Emailmile-Ref, and tracks links', async () => {
     await deliverEmail(params());
     const mime = String(requests[0]!.body.content);
 
     expect(mime).toMatch(/\r\nDate: .+ \+0000\r\n/);
     expect(mime).toContain('Message-ID: <email-1@sender.test>');
-    const ref = /X-Plunk-Ref: (\S+)/.exec(mime)?.[1];
+    const ref = /X-Emailmile-Ref: (\S+)/.exec(mime)?.[1];
     expect(ref).toBeDefined();
     expect(verifyTrackingToken('tracking-secret', ref!)).toBe('email-1');
     expect(mime).toContain('https://api.plunk.test/t/c/');
@@ -163,14 +163,14 @@ describe('purgeTenantFromMta', () => {
       tenant: 'project-1',
       campaign: 'marketing',
       duration: '1s',
-      reason: 'Plunk: campaign c1 cancelled',
+      reason: 'Emailmile: campaign c1 cancelled',
     });
   });
 
   it('omits campaign and duration for a project disable and never throws', async () => {
     mta.status = 500;
     await expect(purgeTenantFromMta('project-1', 'project disabled')).resolves.toBeUndefined();
-    expect(requests[0]!.body).toEqual({tenant: 'project-1', reason: 'Plunk: project disabled'});
+    expect(requests[0]!.body).toEqual({tenant: 'project-1', reason: 'Emailmile: project disabled'});
   });
 });
 

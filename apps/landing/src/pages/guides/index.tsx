@@ -44,18 +44,18 @@ export default function GuidesIndex() {
   return (
     <>
       <NextSeo
-        title="Email Marketing & Deliverability Guides | Plunk"
-        description="Learn email best practices, authentication (DKIM, SPF, DMARC), deliverability optimization, and more. Free guides from Plunk."
-        canonical="https://www.useplunk.com/guides"
+        title="Email Marketing & Deliverability Guides | Emailmile"
+        description="Learn email best practices, authentication (DKIM, SPF, DMARC), deliverability optimization, and more. Free guides from Emailmile."
+        canonical="https://emailmile.com/guides"
         openGraph={{
-          title: 'Email Marketing & Deliverability Guides | Plunk',
+          title: 'Email Marketing & Deliverability Guides | Emailmile',
           description:
             'Learn email best practices, authentication (DKIM, SPF, DMARC), deliverability optimization, and more.',
-          url: 'https://www.useplunk.com/guides',
+          url: 'https://emailmile.com/guides',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Email+Guides+for+Developers&tag=Guide',
-              alt: 'Plunk Guides',
+              url: 'https://emailmile.com/api/og?title=Email+Guides+for+Developers&tag=Guide',
+              alt: 'Emailmile Guides',
               width: 1200,
               height: 630,
             },

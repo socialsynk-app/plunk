@@ -4,7 +4,7 @@ description: Track signups as a custom event, store everyone who joins as a cont
 icon: ListOrdered
 ---
 
-A waitlist is the simplest possible Plunk workflow: one tracked event from your app, one workflow that listens for it, one email.
+A waitlist is the simplest possible Emailmile workflow: one tracked event from your app, one workflow that listens for it, one email.
 
 ## Setup
 
@@ -34,7 +34,7 @@ We'll let you know as soon as your spot opens up.
 Call `POST /v1/track` when a user submits the form. It takes your public key (`pk_*`), which is safe to use from your backend and the browser alike. Secret keys are rejected on this endpoint. The workflow it starts sends from the sender you set in the workflow, whatever [domain limits](/api-keys#sending-domains) your secret keys have.
 
 ```bash
-curl https://next-api.useplunk.com/v1/track \
+curl https://emailmile.com/v1/track \
   -H "Authorization: Bearer pk_your_public_key" \
   -H "Content-Type: application/json" \
   -d '{

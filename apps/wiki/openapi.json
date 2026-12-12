@@ -1,17 +1,17 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Plunk API",
+    "title": "Emailmile API",
     "description": "Open-source email platform API for transactional emails, campaigns, and marketing automation",
     "version": "1.0.0",
     "contact": {
-      "name": "Plunk Support",
-      "url": "https://www.useplunk.com"
+      "name": "Emailmile Support",
+      "url": "https://emailmile.com"
     }
   },
   "servers": [
     {
-      "url": "https://next-api.useplunk.com",
+      "url": "https://emailmile.com",
       "description": "Production server"
     }
   ],
@@ -663,7 +663,7 @@
       "post": {
         "tags": ["Public API"],
         "summary": "Send transactional email",
-        "description": "Send a transactional email via the public API. Automatically creates or updates the recipient contact.\n\n**Required content:** either a `template` ID, **or** both `subject` and `body`. Template fields can be overridden by explicit request fields.\n\n**Sender:** `from` is required unless using a template that already has a `from` configured. The sender's domain must be verified.\n\n**Multiple recipients:** when `to` is an array, each recipient is processed sequentially with its own contact upsert and rendered email — there is no batch-send semantics.\n\n**Attachments:** up to 10 attachments per email and 10 MB total by default. The total message size cannot exceed 40 MB.\n\n**Message format:** `body` is your HTML. Plunk generates a plain text alternative from it and sends both, which avoids the spam penalties that apply to HTML-only mail. There is no plain text field to set.\n\n**Delivery:** `delivery.at` schedules the email for later (up to 30 days ahead), and `delivery.throttle` sends a notification to a recipient at most once per window. A throttled recipient is skipped without writing or billing anything, and is reported with `status: \"throttled\"` in a normal `200` response. See [Scheduling](/guides/scheduling) and [Throttling](/guides/throttling).",
+        "description": "Send a transactional email via the public API. Automatically creates or updates the recipient contact.\n\n**Required content:** either a `template` ID, **or** both `subject` and `body`. Template fields can be overridden by explicit request fields.\n\n**Sender:** `from` is required unless using a template that already has a `from` configured. The sender's domain must be verified.\n\n**Multiple recipients:** when `to` is an array, each recipient is processed sequentially with its own contact upsert and rendered email — there is no batch-send semantics.\n\n**Attachments:** up to 10 attachments per email and 10 MB total by default. The total message size cannot exceed 40 MB.\n\n**Message format:** `body` is your HTML. Emailmile generates a plain text alternative from it and sends both, which avoids the spam penalties that apply to HTML-only mail. There is no plain text field to set.\n\n**Delivery:** `delivery.at` schedules the email for later (up to 30 days ahead), and `delivery.throttle` sends a notification to a recipient at most once per window. A throttled recipient is skipped without writing or billing anything, and is reported with `status: \"throttled\"` in a normal `200` response. See [Scheduling](/guides/scheduling) and [Throttling](/guides/throttling).",
         "operationId": "sendEmail",
         "requestBody": {
           "required": true,
@@ -1046,7 +1046,7 @@
                               },
                               "email": {
                                 "type": ["string", "null"],
-                                "description": "Plunk email record ID, or `null` when the recipient was throttled. Use it to correlate webhook events (which include this ID as 'emailId' in the event data), and to move or cancel a scheduled email."
+                                "description": "Emailmile email record ID, or `null` when the recipient was throttled. Use it to correlate webhook events (which include this ID as 'emailId' in the event data), and to move or cancel a scheduled email."
                               },
                               "status": {
                                 "type": "string",
@@ -1144,7 +1144,7 @@
       "post": {
         "tags": ["Public API"],
         "summary": "Track event",
-        "description": "Track an event for a contact. Automatically creates or upserts the contact, then records the event. Tracked events can be used as workflow triggers, segment filters, and audience filters.\n\n**Reserved event names** (rejected with `VALIDATION_ERROR` and code `reserved_event`): anything matching `email.*`, `contact.subscribed`, `contact.unsubscribed`, `segment.<slug>.entry`, `segment.<slug>.exit`. These are emitted by Plunk itself.\n\n**Idempotency**: re-tracking the same event creates a new event record. Send an `Idempotency-Key` header to have a repeated request refused with `409` instead.",
+        "description": "Track an event for a contact. Automatically creates or upserts the contact, then records the event. Tracked events can be used as workflow triggers, segment filters, and audience filters.\n\n**Reserved event names** (rejected with `VALIDATION_ERROR` and code `reserved_event`): anything matching `email.*`, `contact.subscribed`, `contact.unsubscribed`, `segment.<slug>.entry`, `segment.<slug>.exit`. These are emitted by Emailmile itself.\n\n**Idempotency**: re-tracking the same event creates a new event record. Send an `Idempotency-Key` header to have a repeated request refused with `409` instead.",
         "operationId": "trackEvent",
         "requestBody": {
           "required": true,

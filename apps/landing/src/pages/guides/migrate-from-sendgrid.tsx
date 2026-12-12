@@ -27,7 +27,7 @@ const faqs: FAQ[] = [
   {
     question: 'What happens to SendGrid unsubscribe groups?',
     answer:
-      'Plunk has one subscription status per contact, not groups. Decide per group: contacts who left a newsletter group might still want product updates. If in doubt, import them as unsubscribed; it is the safe choice under GDPR and CAN-SPAM.',
+      'Emailmile has one subscription status per contact, not groups. Decide per group: contacts who left a newsletter group might still want product updates. If in doubt, import them as unsubscribed; it is the safe choice under GDPR and CAN-SPAM.',
   },
   {
     question: 'Do I need to change my templates?',
@@ -37,12 +37,12 @@ const faqs: FAQ[] = [
   {
     question: 'Can I keep my dedicated IP?',
     answer:
-      'No. Plunk sends through Amazon SES and does not offer dedicated IPs. Your reputation comes with your domain, which you authenticate with DKIM in Plunk.',
+      'No. Emailmile sends through Amazon SES and does not offer dedicated IPs. Your reputation comes with your domain, which you authenticate with DKIM in Emailmile.',
   },
   {
-    question: 'Does Plunk support cc, bcc and scheduled sends?',
+    question: 'Does Emailmile support cc, bcc and scheduled sends?',
     answer:
-      'Not on the send endpoint. Each address in to gets its own email, and there is no send_at. Schedule on your side, or use a Plunk campaign, which can be scheduled.',
+      'Not on the send endpoint. Each address in to gets its own email, and there is no send_at. Schedule on your side, or use an Emailmile campaign, which can be scheduled.',
   },
 ];
 
@@ -50,21 +50,21 @@ export default function MigrateFromSendGrid() {
   return (
     <GuideLayout
       slug={'migrate-from-sendgrid'}
-      title="How to Migrate from SendGrid to Plunk"
+      title="How to Migrate from SendGrid to Emailmile"
       heading={'Migrate from SendGrid'}
-      description="A step-by-step guide to moving from SendGrid to Plunk: domain authentication, contacts and suppressions, dynamic templates, mail/send code, automations and the Event Webhook."
+      description="A step-by-step guide to moving from SendGrid to Emailmile: domain authentication, contacts and suppressions, dynamic templates, mail/send code, automations and the Event Webhook."
       lead={
-        'Moving from SendGrid means verifying your domain in Plunk, importing contacts together with every suppression list, converting Handlebars templates to Liquid, and replacing mail/send calls. SendGrid keeps sending until you switch.'
+        'Moving from SendGrid means verifying your domain in Emailmile, importing contacts together with every suppression list, converting Handlebars templates to Liquid, and replacing mail/send calls. SendGrid keeps sending until you switch.'
       }
       lastUpdated="2026-10-17"
       readTime="9 min"
-      canonical="https://www.useplunk.com/guides/migrate-from-sendgrid"
+      canonical="https://emailmile.com/guides/migrate-from-sendgrid"
       faqs={faqs}
       cta={'Move from SendGrid at your own pace.'}
     >
       <GuideSection id={'overview'} title={'What moves, and what you rebuild'}>
         <GuideTable
-          head={['From SendGrid', 'In Plunk', 'How']}
+          head={['From SendGrid', 'In Emailmile', 'How']}
           rows={[
             ['Domain authentication', 'Domain', 'New DNS records, alongside SendGrid’s'],
             ['Marketing contacts', 'Contacts', 'CSV import'],
@@ -107,7 +107,7 @@ export default function MigrateFromSendGrid() {
         />
         <ImportRules />
         <InfoBox title={'Unsubscribed is not the same as blocked'}>
-          SendGrid drops sends to suppressed addresses. In Plunk, an unsubscribed contact stops receiving marketing
+          SendGrid drops sends to suppressed addresses. In Emailmile, an unsubscribed contact stops receiving marketing
           email, but the send endpoint still delivers transactional email. Check bounced addresses in your own code if
           that matters to you.
         </InfoBox>
@@ -117,12 +117,12 @@ export default function MigrateFromSendGrid() {
         <p>
           Fetch each dynamic template’s active version with{' '}
           <code>GET /v3/templates/{'{template_id}'}/versions/{'{version_id}'}</code>; the <code>html_content</code>{' '}
-          field is what you paste into a Plunk template in HTML mode. Plunk renders with Liquid, which reads like
+          field is what you paste into an Emailmile template in HTML mode. Emailmile renders with Liquid, which reads like
           Handlebars for plain variables but differs for logic:
         </p>
         <GuideTable
           mono
-          head={['Handlebars (SendGrid)', 'Liquid (Plunk)']}
+          head={['Handlebars (SendGrid)', 'Liquid (Emailmile)']}
           rows={[
             ['{{first_name}}', '{{first_name}}'],
             ['{{{html_snippet}}}', '{{html_snippet}}'],
@@ -135,20 +135,20 @@ export default function MigrateFromSendGrid() {
 
       <GuideSection id={'sending'} title={'4. Change your sending code'}>
         <p>
-          SendGrid nests recipients and their data in <code>personalizations</code>. Plunk keeps it flat: one request can
+          SendGrid nests recipients and their data in <code>personalizations</code>. Emailmile keeps it flat: one request can
           list several recipients, and each gets its own email with the same <code>data</code>.
         </p>
         <GuideTable
           mono
-          head={['SendGrid field', 'Plunk field', 'Notes']}
+          head={['SendGrid field', 'Emailmile field', 'Notes']}
           rows={[
             ['personalizations[].to', 'to', 'A string, {name, email} or an array'],
             ['personalizations[].dynamic_template_data', 'data', 'Shared by every recipient in the request'],
-            ['template_id', 'template', 'The Plunk template’s ID'],
+            ['template_id', 'template', 'The Emailmile template’s ID'],
             ['from {email, name}', 'from {email, name}', ''],
             ['reply_to {email}', 'reply', 'An address string'],
             ['subject', 'subject', ''],
-            ['content[{type: "text/html"}].value', 'body', 'Plunk builds the plain-text part itself'],
+            ['content[{type: "text/html"}].value', 'body', 'Emailmile builds the plain-text part itself'],
             ['attachments[] {content, filename, type, content_id}', 'attachments[] {content, filename, contentType, contentId}', ''],
             ['headers', 'headers', ''],
             ['cc, bcc, send_at, categories, custom_args, asm, ip_pool_name', '(none)', 'Not supported on the send endpoint'],
@@ -173,11 +173,11 @@ export default function MigrateFromSendGrid() {
 });`}
         />
         <GuideCode
-          title={'After: Plunk'}
+          title={'After: Emailmile'}
           code={plunkSend(`{
     to: 'ana@acme.com',
     from: {email: 'hello@acme.com', name: 'Acme'},
-    template: 'YOUR_PLUNK_TEMPLATE_ID',
+    template: 'YOUR_EMAILMILE_TEMPLATE_ID',
     data: {first_name: 'Ana'},
   }`)}
         />
@@ -192,11 +192,11 @@ password: your SendGrid API key`}
       <GuideSection id={'automations'} title={'5. Rebuild automations'}>
         <p>
           SendGrid has no way to export an automation, so list each one’s trigger, emails and delays from the dashboard
-          and rebuild it as a Plunk workflow. A workflow starts from a tracked event, a segment entry, a schedule or a
+          and rebuild it as an Emailmile workflow. A workflow starts from a tracked event, a segment entry, a schedule or a
           manual run, and can send, wait, branch on conditions, call a webhook and update the contact.
         </p>
         <p>
-          SendGrid automations start when a contact joins a list. The closest Plunk trigger is a segment entry: build a
+          SendGrid automations start when a contact joins a list. The closest Emailmile trigger is a segment entry: build a
           segment on the field that put the contact on the list and start the workflow when they enter it.
         </p>
       </GuideSection>

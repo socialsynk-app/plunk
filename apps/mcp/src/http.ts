@@ -1,5 +1,5 @@
 /**
- * Streamable HTTP transport for the Plunk MCP server.
+ * Streamable HTTP transport for the Emailmile MCP server.
  *
  * `plunk-mcp --http` serves the same tools as the stdio entry point over HTTP,
  * so a self-hoster can run one shared endpoint that remote MCP clients connect
@@ -37,7 +37,7 @@ export const MCP_PATH = '/mcp';
 export const HEALTH_PATH = '/health';
 
 export interface HttpServerOptions {
-  /** Base URL of the Plunk API the tools call. */
+  /** Base URL of the Emailmile API the tools call. */
   apiUrl: string;
   /** When true only read-only tools are registered. */
   readOnly: boolean;
@@ -62,29 +62,29 @@ export function loadHttpOptions(
 ): HttpListenOptions {
   const flag = (name: string) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-  const rawPort = flag('port') ?? env.PLUNK_MCP_PORT?.trim() ?? String(DEFAULT_HTTP_PORT);
+  const rawPort = flag('port') ?? env.EMAILMILE_MCP_PORT?.trim() ?? String(DEFAULT_HTTP_PORT);
   const port = Number(rawPort);
 
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    throw new ConfigError(`PLUNK_MCP_PORT must be a port number between 0 and 65535, received "${rawPort}".`);
+    throw new ConfigError(`EMAILMILE_MCP_PORT must be a port number between 0 and 65535, received "${rawPort}".`);
   }
 
   // The escape hatch is read process-wide, so on a shared endpoint it removes
   // the send confirmation for every caller and every project at once. Over
   // stdio it is one user's choice; here it needs a second, explicit opt-in.
-  if (env.PLUNK_ALLOW_UNCONFIRMED_SENDS === 'true' && !argv.includes('--allow-unconfirmed-sends')) {
+  if (env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS === 'true' && !argv.includes('--allow-unconfirmed-sends')) {
     throw new ConfigError(
-      'PLUNK_ALLOW_UNCONFIRMED_SENDS=true skips the send confirmation for every client of this HTTP endpoint. ' +
+      'EMAILMILE_ALLOW_UNCONFIRMED_SENDS=true skips the send confirmation for every client of this HTTP endpoint. ' +
         'Pass --allow-unconfirmed-sends as well if that is intended, or unset it.',
     );
   }
 
-  const origins = flag('allowed-origins') ?? env.PLUNK_MCP_ALLOWED_ORIGINS ?? '';
+  const origins = flag('allowed-origins') ?? env.EMAILMILE_MCP_ALLOWED_ORIGINS ?? '';
 
   return {
     apiUrl: resolveApiUrl(env, argv),
     readOnly: isReadOnly(env, argv),
-    host: flag('host')?.trim() || env.PLUNK_MCP_HOST?.trim() || DEFAULT_HTTP_HOST,
+    host: flag('host')?.trim() || env.EMAILMILE_MCP_HOST?.trim() || DEFAULT_HTTP_HOST,
     port,
     allowedOrigins: origins
       .split(',')
@@ -116,7 +116,7 @@ export function readBearerKey(header: string | null): {key: string} | {error: st
   const match = /^Bearer\s+(\S+)$/i.exec(header?.trim() ?? '');
 
   if (!match) {
-    return {error: 'Send your Plunk secret key as "Authorization: Bearer sk_…".'};
+    return {error: 'Send your Emailmile secret key as "Authorization: Bearer sk_…".'};
   }
 
   const key = match[1] as string;
@@ -126,7 +126,7 @@ export function readBearerKey(header: string | null): {key: string} | {error: st
   }
 
   if (!key.startsWith('sk_')) {
-    return {error: 'The bearer token must be a Plunk secret key (sk_*).'};
+    return {error: 'The bearer token must be an Emailmile secret key (sk_*).'};
   }
 
   return {key};

@@ -1,46 +1,46 @@
 /**
  * Workflow tools, driven through a real MCP client against the real server
- * with only the Plunk API mocked.
+ * with only the Emailmile API mocked.
  */
 
 import {Client, StreamableHTTPClientTransport} from '@modelcontextprotocol/client';
 import {createMcpHandler} from '@modelcontextprotocol/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import type {PlunkMcpConfig} from '../config.js';
+import type {EmailmileMcpConfig} from '../config.js';
 import {buildServer} from '../server.js';
 
-const config: PlunkMcpConfig = {
+const config: EmailmileMcpConfig = {
   apiKey: 'sk_test',
   apiUrl: 'https://api.example.com',
   readOnly: false,
 };
 
 const READ_TOOLS = [
-  'plunk_list_workflows',
-  'plunk_get_workflow',
-  'plunk_check_workflow',
-  'plunk_list_workflow_fields',
-  'plunk_list_workflow_executions',
-  'plunk_get_workflow_execution',
+  'emailmile_list_workflows',
+  'emailmile_get_workflow',
+  'emailmile_check_workflow',
+  'emailmile_list_workflow_fields',
+  'emailmile_list_workflow_executions',
+  'emailmile_get_workflow_execution',
 ];
 const WRITE_TOOLS = [
-  'plunk_create_workflow',
-  'plunk_update_workflow',
-  'plunk_duplicate_workflow',
-  'plunk_delete_workflow',
-  'plunk_add_workflow_step',
-  'plunk_add_workflow_steps',
-  'plunk_update_workflow_step',
-  'plunk_delete_workflow_step',
-  'plunk_connect_workflow_steps',
-  'plunk_disconnect_workflow_steps',
-  'plunk_set_workflow_enabled',
-  'plunk_start_workflow_execution',
-  'plunk_cancel_workflow_executions',
+  'emailmile_create_workflow',
+  'emailmile_update_workflow',
+  'emailmile_duplicate_workflow',
+  'emailmile_delete_workflow',
+  'emailmile_add_workflow_step',
+  'emailmile_add_workflow_steps',
+  'emailmile_update_workflow_step',
+  'emailmile_delete_workflow_step',
+  'emailmile_connect_workflow_steps',
+  'emailmile_disconnect_workflow_steps',
+  'emailmile_set_workflow_enabled',
+  'emailmile_start_workflow_execution',
+  'emailmile_cancel_workflow_executions',
 ];
 
-async function connect(cfg: PlunkMcpConfig = config) {
+async function connect(cfg: EmailmileMcpConfig = config) {
   const handler = createMcpHandler(() => buildServer(cfg));
 
   const transport = new StreamableHTTPClientTransport(new URL('http://test.local/mcp'), {
@@ -69,7 +69,7 @@ interface Call {
   body?: unknown;
 }
 
-/** Records every Plunk call; `respond` decides what each one returns. */
+/** Records every Emailmile call; `respond` decides what each one returns. */
 function mockApi(respond: (call: Call) => Response) {
   const calls: Call[] = [];
 
@@ -135,7 +135,7 @@ const workflowWithEmail = {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  delete process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS;
+  delete process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS;
 });
 
 describe('workflow tool registration', () => {
@@ -174,7 +174,7 @@ describe('workflow reads', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_list_workflows',
+      name: 'emailmile_list_workflows',
       arguments: {status: 'active', page: 2},
     });
 
@@ -190,7 +190,7 @@ describe('workflow reads', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_list_workflow_executions',
+      name: 'emailmile_list_workflow_executions',
       arguments: {id: 'wf-1', status: 'FAILED'},
     });
 
@@ -204,7 +204,7 @@ describe('workflow reads', () => {
     mockApi(() => json({error: {code: 'NOT_FOUND', message: 'Workflow not found'}}, 404));
     const {client, close} = await connect();
 
-    const result = await client.callTool({name: 'plunk_get_workflow', arguments: {id: 'missing'}});
+    const result = await client.callTool({name: 'emailmile_get_workflow', arguments: {id: 'missing'}});
 
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toContain('Workflow not found');
@@ -213,7 +213,7 @@ describe('workflow reads', () => {
   });
 });
 
-describe('plunk_create_workflow', () => {
+describe('emailmile_create_workflow', () => {
   it('creates the workflow disabled and returns its trigger step', async () => {
     const calls = mockApi((call) =>
       call.method === 'POST'
@@ -223,7 +223,7 @@ describe('plunk_create_workflow', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_create_workflow',
+      name: 'emailmile_create_workflow',
       arguments: {name: 'Welcome', eventName: 'user.signup'},
     });
 
@@ -241,7 +241,7 @@ describe('plunk_create_workflow', () => {
   it('does not accept an enabled flag that would skip the enable confirmation', async () => {
     const {client, close} = await connect();
 
-    const tool = (await client.listTools()).tools.find((t) => t.name === 'plunk_create_workflow');
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'emailmile_create_workflow');
     const properties = (tool?.inputSchema as {properties?: Record<string, unknown>})?.properties ?? {};
 
     expect(Object.keys(properties)).toContain('eventName');
@@ -251,18 +251,18 @@ describe('plunk_create_workflow', () => {
   });
 });
 
-describe('plunk_add_workflow_step', () => {
+describe('emailmile_add_workflow_step', () => {
   it('rejects a SEND_EMAIL step without a template before calling the API', async () => {
     const calls = mockApi(() => json({}));
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_add_workflow_step',
+      name: 'emailmile_add_workflow_step',
       arguments: {workflowId: 'wf-1', type: 'SEND_EMAIL'},
     });
 
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain('plunk_list_templates');
+    expect(JSON.stringify(result.content)).toContain('emailmile_list_templates');
     expect(calls).toHaveLength(0);
 
     await close();
@@ -273,7 +273,7 @@ describe('plunk_add_workflow_step', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_add_workflow_step',
+      name: 'emailmile_add_workflow_step',
       arguments: {workflowId: 'wf-1', type: 'DELAY', amount: 400, unit: 'days'},
     });
 
@@ -288,7 +288,7 @@ describe('plunk_add_workflow_step', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_add_workflow_step',
+      name: 'emailmile_add_workflow_step',
       arguments: {workflowId: 'wf-1', type: 'SEND_EMAIL', templateId: 'missing'},
     });
 
@@ -299,13 +299,13 @@ describe('plunk_add_workflow_step', () => {
   });
 });
 
-describe('plunk_set_workflow_enabled', () => {
+describe('emailmile_set_workflow_enabled', () => {
   it('disables without reading the workflow or asking for confirmation', async () => {
     const calls = mockApi(() => json({id: 'wf-1', enabled: false}));
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_set_workflow_enabled',
+      name: 'emailmile_set_workflow_enabled',
       arguments: {id: 'wf-1', enabled: false},
     });
 
@@ -320,7 +320,7 @@ describe('plunk_set_workflow_enabled', () => {
     const {client, close} = await connect();
 
     await client
-      .callTool({name: 'plunk_set_workflow_enabled', arguments: {id: 'wf-1', enabled: true}})
+      .callTool({name: 'emailmile_set_workflow_enabled', arguments: {id: 'wf-1', enabled: true}})
       .catch(() => undefined);
 
     expect(calls.filter((c) => c.method === 'GET')).toHaveLength(1);
@@ -341,14 +341,14 @@ describe('plunk_set_workflow_enabled', () => {
           Accept: 'application/json, text/event-stream',
           'MCP-Protocol-Version': '2026-07-28',
           'Mcp-Method': 'tools/call',
-          'Mcp-Name': 'plunk_set_workflow_enabled',
+          'Mcp-Name': 'emailmile_set_workflow_enabled',
         },
         body: JSON.stringify({
           jsonrpc: '2.0',
           id: 1,
           method: 'tools/call',
           params: {
-            name: 'plunk_set_workflow_enabled',
+            name: 'emailmile_set_workflow_enabled',
             arguments: {id: 'wf-1', enabled: true},
             _meta: {
               'io.modelcontextprotocol/protocolVersion': '2026-07-28',
@@ -369,7 +369,7 @@ describe('plunk_set_workflow_enabled', () => {
   });
 
   it('enables after confirmation is waived by the documented escape hatch', async () => {
-    process.env.PLUNK_ALLOW_UNCONFIRMED_SENDS = 'true';
+    process.env.EMAILMILE_ALLOW_UNCONFIRMED_SENDS = 'true';
 
     const calls = mockApi((call) =>
       call.method === 'PATCH' ? json({id: 'wf-1', enabled: true}) : json(workflowWithEmail),
@@ -377,7 +377,7 @@ describe('plunk_set_workflow_enabled', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_set_workflow_enabled',
+      name: 'emailmile_set_workflow_enabled',
       arguments: {id: 'wf-1', enabled: true},
     });
 
@@ -400,7 +400,7 @@ describe('plunk_set_workflow_enabled', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_set_workflow_enabled',
+      name: 'emailmile_set_workflow_enabled',
       arguments: {id: 'wf-1', enabled: true},
     });
 
@@ -420,7 +420,7 @@ describe('plunk_set_workflow_enabled', () => {
     const {client, close} = await connect();
 
     const result = await client.callTool({
-      name: 'plunk_set_workflow_enabled',
+      name: 'emailmile_set_workflow_enabled',
       arguments: {id: 'wf-1', enabled: true},
     });
 

@@ -63,14 +63,14 @@ export default function VerifyEmailPage() {
   return (
     <>
       <NextSeo
-        title="Email Validator | Free Email Address Verification Tool | Plunk"
+        title="Email Validator | Free Email Address Verification Tool | Emailmile"
         description="Free email validator tool. Check email addresses for validity, typos, disposable domains, and MX record configuration. Verify any email instantly."
-        canonical="https://www.useplunk.com/tools/verify-email"
+        canonical="https://emailmile.com/tools/verify-email"
         openGraph={{
-          title: 'Email Validator | Free Email Address Verification Tool | Plunk',
+          title: 'Email Validator | Free Email Address Verification Tool | Emailmile',
           description: 'Free email validator. Check email addresses for validity, typos, disposable domains, and MX records. Verify any email instantly.',
-          url: 'https://www.useplunk.com/tools/verify-email',
-          images: [{url: 'https://www.useplunk.com/api/og?title=Free+Email+Address+Validator&tag=Tool', alt: 'Plunk Email Validator Tool', width: 1200, height: 630}],
+          url: 'https://emailmile.com/tools/verify-email',
+          images: [{url: 'https://emailmile.com/api/og?title=Free+Email+Address+Validator&tag=Tool', alt: 'Emailmile Email Validator Tool', width: 1200, height: 630}],
         }}
       />
 

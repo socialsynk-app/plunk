@@ -1,6 +1,6 @@
-# Plunk SMTP Relay Server
+# Emailmile SMTP Relay Server
 
-A production-ready SMTP relay server that accepts emails via SMTP protocol and forwards them to the Plunk API's
+A production-ready SMTP relay server that accepts emails via SMTP protocol and forwards them to the Emailmile API's
 `/v1/send` endpoint.
 
 ## Features
@@ -16,7 +16,7 @@ A production-ready SMTP relay server that accepts emails via SMTP protocol and f
 ## Architecture
 
 ```
-SMTP Client → SMTP Server → Email Parser → API /v1/send → AWS SES
+SMTP Client → SMTP Server → Email Parser → API /v1/send → own MTA (or SES when MAIL_TRANSPORT=ses)
 ```
 
 The SMTP server acts as a relay:
@@ -24,14 +24,14 @@ The SMTP server acts as a relay:
 1. Accepts SMTP connections with authentication
 2. Validates sender domains against the database
 3. Parses incoming emails
-4. Forwards to the Plunk API
+4. Forwards to the Emailmile API
 5. Returns success/error to the SMTP client
 
 ## Environment Variables
 
 | Variable          | Default                 | Description                                                                    |
 |-------------------|-------------------------|--------------------------------------------------------------------------------|
-| `API_URI`         | `http://localhost:3000` | Plunk API base URL                                                             |
+| `API_URI`         | `http://localhost:3000` | Emailmile API base URL                                                             |
 | `SMTP_DOMAIN`     | *(empty)*               | SMTP domain - required when using Traefik acme.json with multiple certificates |
 | `PORT_SECURE`     | `465`                   | SMTPS port (implicit TLS)                                                      |
 | `PORT_SUBMISSION` | `587`                   | SMTP submission port (STARTTLS)                                                |
@@ -71,7 +71,7 @@ telnet localhost 587
 # Example SMTP session:
 EHLO localhost
 AUTH LOGIN
-cGx1bms=           # base64("plunk")
+ZW1haWxtaWxl       # base64("emailmile")
 <your-api-key>     # your project secret (plain text)
 MAIL FROM:<sender@yourdomain.com>
 RCPT TO:<recipient@example.com>
@@ -91,9 +91,9 @@ Configure your email client with:
 
 - **SMTP Server**: `localhost` (or your domain in production)
 - **Port**: 587 (STARTTLS) or 465 (SSL/TLS)
-- **Username**: `plunk`
-- **Password**: Your Plunk API key (project secret)
-- **From Address**: Must use a verified domain in your Plunk project
+- **Username**: `emailmile`
+- **Password**: Your Emailmile API key (project secret)
+- **From Address**: Must use a verified domain in your Emailmile project
 
 ## Production Deployment
 
@@ -115,7 +115,7 @@ If no certificates are mounted, the server will run without TLS (not recommended
 
 ### Docker Deployment
 
-The SMTP server is included in the main Plunk Docker image:
+The SMTP server is included in the main Emailmile Docker image:
 
 **Option 1: With Traefik acme.json**
 
@@ -182,7 +182,7 @@ example.com.  MX 10  smtp.example.com.
 
 ### Authentication
 
-- Username must be `plunk` (case-insensitive)
+- Username must be `emailmile` (case-insensitive)
 - Password is the project secret (API key)
 - Invalid credentials are rejected with proper SMTP error codes
 
@@ -241,7 +241,7 @@ If clients cannot connect:
 
 If authentication fails:
 
-1. Verify username is exactly `plunk`
+1. Verify username is exactly `emailmile`
 2. Verify password is the project secret, not public key
 3. Check database connectivity
 
@@ -250,7 +250,7 @@ If authentication fails:
 If emails are rejected with domain errors:
 
 1. Verify domain is added to your project
-2. Check domain verification status in Plunk dashboard
+2. Check domain verification status in Emailmile dashboard
 3. Ensure DNS records are properly configured
 
 ## Performance Considerations
@@ -302,4 +302,4 @@ When modifying the SMTP server:
 
 ## License
 
-Part of the Plunk project - see repository root for license information.
+Part of the Emailmile project - see repository root for license information.

@@ -17,7 +17,7 @@ export interface MetricDefinition {
   kind: 'count' | 'rate';
   /** Which direction is an improvement */
   better: 'up' | 'down';
-  /** Plunk's own 7-day enforcement levels (SecurityService), so every screen agrees on "too high" */
+  /** Emailmile's own 7-day enforcement levels (SecurityService), so every screen agrees on "too high" */
   thresholds?: {warning: number; critical: number};
   /** Per-bucket value, null when there is nothing to measure against */
   fromPoint: (p: AnalyticsTimeseriesPoint) => number | null;

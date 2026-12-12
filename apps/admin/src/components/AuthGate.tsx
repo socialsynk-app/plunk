@@ -42,7 +42,7 @@ function LoginForm({onDone}: {onDone: () => void}) {
   }
 
   return (
-    <Shell title="Plunk admin">
+    <Shell title="Emailmile admin">
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>

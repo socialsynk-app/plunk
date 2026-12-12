@@ -16,7 +16,7 @@ import {BadRequest, RateLimitError} from '../exceptions/index.js';
 
 import {Keys} from './keys.js';
 
-const ISSUER = 'Plunk';
+const ISSUER = 'Emailmile';
 const TOTP_PERIOD = 30;
 const TOTP_DIGITS = 6;
 // Accept the previous and next code as well, for phones whose clock has drifted (RFC 6238 §5.2)
@@ -48,7 +48,7 @@ function deriveKey(purpose: string): Buffer {
 function requireKey(): void {
   if (TWO_FACTOR_ENCRYPTION_KEY === '') {
     throw new BadRequest(
-      'Two-factor authentication is not configured on this Plunk instance. Contact your administrator.',
+      'Two-factor authentication is not configured on this Emailmile instance. Contact your administrator.',
     );
   }
 }

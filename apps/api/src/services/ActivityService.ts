@@ -406,7 +406,7 @@ export class ActivityService {
     const where: Prisma.EventWhereInput = {
       projectId,
       ...(nameFilter ? {name: nameFilter} : {}),
-      // Plunk records every email open, click, bounce and delivery as an email.* event too.
+      // Emailmile records every email open, click, bounce and delivery as an email.* event too.
       // The feed already shows those as email activities, from the email rows, so listing the
       // events as well would show each open twice and bury the project's own events.
       NOT: {name: {startsWith: 'email.'}},
@@ -477,7 +477,7 @@ export class ActivityService {
   }
 
   /**
-   * Ids of a project's most recent events, leaving out Plunk's own email.* events.
+   * Ids of a project's most recent events, leaving out Emailmile's own email.* events.
    *
    * Those make up nearly all of a sending project's events, so walking the
    * (projectId, createdAt) index and filtering them out can read a month of email events

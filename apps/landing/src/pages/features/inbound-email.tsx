@@ -97,7 +97,7 @@ const recipes: Claim[] = [
 ];
 
 const steps: Step[] = [
-  {title: 'Verify your domain', body: 'Add it in Plunk and set the DKIM and SPF records.'},
+  {title: 'Verify your domain', body: 'Add it in Emailmile and set the DKIM and SPF records.'},
   {title: 'Add one MX record', body: 'Copy it from your dashboard into your DNS.'},
   {title: 'Start receiving', body: 'Mail to any address at your domain now arrives.'},
 ];
@@ -109,7 +109,7 @@ const faqs: FAQ[] = [
       'No. One MX record covers the whole domain, so support@, billing@ and anything else all start working at once. You route them however you like on your own side.',
   },
   {
-    question: 'What does Plunk send to my webhook?',
+    question: 'What does Emailmile send to my webhook?',
     answer:
       'A JSON payload with the sender, the recipient address, the subject, the parsed and sanitized body, and the spam and authentication results, plus the contact record the sender was matched to or created as.',
   },
@@ -128,18 +128,18 @@ export default function InboundEmailFeature() {
   return (
     <>
       <NextSeo
-        title="Inbound Email - Receive Emails at Your Domain | Plunk"
+        title="Inbound Email - Receive Emails at Your Domain | Emailmile"
         description="Receive emails at your custom domain and automatically trigger workflows, capture contacts, or create support tickets. One MX record and every address starts receiving."
-        canonical="https://www.useplunk.com/features/inbound-email"
+        canonical="https://emailmile.com/features/inbound-email"
         openGraph={{
-          title: 'Inbound Email - Two-Way Email for Your Product | Plunk',
+          title: 'Inbound Email - Two-Way Email for Your Product | Emailmile',
           description:
             'Receive emails at your custom domain and automatically trigger workflows, capture contacts, or create support tickets.',
-          url: 'https://www.useplunk.com/features/inbound-email',
+          url: 'https://emailmile.com/features/inbound-email',
           images: [
             {
-              url: 'https://www.useplunk.com/api/og?title=Inbound+Email&tag=Feature',
-              alt: 'Plunk Inbound Email',
+              url: 'https://emailmile.com/api/og?title=Inbound+Email&tag=Feature',
+              alt: 'Emailmile Inbound Email',
               width: 1200,
               height: 630,
             },

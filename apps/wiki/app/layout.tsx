@@ -18,20 +18,20 @@ const body = Funnel_Sans({subsets: ['latin'], variable: '--font-body', display: 
 const mono = JetBrains_Mono({subsets: ['latin'], variable: '--font-code', display: 'swap', weight: ['400', '500']});
 
 const description =
-  'Documentation for Plunk, the open-source email platform: send transactional email, run campaigns and automate with workflows.';
+  'Documentation for Emailmile, the open-source email platform: send transactional email, run campaigns and automate with workflows.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://docs.useplunk.com'),
-  title: {default: 'Plunk Documentation', template: '%s | Plunk Docs'},
+  metadataBase: new URL('https://emailmile.com'),
+  title: {default: 'Emailmile Documentation', template: '%s | Emailmile Docs'},
   description,
   openGraph: {
     type: 'website',
-    siteName: 'Plunk Documentation',
-    title: 'Plunk Documentation',
+    siteName: 'Emailmile Documentation',
+    title: 'Emailmile Documentation',
     description,
     images: ['/api/og?title=Documentation'],
   },
-  twitter: {card: 'summary_large_image', site: '@useplunk'},
+  twitter: {card: 'summary_large_image'},
 };
 
 export default function Layout({children}: {children: ReactNode}) {
@@ -48,8 +48,8 @@ export default function Layout({children}: {children: ReactNode}) {
         <link rel="shortcut icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
         <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#171717" />
-        <meta name="apple-mobile-web-app-title" content="Plunk" />
-        <meta name="application-name" content="Plunk" />
+        <meta name="apple-mobile-web-app-title" content="Emailmile" />
+        <meta name="application-name" content="Emailmile" />
         <meta name="theme-color" content="#ffffff" />
         <link rel="manifest" href="/favicon/site.webmanifest" />
       </head>
@@ -57,7 +57,7 @@ export default function Layout({children}: {children: ReactNode}) {
         defer
         src="https://analytics.driaug.com/script.js"
         data-website-id="ba0b7094-e693-492e-902a-c62aab868715"
-        data-domains="docs.useplunk.com"
+        data-domains="docs.emailmile.com"
       />
       <body className="flex min-h-screen flex-col antialiased" suppressHydrationWarning>
         <RootProvider theme={{enabled: false}} search={{options: {tags: SEARCH_TAGS, allowClear: true}}}>

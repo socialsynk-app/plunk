@@ -141,7 +141,7 @@ function postJson(url: string, body: string, timeoutMs: number): Promise<{status
  * Hand one message to the configured transport.
  *
  * `messageId` for MTA is `mta:<email id>`. Inject returns success and failure counts
- * and no message id. The webhook finds the row by `plunk_email_id`, which is the row
+ * and no message id. The webhook finds the row by `emailmile_email_id`, which is the row
  * that already exists before inject.
  */
 export async function deliverEmail(params: DeliverEmailParams): Promise<{messageId: string}> {
@@ -153,7 +153,7 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
     throw new Error('MTA_INJECT_URL is not set');
   }
 
-  // SES tracks through its configuration set. Here Plunk does it, before the MIME is
+  // SES tracks through its configuration set. Here Emailmile does it, before the MIME is
   // built, so the body is final and DKIM covers the rewritten links.
   const tracked =
     params.tracking && params.plunkEmailId && TRACKING_SECRET
@@ -179,7 +179,7 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
   // to its email. It is the same token as the tracking routes, so it cannot be forged.
   const extra: Record<string, string> = {...(tracked.headers ?? {})};
   if (params.plunkEmailId && TRACKING_SECRET) {
-    extra['X-Plunk-Ref'] = trackingToken(TRACKING_SECRET, params.plunkEmailId);
+    extra['X-Emailmile-Ref'] = trackingToken(TRACKING_SECRET, params.plunkEmailId);
   }
   // SES adds Date and Message-ID itself. MTA sends the bytes as given, and mail
   // without either header scores as spam, so the MTA path adds both.
@@ -202,7 +202,7 @@ export async function deliverEmail(params: DeliverEmailParams): Promise<{message
     campaign: params.campaign,
   };
   if (params.plunkEmailId) {
-    metadata.plunk_email_id = params.plunkEmailId;
+    metadata.emailmile_email_id = params.plunkEmailId;
   }
   if (params.plan) {
     metadata.plan = params.plan;
@@ -318,7 +318,7 @@ export async function purgeTenantFromMta(tenant: string, reason: string, options
       tenant,
       ...(options.campaign ? {campaign: options.campaign} : {}),
       ...(options.duration ? {duration: options.duration} : {}),
-      reason: `Plunk: ${reason}`,
+      reason: `Emailmile: ${reason}`,
     });
     const response = await postJson(`${MTA_ADMIN_URL.replace(/\/$/, '')}/api/admin/bounce/v1`, body, 10_000);
     if (response.status < 200 || response.status >= 300) {

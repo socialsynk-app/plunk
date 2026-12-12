@@ -66,7 +66,7 @@ export function DocsHome() {
         />
         <div>
           <h1 className="font-display text-[clamp(2.5rem,4.6vw,3.75rem)] leading-[1] font-extrabold tracking-[-0.035em] text-balance text-ink">
-            Plunk documentation
+            Emailmile documentation
           </h1>
           <p className="mt-5 max-w-[34rem] text-[1.1875rem] leading-[1.55] text-pretty text-graphite">
             Send transactional email from your code, run campaigns, and automate both with workflows. Start with the

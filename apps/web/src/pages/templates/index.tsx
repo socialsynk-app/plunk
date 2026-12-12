@@ -73,7 +73,7 @@ const TYPE_OPTIONS = ['MARKETING', 'TRANSACTIONAL', 'HEADLESS'] as const;
 const TYPE_DESCRIPTIONS: Record<Template['type'], string> = {
   MARKETING: 'Subscribed contacts, includes unsubscribe link',
   TRANSACTIONAL: 'All contacts, no subscription check or footer',
-  HEADLESS: 'Subscribed contacts, no Plunk footer',
+  HEADLESS: 'Subscribed contacts, no Emailmile footer',
 };
 
 function TypeBadge({type}: {type: Template['type']}) {

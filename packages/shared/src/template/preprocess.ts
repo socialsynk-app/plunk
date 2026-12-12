@@ -172,7 +172,7 @@ function rewriteOutput(inner: string): string {
 }
 
 /**
- * Bridge Plunk's legacy template syntax to Liquid, and undo the escaping the
+ * Bridge Emailmile's legacy template syntax to Liquid, and undo the escaping the
  * rich-text editor applies to markup typed inside `{{ }}` / `{% %}`.
  *
  * Runs once per template at parse time, never per recipient.

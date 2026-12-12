@@ -18,7 +18,7 @@ vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
-    PLUNK_ENABLED: false,
+    EMAILMILE_ENABLED: false,
     ADMIN_REQUIRE_2FA: false,
     get MTA_CONTROL_URL() {
       return flags.url;

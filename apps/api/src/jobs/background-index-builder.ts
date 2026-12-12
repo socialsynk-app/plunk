@@ -71,7 +71,7 @@ const INDEXES: BackgroundIndex[] = [
     sql: `CREATE INDEX CONCURRENTLY IF NOT EXISTS "events_projectId_createdAt_idx" ON "events"("projectId", "createdAt")`,
   },
   {
-    // Activity feed: a project's own events, newest first. Plunk writes an email.* event for
+    // Activity feed: a project's own events, newest first. Emailmile writes an email.* event for
     // every delivery, open and click, so on a sending project those are nearly every row,
     // and the plain (projectId, createdAt) walk reads through all of them to fill a page.
     // The predicate must match ActivityService.fetchRecentCustomEventIds character for

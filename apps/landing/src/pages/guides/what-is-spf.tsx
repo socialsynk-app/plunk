@@ -30,7 +30,7 @@ const faqs: FAQ[] = [
   {
     question: 'How do I create an SPF record?',
     answer:
-      'Add a TXT record at the root of your domain (@) in the form v=spf1 include:your-provider ~all, using the include value your email provider gives you. If you send through more than one service, list them all in the same record, for example v=spf1 include:_spf.google.com include:spf.useplunk.com ~all. A domain can only have one SPF record.',
+      'Add a TXT record at the root of your domain (@) in the form v=spf1 include:your-provider ~all, using the include value your email provider gives you. If you send through more than one service, list them all in the same record, for example v=spf1 include:_spf.google.com include:spf.emailmile.com ~all. A domain can only have one SPF record.',
   },
   {
     question: 'What does ~all mean in an SPF record?',
@@ -44,8 +44,8 @@ const faqs: FAQ[] = [
   },
 ];
 
-/** The record most readers will end up with: their mailbox provider plus Plunk. */
-const RECORD = 'v=spf1 include:_spf.google.com include:spf.useplunk.com ~all';
+/** The record most readers will end up with: their mailbox provider plus Emailmile. */
+const RECORD = 'v=spf1 include:_spf.google.com include:spf.emailmile.com ~all';
 
 export default function WhatIsSPF() {
   return (
@@ -59,7 +59,7 @@ export default function WhatIsSPF() {
       }
       lastUpdated="2025-12-20"
       readTime="7 min"
-      canonical="https://www.useplunk.com/guides/what-is-spf"
+      canonical="https://emailmile.com/guides/what-is-spf"
       faqs={faqs}
       cta={'Get SPF right the first time.'}
       figure={
@@ -76,7 +76,7 @@ export default function WhatIsSPF() {
               subject={'Your receipt from Acme'}
               from={'billing@acme.com'}
               results={[
-                {label: 'Sent by', value: 'spf.useplunk.com', tone: 'neutral'},
+                {label: 'Sent by', value: 'spf.emailmile.com', tone: 'neutral'},
                 {label: 'SPF', value: 'Pass', tone: 'ok'},
               ]}
               className={'ml-10 w-full max-w-xs'}
@@ -110,7 +110,7 @@ export default function WhatIsSPF() {
               subject={'Your receipt from Acme'}
               from={'billing@acme.com'}
               results={[
-                {label: 'Sent by', value: 'Plunk', tone: 'neutral'},
+                {label: 'Sent by', value: 'Emailmile', tone: 'neutral'},
                 {label: 'SPF', value: 'Pass', tone: 'ok'},
               ]}
               className={'w-full'}
@@ -199,7 +199,7 @@ export default function WhatIsSPF() {
                   rows={[
                     ['include:_spf.google.com', 'Google Workspace'],
                     ['include:spf.protection.outlook.com', 'Microsoft 365'],
-                    ['include:spf.useplunk.com', 'Plunk'],
+                    ['include:spf.emailmile.com', 'Emailmile'],
                   ]}
                 />
               ),
@@ -223,9 +223,9 @@ export default function WhatIsSPF() {
             },
           ]}
         />
-        <InfoBox type={'success'} title={'Plunk gives you the exact record'}>
+        <InfoBox type={'success'} title={'Emailmile gives you the exact record'}>
           <p>
-            When you add a domain, Plunk shows the SPF value to add, checks your DNS for it and tells you when it is
+            When you add a domain, Emailmile shows the SPF value to add, checks your DNS for it and tells you when it is
             verified.
           </p>
         </InfoBox>

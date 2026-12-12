@@ -21,7 +21,7 @@ export const GUIDE_CATEGORIES: {name: GuideCategory; description: string}[] = [
   {name: 'Deliverability', description: 'What decides whether mail lands in the inbox.'},
   {name: 'Engagement', description: 'Opens, clicks and the habits behind them.'},
   {name: 'Fundamentals', description: 'How email for products is sent and classified.'},
-  {name: 'Migration', description: 'Moving to Plunk from another email tool, step by step.'},
+  {name: 'Migration', description: 'Moving to Emailmile from another email tool, step by step.'},
 ];
 
 export const GUIDES: GuideInfo[] = [

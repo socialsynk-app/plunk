@@ -69,7 +69,7 @@ function createEngine({strictFilters}: {strictFilters: boolean}): Liquid {
   for (const name of BLOCKED_TAGS) {
     engine.registerTag(name, {
       parse() {
-        throw new Error(`The {% ${name} %} tag is not available in Plunk templates`);
+        throw new Error(`The {% ${name} %} tag is not available in Emailmile templates`);
       },
       render() {
         return '';

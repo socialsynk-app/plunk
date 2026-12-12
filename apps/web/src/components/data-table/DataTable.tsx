@@ -32,7 +32,7 @@ interface DataTableProps<TData> {
 }
 
 /**
- * Generic, presentation-only table built on tanstack-react-table + Plunk's
+ * Generic, presentation-only table built on tanstack-react-table + Emailmile's
  * `@plunk/ui` Table primitives, following the shadcn `DataTable` convention.
  *
  * The table instance (and therefore all sorting / selection / visibility state)

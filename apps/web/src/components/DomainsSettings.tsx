@@ -424,8 +424,8 @@ function VerifiedDetails({
 
 
 function mtaDnsGroups(mail: ConfigResponse['mail']): DnsRecordGroup[] {
-  const selector = mail.dkimSelector || 'plunk';
-  const mailFrom = mail.mailFromSubdomain || 'plunk';
+  const selector = mail.dkimSelector || 'emailmile';
+  const mailFrom = mail.mailFromSubdomain || 'emailmile';
   const groups: DnsRecordGroup[] = [];
 
   if (mail.dkimRecord) {
@@ -676,7 +676,7 @@ function verdict(
       tone: 'neutral',
       icon: Globe,
       title: 'Send from your own domain',
-      body: 'Add the domain you send from. Plunk gives you the DNS records to verify it.',
+      body: 'Add the domain you send from. Emailmile gives you the DNS records to verify it.',
     };
   }
 

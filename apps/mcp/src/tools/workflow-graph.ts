@@ -309,7 +309,7 @@ export function buildStepConfig(
       }
 
       if (!config.templateId) {
-        return {error: 'A SEND_EMAIL step needs a templateId. Call plunk_list_templates to find the template ID.'};
+        return {error: 'A SEND_EMAIL step needs a templateId. Call emailmile_list_templates to find the template ID.'};
       }
 
       if (params.recipientEmail !== undefined) {
@@ -842,7 +842,7 @@ function checkStep(step: WorkflowStep, issues: WorkflowIssue[], n: number): void
       severity: 'error',
       code: 'missing_template',
       stepId: step.id,
-      message: `${name} has no template attached; set one with plunk_update_workflow_step templateId.`,
+      message: `${name} has no template attached; set one with emailmile_update_workflow_step templateId.`,
     });
   }
 

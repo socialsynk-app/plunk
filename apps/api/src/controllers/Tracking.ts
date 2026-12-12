@@ -7,7 +7,7 @@ import {recordEngagement} from '../services/EngagementService.js';
 import {isAutomatedFetch, PIXEL_GIF, verifyClick, verifyTrackingToken} from '../services/TrackingService.js';
 
 /**
- * Plunk's own open and click tracking: `GET /t/o/:token` and `GET /t/c/:token`.
+ * Emailmile's own open and click tracking: `GET /t/o/:token` and `GET /t/c/:token`.
  *
  * Public by design: a mail client cannot authenticate. The token is signed, so a fetch
  * with a guessed or edited id is ignored, and a click only redirects to the URL its

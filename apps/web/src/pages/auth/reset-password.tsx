@@ -47,7 +47,7 @@ function NewPasswordForm({token, onDone}: {token: string; onDone: () => void}) {
   }
 
   return (
-    <AuthLayout title="Set a new password" description="Choose a new password for your Plunk account.">
+    <AuthLayout title="Set a new password" description="Choose a new password for your Emailmile account.">
       <Form {...form}>
         <form
           noValidate

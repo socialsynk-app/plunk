@@ -60,7 +60,7 @@ describe('htmlToPlainText', () => {
 
     expect(text).toContain('Hello');
     expect(text).toContain('World');
-    // Plunk's editor emits table-based layout, so ASCII table borders would be noise.
+    // Emailmile's editor emits table-based layout, so ASCII table borders would be noise.
     expect(text).not.toMatch(/[|+]/);
   });
 

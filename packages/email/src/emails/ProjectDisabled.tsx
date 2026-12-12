@@ -62,8 +62,8 @@ export function ProjectDisabledEmail({
   metrics = ['bounce'],
   sevenDay = {total: 1200, bounces: 96, complaints: 1, bounceRate: 8, complaintRate: 0.083},
   allTime = {total: 5400, bounces: 162, complaints: 2, bounceRate: 3, complaintRate: 0.037},
-  dashboardUrl = 'https://next-app.useplunk.com',
-  landingUrl = 'https://www.useplunk.com',
+  dashboardUrl = 'https://emailmile.com',
+  landingUrl = 'https://emailmile.com',
 }: ProjectDisabledEmailProps) {
   if (reason === 'reputation') {
     const metricNouns = metrics.map(m => METRIC_COPY[m].noun).join(' and ');

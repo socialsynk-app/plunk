@@ -22,7 +22,7 @@ vi.mock('../../app/constants.js', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
-    get PLUNK_ENABLED() {
+    get EMAILMILE_ENABLED() {
       return flags.plunk;
     },
     get ADMIN_REQUIRE_2FA() {

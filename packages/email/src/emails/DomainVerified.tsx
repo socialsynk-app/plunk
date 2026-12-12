@@ -16,8 +16,8 @@ export function DomainVerifiedEmail({
   projectName = 'My Project',
   projectId = 'proj_example123',
   domain = 'example.com',
-  dashboardUrl = 'https://next-app.useplunk.com',
-  landingUrl = 'https://www.useplunk.com',
+  dashboardUrl = 'https://emailmile.com',
+  landingUrl = 'https://emailmile.com',
 }: DomainVerifiedEmailProps) {
   return (
     <EmailLayout>

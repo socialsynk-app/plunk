@@ -22,7 +22,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: plunk_test
+          POSTGRES_DB: emailmile_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -63,8 +63,8 @@ jobs:
           # synchronous_commit is dynamic — applies on reload. max_connections would
           # require a restart, so we leave it at the default of 100 and cap workers
           # at 4 × connection_limit=20 = 80 to stay under that budget.
-          psql -h localhost -U postgres -d plunk_test -c "ALTER SYSTEM SET synchronous_commit = 'off';"
-          psql -h localhost -U postgres -d plunk_test -c "SELECT pg_reload_conf();"
+          psql -h localhost -U postgres -d emailmile_test -c "ALTER SYSTEM SET synchronous_commit = 'off';"
+          psql -h localhost -U postgres -d emailmile_test -c "SELECT pg_reload_conf();"
 
       - name: Setup environment variables
         run: |
@@ -72,8 +72,8 @@ jobs:
           NODE_ENV=test
 
           # Database
-          DATABASE_URL=postgresql://postgres:postgres@localhost:5432/plunk_test
-          DIRECT_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/plunk_test
+          DATABASE_URL=postgresql://postgres:postgres@localhost:5432/emailmile_test
+          DIRECT_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/emailmile_test
 
           # Redis
           REDIS_URL=redis://localhost:6379
@@ -109,14 +109,14 @@ jobs:
       - name: Generate Prisma Client
         run: yarn workspace @plunk/db db:generate
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/plunk_test
-          DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/plunk_test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/emailmile_test
+          DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/emailmile_test
 
       - name: Run database migrations
         run: yarn workspace @plunk/db migrate:prod
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/plunk_test
-          DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/plunk_test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/emailmile_test
+          DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/emailmile_test
 
       - name: Start MinIO
         run: |
